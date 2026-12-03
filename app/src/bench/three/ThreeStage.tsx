@@ -81,7 +81,7 @@ function Drawing({ accepted, filmDriver, placing = false }: { accepted: Accepted
     if (!accepted.movePending || filmDriver == null || filmDriver.moment !== 'three' || stage == null || spine == null || canvas == null || host == null || stageElement == null) return;
     threeState.getState().move(true);
     const glow = host.closest('.app-frame')?.querySelector<HTMLElement>('.glow');
-    const made = createMove({ stage, spine, films: filmDriver, canvas, host, stageElement, restView: () => latestRest.current() ?? stage.namedView('three-quarter'), ...(glow == null ? {} : { glow }), arrivalParts: () => [...stageElement.querySelectorAll<HTMLElement>('.panel, .panel h2, .panel .measures li, .panel-note, .panel-acts')], done: () => { accepted.movePending = false; threeState.getState().move(false); } });
+    const made = createMove({ stage, spine, films: filmDriver, canvas, host, stageElement, restView: () => latestRest.current() ?? stage.namedView('three-quarter'), ...(glow == null ? {} : { glow }), arrivalParts: () => [...stageElement.querySelectorAll<HTMLElement>('.panel, .panel h2, .panel .measures li, .panel > .m-about, .panel-note, .panel-acts')], done: () => { accepted.movePending = false; threeState.getState().move(false); } });
     move.current = made; made.play();
     return () => { if (currentStep.getState().slug !== 'three') accepted.movePending = false; made.dispose(); move.current = null; threeState.getState().move(false); };
   }, [accepted, filmDriver]);

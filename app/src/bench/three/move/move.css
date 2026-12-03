@@ -2,8 +2,10 @@
 .app-frame .frame > .spine[data-moving] { z-index: calc(var(--z-stage) + 1); opacity: 1; visibility: visible; transform: none; transition: none; pointer-events: none; }
 .spine[data-moving] * { pointer-events: none; }
 .stage[data-forming] .tile, .stage[data-forming] .marks, .stage[data-forming] .mark, .stage[data-forming] .panel, .stage[data-forming] .measures li { transition: none; }
+/* The moment's own rule for the panel is as specific as the one above: without this its delayed fade
+   trails the move's arrival, and the panel lands in one frame near the end. */
+[data-moment] .stage[data-forming] > .panel { transition: none; }
 .stage[data-forming] .marks { opacity: 1; visibility: visible; }
-.stage[data-forming] .mark text { opacity: var(--move-names); }
 .stage[data-forming] .tiles { pointer-events: none; }
 
 .stage[data-forming] .tile .mark { opacity: var(--move-mark, 1); }
@@ -15,5 +17,14 @@
 
 .stage[data-forming] .tile:is([data-place="front"], [data-place="side"]) text { display: block; }
 
+/* From "Build the 3D spine" the vertebra names leave with the Side card, and a review's dimming with them:
+   the walls carry outlines only, at full strength. */
+.stage .tiles[data-building] .mark { transition: opacity var(--quick); }
+.stage .tiles[data-building] .mark text { opacity: 0; transition: opacity var(--quick); }
+
 /* Keep Find's outlines while the canvas prepares its first presented frame. */
 .tiles[data-holding] .marks { opacity: 1; visibility: visible; transition: none; }
+
+/* The view control is given once the move is over: it arrives, as anything does. */
+.dock .scene.on[data-scene="three"] .views { animation: move-view-in var(--appear) backwards; }
+@keyframes move-view-in { from { opacity: 0; translate: 0 var(--rise-small); } }

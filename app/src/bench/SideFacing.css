@@ -1,5 +1,3 @@
-.tile:has(> .side-controls) { display: grid; grid-template-rows: minmax(0, 1fr) auto; background: var(--page); }
-.tile:has(> .side-controls) > .film { position: relative; min-height: 0; }
 .side-controls {
   position: relative; z-index: var(--z-chip);
   display: grid; gap: var(--space-8); padding: var(--space-12); margin: 0;

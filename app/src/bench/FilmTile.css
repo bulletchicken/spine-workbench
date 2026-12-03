@@ -3,3 +3,30 @@
 .tiles[data-flying] .tile { pointer-events: none; }
 /* On Films the place beneath the film owns replacement, including presses over an outline. */
 [data-moment="films"] .tiles .mark polygon { pointer-events: none; }
+
+/* A card under a film (the Side film's) lies over the foot of the tile, so the film's own box never
+   changes: the film is framed in the room above the card instead, and eases there and back. The card
+   arrives with a fade and a rise and leaves with a quick fade. */
+.tile > .tile-card {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  animation: tile-card-in var(--appear) backwards; transition: opacity var(--appear);
+}
+/* The arrival is dropped as it leaves: a card still holding its arrival fades only while the page is free,
+   and the page is busiest just after "Build the 3D spine". */
+.tile > .tile-card[data-leaving] { opacity: 0; animation: none; transition: opacity var(--quick); pointer-events: none; }
+@keyframes tile-card-in { from { opacity: 0; translate: 0 var(--rise); } }
+/* Framed above its card a film has the page round it, as the card has. Once the card leaves the film
+   is on its own black again: with the card when it leaves for 3D, else as the film eases back. */
+.tile::before {
+  content: ""; position: absolute; inset: 0; background: var(--page); pointer-events: none;
+  opacity: 0; transition: opacity var(--dur-push) var(--ease-settle);
+}
+.tile:has(> .tile-card:not([data-leaving]))::before { opacity: 1; transition: opacity var(--appear); }
+.tiles[data-building] .tile::before { transition: opacity var(--quick); }
+/* The walls that take Front and Side over have no shadow and no lit edge, so from "Build the 3D spine"
+   the films let theirs go. Once the walls have them (data-handed) the tiles are unseen, and theirs come back. */
+.stage:not([data-handed]) .tiles[data-building] .tile:is([data-place="front"], [data-place="side"]),
+.stage:not([data-handed]) .tiles[data-building] .tile:is([data-place="front"], [data-place="side"])::after { box-shadow: none; }
+[data-moment="find"] .tiles[data-building] .tile {
+  transition: transform var(--scene) calc(var(--i, 0) * var(--stagger)), border-radius var(--scene) calc(var(--i, 0) * var(--stagger)), --k var(--dur-push) var(--ease-settle), box-shadow var(--quick);
+}
