@@ -14,7 +14,7 @@ it('joins the shared loop only while playing, with no keys or visible controls',
   const root = createRoot(host);
   act(() => { root.render(<ReplayPlayer clock={clock} />); });
   expect(loop.step).toBeNull();
-  act(() => { clock.getState().start({ at: new Map([['front:0', 0.5]]), counted: ['front:0'], last: 0.5, light: {} }, { lead: 700, travel: 4400, hold: 560 }); });
+  act(() => { clock.getState().start({ at: new Map([['front:0', 0.5]]), counted: ['front:0'], last: 0.5 }, { lead: 240, travel: 2000, hold: 560 }); });
   expect(loop.step).not.toBeNull();
   act(() => { loop.step?.(10000, 10000); });
   expect(loop.leave).toHaveBeenCalledOnce();

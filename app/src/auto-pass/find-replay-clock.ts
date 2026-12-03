@@ -1,6 +1,5 @@
 import { createStore } from 'zustand/vanilla';
-import type { ReplaySignal } from '@/marks/TravellingLight';
-import { lightShareAt, replayEnds, shownAt, type ReplayTimes, type RevealPlan } from './find-replay';
+import { replayEnds, shownAt, type ReplayTimes, type RevealPlan } from './find-replay';
 
 interface ReplayState {
   plan: RevealPlan | null;
@@ -18,7 +17,7 @@ interface ReplayState {
 const EMPTY = { plan: null, times: { lead: 0, travel: 0, hold: 0 }, time: 0, playing: false, revealed: 0, allShown: false };
 
 export function createFindReplay() {
-  const clock = createStore<ReplayState>()((set, get) => ({
+  return createStore<ReplayState>()((set, get) => ({
     ...EMPTY,
     start: (plan, times) => { set({ ...EMPTY, plan, times, playing: true }); },
     advance: (ms) => {
@@ -32,11 +31,6 @@ export function createFindReplay() {
     pause: () => { set({ playing: false }); },
     clear: () => { set(EMPTY); },
   }));
-  const signal: ReplaySignal = {
-    share: () => { const { plan, times, time } = clock.getState(); return plan === null ? null : lightShareAt(times, time); },
-    subscribe: (listener) => clock.subscribe(listener),
-  };
-  return Object.assign(clock, { signal });
 }
 
 export type FindReplayClock = ReturnType<typeof createFindReplay>;

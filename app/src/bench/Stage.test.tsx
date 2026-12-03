@@ -256,10 +256,10 @@ describe('the stage', () => {
   it('mounts the light before the outlines and forwards the outline pointer only in Find', async () => {
     const point = vi.fn();
     const film: StageFilm = { ...madeUpFilm(), light: { from: 0, to: 16, height: 4 }, outlines: [{ key: 'front:1', name: 'T1', spoken: 'T1', look: 'found', shown: true, quad: [[2, 2], [6, 2], [6, 4], [2, 4]] }] };
-    const replay = { share: () => 0.5, subscribe: () => () => undefined };
+    const replay = { searching: () => true, subscribe: () => () => undefined };
     await show({ moment: 'find', films: { ...empty, front: film }, onPoint: point, replay });
     expect([...host.querySelectorAll('[data-layer]')].map((layer) => layer.getAttribute('data-layer'))).toEqual(['light', 'outlines']);
-    expect(find('.travelling-light').getAttribute('y')).toBe('6');
+    expect(find('.light .scan-trail').getAttribute('height')).toBe('4');
     act(() => { find('.mark:not(.under) polygon').dispatchEvent(new MouseEvent('pointerover', { bubbles: true })); });
     expect(point).toHaveBeenCalledWith('front', 'front:1');
     point.mockClear();
