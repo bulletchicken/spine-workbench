@@ -1,6 +1,36 @@
 .stage > .measurements { max-height: 100%; overflow: auto; }
-.stage > .measurements[data-hidden] { visibility: hidden; opacity: 0; pointer-events: none; }
+/* More specific than the moment's rule that shows the panel in 3D, which can come later in the page. */
+.stage > .panel.measurements[data-hidden] { visibility: hidden; opacity: 0; pointer-events: none; }
 .measurements .panel-note p + p, .measurements > .m-about { margin-top: var(--space-8); }
 .measurements .measures { list-style: none; padding: 0; }
 .measurements .measures li:focus-visible { outline: var(--ring-width) solid var(--accent); outline-offset: var(--space-4); border-radius: var(--r-text); }
 .measurements.sheet { z-index: var(--z-popover); }
+
+/* A panel or sheet that scrolls fades its words out at an edge with more beyond it, so no line ends
+   in a hard cut. The glass cannot carry the mask, or its own edge would fade, so each block of words
+   carries one: where the panel's edge crosses the block comes from the block's view of the panel,
+   and whether more lies beyond from the panel's scroll. Without scroll-driven animation, or when
+   nothing scrolls, nothing fades. Rings stay whole: the mask does not clip. A mask reads only how
+   opaque its colour is, so the ink stands for "shown". */
+@property --more-above { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --more-below { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --edge-top { syntax: "<length-percentage>"; inherits: false; initial-value: 0%; }
+@property --edge-end { syntax: "<length-percentage>"; inherits: false; initial-value: 100%; }
+.stage > .measurements {
+  animation: more-above linear both, more-below linear both; animation-timeline: scroll(self), scroll(self);
+  animation-range: 0 var(--space-24), calc(100% - var(--space-24)) 100%;
+}
+.measurements :is(h2, .m-name, .m-value, .m-about, .panel-note, .button-content),
+.place-sheet :is(h3, p, summary, .place-sheet-list > li:not(:has(.button, p))) {
+  mask-image: linear-gradient(
+    color-mix(in srgb, var(--ink) calc(100% - 100% * var(--more-above)), transparent) var(--edge-top),
+    var(--ink) calc(var(--edge-top) + var(--space-24)), var(--ink) calc(var(--edge-end) - var(--space-24)),
+    color-mix(in srgb, var(--ink) calc(100% - 100% * var(--more-below)), transparent) var(--edge-end));
+  mask-clip: no-clip;
+  animation: edge-top linear both, edge-end linear both; animation-timeline: view(), view();
+  animation-range: contain calc(100% - var(--space-24)) exit 100%, entry 0% contain var(--space-24);
+}
+@keyframes more-above { from { --more-above: 0; } to { --more-above: 1; } }
+@keyframes more-below { from { --more-below: 1; } to { --more-below: 0; } }
+@keyframes edge-top { from { --edge-top: calc(-1 * var(--space-24)); } to { --edge-top: 100%; } }
+@keyframes edge-end { from { --edge-end: 0%; } to { --edge-end: calc(100% + var(--space-24)); } }

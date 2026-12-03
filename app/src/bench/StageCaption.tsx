@@ -10,7 +10,7 @@ export function StageCaption({ children, className = '', reserveRoom = false }: 
     const frame = part?.closest('.frame, .place-gallery'), dock = frame?.querySelector('.dock');
     if (part == null || surface == null || dock == null) return;
     const place = () => {
-      const gap = parseFloat(getComputedStyle(part).getPropertyValue('--space-12'));
+      const gap = parseFloat(getComputedStyle(part).getPropertyValue('--stage-caption-gap'));
       if (reserveRoom) surface.style.setProperty('--stage-caption-room', `${String(part.offsetHeight + gap)}px`);
       part.style.top = `${String(dock.getBoundingClientRect().top - surface.getBoundingClientRect().top - gap - part.offsetHeight)}px`;
     };

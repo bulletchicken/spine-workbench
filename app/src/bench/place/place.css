@@ -23,7 +23,6 @@
 .place-sheet-list .button-content { display: block; white-space: normal; }
 .place-sheet-list .button-content > .place-review-label { display: block; margin-bottom: var(--space-4); }
 .dock:has(.scene.on .place-review) { height: auto; min-height: var(--dock-h); padding-block: var(--space-16); }
-.dock [data-scene="place"] .say > p { white-space: normal; max-height: calc(2 * var(--line-small)); overflow: hidden; }
 .place-review details { margin-top: var(--space-12); font: var(--type-small); color: var(--ink-2); }
 .place-review details ul { padding-left: var(--space-16); }
 @media (width < 900px) {
@@ -49,10 +48,11 @@
 .load-estimate-list small { font: var(--type-small); }
 .place-chip .past-strength, .load-estimates > .past-strength { color: var(--ink); }
 .past-strength .dot { display: inline-block; width: var(--dot); height: var(--dot); margin-right: var(--space-8); border-radius: 50%; background: var(--look); }
-.dock:has(.scene.on .load-stops) { width: min(calc(100% - 2 * var(--space-16)), calc(var(--col-max) + var(--panel-w) + 2 * var(--space-40))); height: auto; min-height: var(--dock-h); padding-block: var(--space-12); }
+/* The placed dock widens for its controls, and is never narrower than the bar and the notice. */
+.dock:has(.scene.on .load-stops) { width: max(var(--col), min(calc(100% - 2 * var(--space-16)), calc(var(--col-max) + var(--panel-w) + 2 * var(--space-40)))); height: auto; min-height: var(--dock-h); padding-block: var(--space-12); }
 .dock:has(.scene.on .load-stops) .say { min-width: 0; }
 .dock:has(.scene.on .load-stops) .say h2 { white-space: normal; }
-.dock:has(.scene.on .load-stops) .say > p { max-height: none; }
+.dock:has(.scene.on .load-stops) .say > p { -webkit-line-clamp: none; line-clamp: none; }
 .dock:has(.scene.on .load-stops) .dock-small { font: var(--type-small); }
 @media (width < 1100px) {
   .dock:has(.scene.on .load-stops) .scene.on { flex-wrap: wrap; }
@@ -63,7 +63,7 @@
   .load-stops { max-width: 100%; }
   .load-stops button { padding-inline: var(--space-8); white-space: normal; }
 }
-.dock:has([data-scene="place"].on .primary):not(:has(.place-review)) { width: min(calc(100% - 2 * var(--space-16)), calc(var(--col-max) + var(--panel-w) + 2 * var(--space-40))); }
+.dock:has([data-scene="place"].on .primary):not(:has(.place-review)) { width: max(var(--col), min(calc(100% - 2 * var(--space-16)), calc(var(--col-max) + var(--panel-w) + 2 * var(--space-40)))); }
 .load-stops { width: max-content; flex: 0 0 auto; }
 .load-stops button { min-width: var(--space-60); padding-inline: var(--space-12); }
 .seg.load-stops { --w: calc(var(--view-w) + 2 * var(--space-24)); --h: var(--space-40); }
