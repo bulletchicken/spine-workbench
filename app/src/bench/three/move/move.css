@@ -9,7 +9,8 @@
 .stage[data-forming] .tiles { pointer-events: none; }
 
 .stage[data-forming] .tile .mark { opacity: var(--move-mark, 1); }
-.stage[data-forming] .tiles { opacity: var(--move-film-opacity, 1); }
+/* The move sets the films' opacity every frame: the tiles' own fade would trail it, and catch up at once. */
+.stage[data-forming] .tiles { opacity: var(--move-film-opacity, 1); transition: none; }
 
 .glow[data-forming] { --move-glow: 0; }
 .glow[data-forming]::before { opacity: calc(1 - var(--move-glow)); transition: none; }
@@ -21,6 +22,12 @@
    the walls carry outlines only, at full strength. */
 .stage .tiles[data-building] .mark { transition: opacity var(--quick); }
 .stage .tiles[data-building] .mark text { opacity: 0; transition: opacity var(--quick); }
+/* The bending films' outlines leave with the names, as quickly and at the weight they had: those films go to
+   the rail clean, and stay so through the move, as they are at rest. */
+.stage .tiles[data-building] .tile:is([data-place="bend-left"], [data-place="bend-right"]) .marks { opacity: 0; transition: opacity var(--quick); }
+/* Once the walls have the films the tiles show no outlines. The walls' own fade out before they land, so the
+   rail films that take over are clean, and nothing is taken away as the move ends. */
+.stage .tiles[data-walls] .marks { opacity: 0; visibility: hidden; transition: none; }
 
 /* 900 wide or less the dock takes its rows as the move starts. Under them go Find's film names, and the
    credit's new place is in the films' way: both step out at once, and the credit arrives with the controls. */

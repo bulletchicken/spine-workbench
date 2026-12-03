@@ -16,6 +16,8 @@ import type { FilmLook } from './gpu/film-shader';
 
 export interface FilmCanvasHandle {
   place(placement: FilmPlacement): void;
+  /** Take a new size at once, ahead of the one the viewer measures a frame later. */
+  resize(viewport: Viewport): void;
 }
 
 interface FilmCanvasProps {
@@ -76,7 +78,14 @@ export function FilmCanvas({ pixels, placement, look, viewport, label, hidden = 
     painter.current?.draw(placement);
   }, [placement]);
 
-  useImperativeHandle(ref, () => ({ place: (next) => painter.current?.draw(next) }), []);
+  const ratioNow = useRef(ratio);
+  useLayoutEffect(() => {
+    ratioNow.current = ratio;
+  }, [ratio]);
+  useImperativeHandle(ref, () => ({
+    place: (next) => painter.current?.draw(next),
+    resize: (next) => painter.current?.resize(next.width, next.height, ratioNow.current),
+  }), []);
 
   return <canvas ref={canvas} className="film-canvas" role="img" aria-label={label} hidden={hidden} />;
 }

@@ -35,7 +35,7 @@ it('hands the walls back only once both have landed, and lets every arrival fini
 
 it('keeps the crop on film pixels and lands travelling wall corners exactly on the rail', () => {
   const placement = { size: { width: 100, height: 200 }, view: { quarterTurns: 0 as const, mirrored: false }, zoom: 2, pan: [-20, -40] as const };
-  const frame = { x: 200, y: 50, width: 80, height: 160, placement };
+  const frame = { x: 200, y: 50, width: 80, height: 160, corner: 0, placement };
   const camera = filmCamera({ mmPerPx: 1, mmPerPxVertical: null, quarterTurns: 0, imageRight: 'patient-left' }, [100, 200], [50, 100]);
   if (camera === null) throw new Error('no-camera');
   const pixels = cropPixels(frame), corners = cropWall(camera, pixels, -100);

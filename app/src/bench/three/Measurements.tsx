@@ -16,7 +16,11 @@ import { startOver } from '../start-over';
 import { useSpineReadings } from './use-spine-readings';
 import './measurements.css';
 const subscribeWidth = (listen: () => void) => { window.addEventListener('resize', listen); return () => { window.removeEventListener('resize', listen); }; };
-export function useNarrowThree() { return useSyncExternalStore(subscribeWidth, () => window.innerWidth <= (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--break-narrow-w')) || 900)); }
+// The breakpoint is a fixed token, read once it is there: reading it on every render restyles the page
+// there and then, as the 3D move ends.
+let narrowWidth = 0;
+const narrowBelow = () => narrowWidth || (narrowWidth = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--break-narrow-w')) || 0) || 900;
+export function useNarrowThree() { return useSyncExternalStore(subscribeWidth, () => window.innerWidth <= narrowBelow()); }
 export function Measurements({ accepted }: { accepted: AcceptedSpine }) {
   const state = useSpineReadings(accepted);
   const engine = useEngine();

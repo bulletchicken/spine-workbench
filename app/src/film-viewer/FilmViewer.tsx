@@ -49,8 +49,9 @@ import { lookAfterDrag } from './window-level-drag';
 import './FilmViewer.css';
 
 export interface FilmViewerHandle {
-  /** Move the film now. `moving` while a glide is under way; the last call of a glide says false. */
-  place(placement: FilmPlacement, moving?: boolean): void;
+  /** Move the film now. `moving` while a glide is under way; the last call of a glide says false.
+   *  `viewport` is the size the placement was made for, when the viewer is about to take a new one. */
+  place(placement: FilmPlacement, moving?: boolean, viewport?: Viewport): void;
 }
 
 export interface FilmViewerProps {
@@ -162,8 +163,14 @@ export function FilmViewer({
   useImperativeHandle(
     ref,
     () => ({
-      place(next, moving = false) {
+      place(next, moving = false, size) {
         latest.current = next;
+        // A placement made for a new size is drawn at that size at once. The size the viewer measures comes
+        // a frame later, and a film drawn for one size on a canvas of another shows small, or large, meanwhile.
+        if (size !== undefined && size.width > 0 && size.height > 0 && (size.width !== viewportNow.current.width || size.height !== viewportNow.current.height)) {
+          viewportNow.current = size;
+          canvas.current?.resize(size);
+        }
         canvas.current?.place(next);
         const element = root.current;
         if (element !== null) {

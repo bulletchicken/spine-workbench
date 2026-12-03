@@ -93,7 +93,8 @@ export function HungFilm({ kind, size, pixels, thumbnail, layers, frame, glide, 
     if (which !== kind) return;
     const placement = cameras.placementOf(kind);
     if (placement === null) return;
-    viewer.current?.place(placement, moving);
+    // The frame's viewport is the box the placement was made for: a tile given a new box takes it at once.
+    viewer.current?.place(placement, moving, cameras.frameOf(kind)?.viewport);
     placePicture(picture.current, placement);
   }), [kind]);
 
