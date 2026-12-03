@@ -21,7 +21,7 @@ function Held({ line, tone = 'done', action = null }: Pick<Said, 'line'> & Parti
   );
 }
 
-/** The foot of a bench, with buttons that say things. */
+/** A bench under its bar, with buttons that say things. */
 function Bench() {
   return (
     <div className="blocks-gallery-toast-bench">
@@ -68,7 +68,7 @@ const page: GalleryPage = {
     { name: 'Something done', show: () => <Held line="Size set from your two clicks: 0.151 mm per pixel." /> },
     { name: 'A note: nothing changed', show: () => <Held line="No disc gap found inside T8." tone="note" /> },
     {
-      name: 'Said at the foot of the bench',
+      name: 'Said under the bar',
       show: () => <Bench />,
     },
   ],
