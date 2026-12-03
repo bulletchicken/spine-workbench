@@ -11,13 +11,16 @@
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { FilmKind, FilmMarks, Level, VertebraOnFilm } from '@/shapes';
+import { motionMode } from '@/choreography/reduced-motion';
 import { durationOnPage } from '@/choreography/timing';
+import { useSystemReducedMotion } from '@/choreography/use-system-reduced-motion';
 import { fit, travelTo, type CameraFrame } from '@/film-viewer/camera/camera';
 import { makeCameras } from '@/film-viewer/camera/cameras';
 import type { CameraIntent } from '@/film-viewer/camera/gestures';
 import { FilmViewer, type FilmViewerHandle } from '@/film-viewer/FilmViewer';
 import { useLayer } from '@/film-viewer/layer-slot';
 import type { GalleryPage } from '@/gallery/gallery-page';
+import { viewFrom } from '@/gallery/gallery-view';
 import { needsALook } from '@/review/needs-a-look';
 import { SAMPLE_FILMS } from '@/sample-case/films';
 import { caseAt } from '@/sample-case/stages';
@@ -62,14 +65,16 @@ export function Tile({ kind, upTo, on, only, over = 2, landing = false }: TilePr
   const sample = SAMPLE_FILMS[kind];
   const pixels = useMemo(() => sample.pixels(), [sample]);
   const film = marksOf(kind);
+  // As in Find, an outline under reduced motion is simply there: no pins and no edges (find-on-stage.ts).
+  const reduced = motionMode(useSystemReducedMotion(), viewFrom(window.location.search).motion === 'reduced') === 'reduced';
   const marks = useMemo(() => {
     if (film === null) return [];
     const last = upTo === undefined ? Infinity : film.vertebrae.findIndex((vertebra) => vertebra.level === upTo);
     const drawn = fromFilmMarks(film, read, (vertebra) => film.vertebrae.indexOf(vertebra) <= last);
-    if (!landing) return drawn;
+    if (!landing || reduced) return drawn;
     const edge = durationOnPage('--dur-edge');
     return drawn.map((mark) => (mark.shown ? { ...mark, detection: detection(`${kind}:${mark.name}`, edge) } : mark));
-  }, [film, upTo, landing, kind]);
+  }, [film, upTo, landing, reduced, kind]);
   const keyOf = (level: Level | undefined) => marks.find((mark) => mark.name === level)?.key ?? null;
   const reviewed = marks.find((mark) => mark.name === only);
 

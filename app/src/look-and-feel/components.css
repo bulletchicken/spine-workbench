@@ -142,7 +142,7 @@ body > .glow { position: fixed; }
 .secondary:is(:hover, .is-hover) { background: var(--page-soft); }
 .secondary:is(:active, .is-pressed) { background: var(--soft-2); transform: scale(var(--press)); }
 .secondary:disabled { background: var(--fill); color: var(--ink-3); box-shadow: none; transform: none; }
-/* The smaller size, as tall as a quiet button: data-size="regular". No part on the page uses it yet. */
+/* The smaller size, as tall as a quiet button: data-size="regular". "Looks right" on the Side review card uses it. */
 .secondary[data-size="regular"] { height: var(--quiet-h); padding: 0 var(--space-14); border-radius: calc(var(--quiet-h) * var(--block)); font: var(--type-small-medium); }
 
 /* Everything else a person can do: words only. The aria-expanded state is Decided, being built:
