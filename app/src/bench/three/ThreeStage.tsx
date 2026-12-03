@@ -62,7 +62,7 @@ function Drawing({ accepted, filmDriver, placing = false }: { accepted: Accepted
   const restingView = (name: ViewName = 'three-quarter') => {
     const stage = handle.current?.stage(), part = root.current;
     if (stage == null || part === null) return null;
-    return fittedRestingView(stage, part, name);
+    return fittedRestingView(stage, part, name, true);
   };
   const latestRest = useRef(restingView);
   useLayoutEffect(() => { latestRest.current = restingView; });

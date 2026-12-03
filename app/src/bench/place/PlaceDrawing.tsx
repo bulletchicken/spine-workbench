@@ -119,7 +119,10 @@ export function PlaceDrawing({ accepted, handle }: { accepted: AcceptedSpine; ha
     const fit=()=>{
       // A wide window keeps the resting view: nothing on the page needs reading, frame after frame.
       const narrow=window.innerWidth<1100;if(!narrow&&!wasNarrow)return;
-      const size=stage.size(),box=surface.getBoundingClientRect(),top=dock.getBoundingClientRect().top;
+      const size=stage.size(),box=surface.getBoundingClientRect(),edge=dock.getBoundingClientRect(),css=getComputedStyle(surface),read=(name:string)=>parseFloat(css.getPropertyValue(name))||0;
+      // 900 wide or less the placed dock stacks its rows (--dock-rows): the spine keeps clear of them while the
+      // placement is worked out too, as in 3D, so it does not grow and then shrink.
+      const top=window.innerWidth<=read('--break-narrow-w')?Math.min(edge.top,edge.bottom-read('--dock-h')-read('--dock-rows')):edge.top;
       const key=`${String(size.width)}:${String(size.height)}:${String(top)}`;if(key===previous)return;previous=key;
       wasNarrow=narrow;
       const caption=surface.querySelector('.place-caption'),gap=parseFloat(getComputedStyle(surface).getPropertyValue('--space-12'));

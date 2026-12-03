@@ -33,10 +33,12 @@ export function ThreeScreen() {
     };
     else {
       const rest = threeDock(accepted.fit, accepted.input.side !== null, chosen, (name) => { if (!threeState.getState().moving && !threeState.getState().sheet) threeState.getState().choose(name); });
-      dock = moving ? { scene: 'three', sentence: rest.sentence, ...(rest.helper === undefined ? {} : { helper: rest.helper }) } : {
+      // Through the move the controls are held: laid out, so the words are placed once, but not yet given.
+      dock = {
         ...rest,
         primary: { label: PLACE_WORDS.enter, press: () => { currentStep.getState().go('place'); } },
         ...(narrow ? { quiet: { label: READINGS_WORDS.title, controls: 'measurements', expanded: sheet, press: () => { threeState.getState().showSheet(!sheet); } } } : {}),
+        ...(moving ? { held: true } : {}),
       };
     }
   }

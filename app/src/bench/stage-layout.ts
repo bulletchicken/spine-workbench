@@ -19,6 +19,8 @@ export interface StageInput {
   present: readonly FilmKind[];
   railHeight?: number;
   railGap?: number;
+  /** Room the 3D rail leaves free at the stage's foot, for a dock that stacks its rows. */
+  railBelow?: number;
 }
 
 export interface StageLayout {
@@ -42,14 +44,15 @@ const down2 = (value: number) => Math.max(0, Math.floor(value / 2) * 2);
 const down4 = (value: number) => Math.max(0, Math.floor(value / 4) * 4);
 
 /** The same row in Films; only the films present, centred together, in Find. */
-export function stageLayout({ width, height, displayHeight, moment, present, railHeight = RAIL_HEIGHT, railGap = RAIL_GAP }: StageInput): StageLayout {
+export function stageLayout({ width, height, displayHeight, moment, present, railHeight = RAIL_HEIGHT, railGap = RAIL_GAP, railBelow = 0 }: StageInput): StageLayout {
   const spots: StageLayout['spots'] = { front: null, side: null, 'bend-left': null, 'bend-right': null };
   if (moment === 'three') {
     const ordered = FILM_ORDER.filter((kind) => present.includes(kind));
     const n = ordered.length;
     if (n === 0) return { displayTop: 0, spots };
-    const h = Math.min(railHeight, Math.max(0, (height - (n - 1) * railGap) / n));
-    const y = (height - n * h - (n - 1) * railGap) / 2;
+    const room = height - railBelow;
+    const h = Math.min(railHeight, Math.max(0, (room - (n - 1) * railGap) / n));
+    const y = (room - n * h - (n - 1) * railGap) / 2;
     ordered.forEach((kind, index) => { spots[kind] = { x: 0, y: y + index * (h + railGap), width: h / 2, height: h, radius: 'small' }; });
     return { displayTop: 0, spots };
   }

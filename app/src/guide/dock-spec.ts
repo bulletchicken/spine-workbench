@@ -22,6 +22,8 @@ interface DockBase {
 }
 
 export interface DockSpec extends DockBase {
+  /** The controls are laid out, so the words beside them are placed once, but have not arrived: unseen and inert. */
+  held?: boolean;
   focus?: 'primary' | 'quiet' | 'chosen-stop';
   primary?: DockAction & { disabled?: boolean };
   secondary?: DockAction;

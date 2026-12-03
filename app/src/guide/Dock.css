@@ -22,6 +22,10 @@
 [data-motion='reduced'] .meter.waiting { background: var(--accent-fill); }
 [data-motion='reduced'] .meter.waiting::after { display: none; }
 
+/* Controls that have not arrived yet (data-held) keep their room, so the words beside them are laid out
+   once and never move, but are unseen, out of reach and still. Their arrival starts when the hold ends. */
+.dock .scene.on[data-held] > :not(.say) { visibility: hidden; animation: none; }
+
 /* Building and 3D hand their sentence over before paint, without an empty fade. */
 .dock .scene.on:is([data-scene="building"], [data-scene="three"]) { transition: none; }
 .dock .scene.on:is([data-scene="building"], [data-scene="three"]) .say { transform: none; transition: none; }
