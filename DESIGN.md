@@ -117,7 +117,6 @@ Contrast is the colour as text on white, or on black for film colours. For a sur
 | `--page-soft` | `#f6f7f9` | The foot of the page | `--ink-2` on it: 6.1 | Pass |
 | `--page-wash-1`, `--page-wash-2` | `#fcfcfd`, `#f9fafb` | Two steps between them. `--page-wash` is the whole wash | `--ink-2` on them: 6.4, 6.3 | Pass |
 | `--glow` | `#e9f0f9` | The glow behind the spine | `--ink-2` on it: 5.7 | Pass |
-| `--glow-quiet` | `rgba(233,240,249,0.8)` | The same glow behind the films | `--ink-2` on it: 5.9 | Pass |
 | `--soft-1` / `--soft-2` / `--soft-3` | `#f3f4f7` / `#edeff3` / `#e8eaef` | An empty film place: rest; pointed at, or while its film is being read; pressed | The drawing on them: 2.0 to 2.9 | Drawing only |
 | `--pink` | `#ff3d8f` | Hot pink, the product's own colour: the marker under the chosen option of a dial, the offset bar of the product mark | 3.3 on white, 3.1 on `--page-soft`, 2.9 on `--glow`. On thin glass, where both marks sit: 3.3 over white, 3.2 over `--page-soft` or the glow | Fail. Marks only, never words |
 | `--accent` | `#0a7cff` | Focus ring, the vertebra pointed at, the progress bar, a place files are held over, the ring of the one place or film they are over | 3.9 on white, 5.3 on black | Fail on white: rings, marks and drawings only, never words |
@@ -194,7 +193,7 @@ The block. A pressable part's corner is 36% of its height. That is the proportio
 - A corner is written `calc(<the part's own height token> * var(--block))`, never as a number.
 - It is the corner of the bar, the dock, the primary button, the secondary button at both sizes, the quiet button, the trust badge, the name chip, and each option of a dial, which its focus ring follows.
 - As drawn: bar 17.3, dock 25.9, primary and secondary 15.8, quiet and the smaller secondary 13.0, trust badge 11.5, name chip 9.4, a step option 10.1, a view option 13.0.
-- Things that are truly round stay round: the amber dot, the glow's ovals.
+- Things that are truly round stay round: the amber dot, the glow's oval.
 - The progress bar and a dial's marker are 3 tall, so their corner of 2 (`--r-hair`) draws as 1.5 and their ends are fully round. Neither is pressed.
 
 Lines: a hairline is 1 (`--hairline`). An outline on film, and the ring of a place under held files, are 1.5 (`--mark-stroke`). The focus ring is 2 (`--ring-width`), and so is the ring of the one place or film that held files are over. The casing under an outline on film is 3.5 (`--mark-casing-stroke`), and the casing under a name's letters is 3 (`--mark-name-casing-stroke`). On a bending film's small tile in Find, an outline and its casing are 0.6 of those (`--mark-small`): 0.9 and 2.1. The scanner's line is 1 (`--scan-stroke`). A pin, while a vertebra lands, is a dot of radius 2 (`--mark-pin`) over a dark dot of radius 3 (`--mark-pin-casing`).
@@ -423,7 +422,7 @@ The shared widths at which things change are named in `tokens.css`: `--break-com
 
 | Part | Place |
 |---|---|
-| Spine and glow | The existing 3D spine stays mounted on the same canvas, with the wide glow and resting frame. A new placement turns it towards the back without changing its entry scale. A refusal or failure keeps the full-strength spine and prior view |
+| Spine and glow | The existing 3D spine stays mounted on the same canvas, with the glow and resting frame. A new placement turns it towards the back without changing its entry scale. A refusal or failure keeps the full-strength spine and prior view |
 | Film rail | The same present films at the left, with linked marks. In Place they are pictures with no button role, tab stop or comparison action. There is no start sentence or film caption, measurements panel or old name chip |
 | Resting framing | `app/src/bench/three/resting-view.ts` reserves the rail's room symmetrically when narrow and the panel's room when wide. Place keeps its angles and relative zoom on ordinary resize. Below 1100 it also fits above the actual dock and caption, in Placed and Loaded; this clearance fit uses the resting scale |
 | Stage caption | The sizing sentence is centred in Small and `--ink-2`, 12 above the actual dock. It follows the dock's measured height, including review. It appears after a placement arrives and stays during review; not during placement work, refusal or failure |
@@ -441,9 +440,9 @@ Shared parts are in `components.css`; the tables name the files that add behavio
 |---|---|
 | For | The quiet room everything sits in. The glow gives the glass something to pick up |
 | Page | `--page-wash`: white for the top 52%, then easing through `--page-wash-1` at 72% and `--page-wash-2` at 86% to `--page-soft` at the foot. It never scrolls |
-| Glow | Two blurred ovals in the same place, centred 46% down the window (`--glow-y`). Quiet, behind the films: `--glow-quiet`, 40% of the window wide and 42% tall, blurred 80. Wide, behind the spine: `--glow`, 50% wide and 56% tall, blurred 100 |
-| States | Films and Find show the quiet glow. 3D and Place show the wide one. They cross-fade in 900 |
-| Classes | `body.app`, `.glow` |
+| Glow | One blurred oval of `--glow`, sized from the frame, not the window. It sits on the frame's centre line, midway between the bar and the dock (`--glow-y`). `--glow-room-x` runs from the centre line to the panel's inner edge, or to the rail's in a window 900 wide or less; `--glow-room-y` from the centre to the bar and to the dock. The blur is a quarter of `--glow-room-x`. The oval stops twice its blur short of the panel or rail and one and a half short of the bar and the dock, so it has faded to the page before any of them: within 1 level a channel at the panel and rail, 2 at the bar and dock. At 1440 by 900 it is 320 by 480, blurred 80, centred 424 down. In Place at 900 wide or less it rises and shortens with the dock's extra rows |
+| States | Films and Find show none: a pool behind a row of films shows only in the gaps between them, as slivers. 3D and Place show it. It fades in and out over 900 (`--dur-slow`). `::before` is the empty layer it cross-fades from, and `::after` the glow |
+| Classes | `body.app`, `.glow` in `components.css`; the narrow Place rule in `app/src/bench/place/place.css` |
 | Do | Keep it so soft that no edge can be found |
 | Do not | Add a second glow, give it more colour, or draw it as a gradient |
 
@@ -901,7 +900,7 @@ Shared parts are in `components.css`; the tables name the files that add behavio
 | Bone | `--bone`, matte (roughness 0.72, no metal). The vertebra pointed at is tinted 70% of the way to `--accent`. A soft shade is baked into the bones' hollows, on top of the matte bone: deepest share 0.5, warm tint `#cfc6b8`. |
 | Light | Soft light from above, white over warm grey `#d8d2c8`, strength 0.9. Key: white, 1.9, from the upper front left. Fill: cool white `#f2f5ff`, 0.55, from the right. Rim: white, 1.1, from behind. The lights ride with the camera, so the spine is lit the same from every side |
 | Shadow | One soft round shadow under the spine: `--spine-shadow` at its centre fading to nothing, shown at 55%, 1.1 times as wide as the spine's footprint. It sits 8 mm under the lowest bone, turns with the camera and tips toward a level viewer. Strength 0.55 at the centre, 0.22 at 45% of its radius, nothing at the edge. |
-| Page glow | The wide glow. See Page and glow |
+| Page glow | The glow. See Page and glow |
 | Line version. Settled | A see-through cage with cells of about 8 mm. Formation adds plain dots at its points and lines 0.75 wide. Lines are `--ink-2` at 55% over the page, white at 60% over film; the ground is chosen pixel by pixel. Dots are ink at 78% or white at 90%, 2.6 across at full scale, with first points 1.3 times larger. Dots shrink with the view's scale over 1.2, clamped from 0.7 to 1. Threads share the 0.75 width, at 45% over the page or white at 50% over film. The far side is at 32% strength |
 | Fill. Settled | In the chosen move, each bone fills from its first points outward and from its lines inward, in the fixed scattered order in section 7. Outward growth takes 60% of the fill; closing faces takes the rest, with softness 0.3 of half a cell and reach 1.35. The older height fill remains available in code with edge 0.14 of a bone's height |
 | Reveal | The reusable bone reveal fades in and rises 8 mm in the spine's own space. The selected formation sets that rise to zero and grows points, lines and faces instead |
@@ -1291,7 +1290,7 @@ Before that clock starts, the move is held at zero through its first painted fra
 | Its own 600 to 1120 | Front alone: the bone, formed flat on its outline, rises square out of the film to where the fit stands it. See below |
 | 2520 + 24 × i | Each bone begins its faces in the same order, taking 440. Faces grow out from the first points and close inward from the lines |
 | A bone's fill start + 100 to + 360 | Its points and lines fade as the faces arrive |
-| 2900 to 4000 | The page glow widens |
+| 2900 to 4000 | The page glow fades in |
 | 3140 to 4000 | The view settles to the resting three-quarter view |
 | 3200 and 3260 | Front, then Side, travel to their rail boxes over 720 each, sinking 380 mm back behind the spine. Their crops ease to the rail's whole-film crop. The outline lift eases away from 3200 to 3520 |
 | 3440 to 3960 | The shadow arrives last of the spine's effects |
@@ -1313,7 +1312,7 @@ Reduced motion uses two `--dur-fade` halves of 160 each. The films fade out duri
 
 | When | What happens |
 |---|---|
-| Leaving 3D | The spine and panel fade out in 140. The films fade out in 160, take their destination boxes, then fade in over 160. The glow narrows |
+| Leaving 3D | The spine and panel fade out in 140. The films fade out in 160, take their destination boxes, then fade in over 160. The glow fades out |
 | Films and Find change between one another | Present films travel in 640, delayed 40 per place in film order: Front 0, Side 40, Bending left 80, Bending right 120. Missing films keep their place in that stagger. Find restores the found framing over 800 |
 | Back to Find | Names return after 200 and outlines after 320. The dock returns to found |
 | Back to Films | The outlines fade out in 140 and the start sentence returns after 160. A running find stops at once; its drawing clears after 140, once the layer has faded |
@@ -2175,6 +2174,7 @@ grep -nE '#[0-9a-fA-F]{3,8}\b|rgba?\(|[0-9.]+(px|ms|em|rem|vw|vh)\b' app/src/loo
 
 ## 12. Decisions log
 
+- **3 December 2026 — The glow is sized from the frame, and only 3D and Place have it.** It was sized from the window, so in 3D the panel cut it 12 to 20 levels above the page, and in Films and Find the quiet glow showed only in the gaps between films, as slivers 14 to 17 levels darker than the page beside them. Now one oval sits midway between the bar and the dock and is sized from the room to the panel (or the rail, 900 wide or less), the bar and the dock, with a blur a quarter of that room, so it is within 1 level of the page at the panel and rail and 2 at the bar and dock at every size. A broad pool round the films could not stay even across them and still fade before the window's edge at 700 wide, so Films and Find have none. `--glow-quiet` and the six quiet and wide sizes are gone; `--glow-room-x`, `--glow-room-y`, `--glow-blur`, `--glow-w` and `--glow-h` are new.
 - **3 December 2026 — The search is shown while it happens; its answer lands as pins, then lines.** The find used to wait for the answer, then send a soft band down each film over 4400 and draw each outline smoothly as the band passed: a second, pretend scan that looked put on. Now a thin white scanner sweeps each film only while the engine is really searching it, a third named work state, and is gone when the answer lands. The vertebrae then land at once, top to bottom, about 110 a level with a seeded wobble: each as four pins that appear a few pixels off and jump onto their corners, then four edges snapped in from pin to pin, then the outline closes and is named. It is quick and a little uneven on purpose, the way a detection reads. Every time is seeded, so a find lands the same way twice. From "Find the spine" to the found sentence went from about 8.3 seconds to about 5.8 with all four films. The bending films' small outlines are thinner (`--mark-small`) and unfilled, so they read one by one. `--light-in` and `--light-out` are gone; `--dur-scan`, `--delay-scan`, `--stagger-scan`, `--dur-edge`, `--scan-line`, `--scan-stroke`, `--mark-pin`, `--mark-pin-casing` and `--mark-small` are new.
 - **15 November 2026 — The room goes back to cool blue, and the product's own colour is hot pink.** This undoes part of the Melon line below: the warm glow and the warmed greys are set aside, because the cool blue room is the identity and reads as calmer. The glow, the page, the soft greys and `--glass-solid` are as they were before 14 November. Melon goes, and one solid hot pink, `--pink` `#ff3d8f`, takes its two small places: a dial's marker, named melon in the lines below, and the mark's offset bar, with the favicon's bar. `--melon-1`, `--melon-2`, `--melon`, `--glow-1` and `--glow-2` are gone. Pink is never a glow or a background, and never a signal. Coloured gradients are ruled out again with no exception, so the mark no longer carries a gradient of its own. Principle 6 now names pink, and the rule that melon and amber never share a shape or a place goes, because pink and amber are not alike. The dial, the block and lower glass stand.
 - **15 November 2026 — Building waits for two vertebrae.** The fit needs two levels, so a Find that kept one vertebra offered a build that could only fail, and a "Try again" that failed the same way. The button now waits, and the helper says why. With fewer than all seventeen, each bone the fit stands is still the found vertebra's own: checked on three real front films with only some levels kept, every bone's body landed on its own outline within 5 film pixels and never on a neighbour's.

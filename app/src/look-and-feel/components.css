@@ -93,17 +93,18 @@ button:disabled { cursor: default; }
 
 /* ---------- The page glow ---------- */
 
-/* The one soft glow behind whatever is on the stage: a quiet one for the films, a wider one for
-   the spine, cross-faded. Each is a blurred oval, not a gradient, so it has no edge and none of
-   the fine rings a very shallow gradient is drawn with. */
+/* The one soft glow, behind the spine. It is a blurred oval, not a gradient, so it has no edge and
+   none of the fine rings a very shallow gradient is drawn with. tokens.css sizes it from the frame,
+   so it has faded to the page before the panel, the rail, the bar and the dock, and nothing cuts it.
+   Films and Find show none: a pool behind a row of films shows only in the gaps between them, as
+   slivers. ::before is the quiet layer the glow cross-fades from, and is empty; ::after is the glow. */
 .glow { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 body > .glow { position: fixed; }
 .glow::before, .glow::after {
   content: ""; position: absolute; left: 50%; top: var(--glow-y); translate: -50% -50%; border-radius: 50%;
   transition: opacity var(--dur-slow) var(--ease-fade);
 }
-.glow::before { width: var(--glow-w-quiet); height: var(--glow-h-quiet); background: var(--glow-quiet); filter: blur(var(--glow-blur-quiet)); }
-.glow::after { width: var(--glow-w-wide); height: var(--glow-h-wide); background: var(--glow); filter: blur(var(--glow-blur-wide)); opacity: 0; }
+.glow::after { width: var(--glow-w); height: var(--glow-h); background: var(--glow); filter: blur(var(--glow-blur)); opacity: 0; }
 :is([data-moment="three"], [data-moment="place"]) .glow::before { opacity: 0; }
 :is([data-moment="three"], [data-moment="place"]) .glow::after { opacity: 1; }
 

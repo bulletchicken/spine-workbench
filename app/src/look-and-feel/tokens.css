@@ -13,7 +13,6 @@
   --page-wash-2: #f9fafb;
   --page-wash: linear-gradient(var(--page) 52%, var(--page-wash-1) 72%, var(--page-wash-2) 86%, var(--page-soft));
   --glow: #e9f0f9;                               /* the one soft glow behind the spine */
-  --glow-quiet: rgba(233, 240, 249, 0.8);        /* the same glow, quieter, behind the films */
 
   /* ---------- Colour: ink ---------- */
 
@@ -231,11 +230,16 @@
   --notice-bottom: 14px;                         /* a half step: one of two placing distances off the scale */
   --spine-top: 48px;                             /* the 3D canvas starts behind the bar */
   --spine-trim: 160px;                           /* and is this much shorter than the frame: it ends just under the dock's top edge */
-  --glow-y: 46%;                                 /* the glow's centre, from the top of the window */
-  --glow-w-quiet: 40%;   --glow-h-quiet: 42%;    /* the quiet glow behind the films: an oval this share of the window */
-  --glow-blur-quiet: 80px;
-  --glow-w-wide: 50%;    --glow-h-wide: 56%;     /* the wider glow behind the spine */
-  --glow-blur-wide: 100px;
+  /* The glow is sized from the frame, not the window: it sits on the frame's centre line, midway
+     between the bar and the dock, and has faded to the page before the panel's inner edge, the bar
+     and the dock. The oval stops twice its blur short of the panel and one and a half short of the
+     bar and the dock. */
+  --glow-y: calc(50% + (var(--bar-top) + var(--bar-h) - var(--dock-bottom) - var(--dock-h)) / 2);   /* its centre, from the top of the window */
+  --glow-room-x: calc(var(--frame-w) / 2 - var(--panel-w));   /* from the centre line to the panel. To the rail in a window 900 wide or less: see Smaller windows */
+  --glow-room-y: calc((var(--frame-h) - var(--bar-top) - var(--bar-h) - var(--dock-bottom) - var(--dock-h)) / 2);   /* from its centre to the bar, and to the dock */
+  --glow-blur: calc(var(--glow-room-x) / 4);
+  --glow-w: calc(2 * var(--glow-room-x) - 4 * var(--glow-blur));
+  --glow-h: calc(2 * var(--glow-room-y) - 3 * var(--glow-blur));
 
   /* The rest of this group is read by script, which works out where each film sits. */
   --films: 4;                                    /* how many films there are. The first tile sits above the next */
@@ -352,12 +356,14 @@
 /* ---------- Smaller windows ---------- */
 
 /* 900 wide or less: the frame keeps less margin, so the films, the bar and the dock have the room,
-   and the dock's sentence steps down to body, medium, so every scene fits on one line. */
+   and the dock's sentence steps down to body, medium, so every scene fits on one line. The
+   measurements wait behind a button, so the glow reaches across to the rail. */
 @media (max-width: 900px) {
   :root {
     --frame-margin: 16px;
     --type-say: var(--type-body-medium);
     --track-say: 0;
+    --glow-room-x: calc(var(--frame-w) / 2 - var(--rail-h) * var(--tile-aspect));
   }
 }
 
