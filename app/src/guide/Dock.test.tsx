@@ -39,6 +39,21 @@ describe('the dock', () => {
     expect(find('[role="status"]').textContent).toBe('');
   });
 
+  it('lays out held controls beside the words, the same ones that arrive, and lets none of them be pressed until then', () => {
+    const press = vi.fn();
+    const three = (held: boolean): DockSpec => ({ scene: 'three', sentence: 'The spine in 3D.', quiet: { label: 'Measurements', press }, primary: { label: 'Place screws and rods', press }, ...(held ? { held } : {}) });
+    const page = putOnThePage(<Dock spec={three(true)} />);
+    const scene = find('[data-scene="three"]'), primary = find('[data-scene="three"] .primary');
+    expect(scene.hasAttribute('data-held')).toBe(true);
+    pressOn(primary); pressOn(find('[data-scene="three"] .quiet')); pressKey('Enter');
+    expect(press).not.toHaveBeenCalled();
+    page.show(<Dock spec={three(false)} />);
+    expect(scene.hasAttribute('data-held')).toBe(false);
+    expect(find('[data-scene="three"] .primary')).toBe(primary);
+    pressOn(primary);
+    expect(press).toHaveBeenCalledOnce();
+  });
+
   it('keeps a leaving scene’s words and buttons for its fade', () => {
     const page = putOnThePage(<Dock spec={add()} />);
     const sentence = find('[data-scene="add"] h2');

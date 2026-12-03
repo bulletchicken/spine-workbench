@@ -227,6 +227,7 @@
   --stage-top: 88px;
   --stage-bottom: 140px;
   --dock-bottom: 44px;
+  --dock-rows: calc(var(--line-body) + 2 * var(--line-small) + var(--view-h) + 2 * var(--space-2) + var(--primary-h) + 2 * var(--space-6) + 2 * (var(--space-12) + var(--hairline)) - var(--dock-h));   /* how much taller the dock stands when it stacks its rows, 900 wide or less: the words, the view control, the buttons. The rail, the sheet, the spine and the glow keep clear of them */
   --notice-bottom: 14px;                         /* a half step: one of two placing distances off the scale */
   --spine-top: 48px;                             /* the 3D canvas starts behind the bar */
   --spine-trim: 160px;                           /* and is this much shorter than the frame: it ends just under the dock's top edge */
@@ -352,6 +353,9 @@
   --zoom-review: 2;                              /* Front and Side while one vertebra is reviewed */
   --dim: 0.3;                                    /* the other outlines during review */
 }
+
+/* Script reads the dock's rows as a length, to keep the 3D rail and the resting spine clear of them. */
+@property --dock-rows { syntax: "<length>"; inherits: true; initial-value: 0px; }
 
 /* ---------- Smaller windows ---------- */
 

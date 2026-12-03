@@ -22,9 +22,18 @@
 .stage .tiles[data-building] .mark { transition: opacity var(--quick); }
 .stage .tiles[data-building] .mark text { opacity: 0; transition: opacity var(--quick); }
 
+/* 900 wide or less the dock takes its rows as the move starts. Under them go Find's film names, and the
+   credit's new place is in the films' way: both step out at once, and the credit arrives with the controls. */
+@media (width <= 900px) {
+  [data-moment="three"] .stage > .film-credit { transition: opacity var(--appear); }
+  .stage[data-forming] > .film-credit { opacity: 0; transition: none; }
+  .stage[data-forming] .caption[data-place] { visibility: hidden; }
+}
+
 /* Keep Find's outlines while the canvas prepares its first presented frame. */
 .tiles[data-holding] .marks { opacity: 1; visibility: visible; transition: none; }
 
-/* The view control is given once the move is over: it arrives, as anything does. */
-.dock .scene.on[data-scene="three"] .views { animation: move-view-in var(--appear) backwards; }
+/* The view control and the Measurements button keep their room through the move (Dock.css) and are
+   given once it is over: they arrive, as anything does. */
+.dock .scene.on[data-scene="three"]:not([data-held]) > :is(.views, .quiet) { animation: move-view-in var(--appear) backwards; }
 @keyframes move-view-in { from { opacity: 0; translate: 0 var(--rise-small); } }

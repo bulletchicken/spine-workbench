@@ -84,14 +84,11 @@
   .dock [data-scene="place"] > .button { grid-row: var(--actions-row); justify-self: start; }
   .dock [data-scene="place"] > .primary { grid-area: var(--actions-row) / 4; justify-self: end; }
 }
-/* Those rows make the placed dock this much taller, and the spine is fit above it. The glow moves up
-   with them, so it still fades out before the dock's upper edge, and glides there with the spine. */
+/* Those rows make the dock this much taller in 3D and Place, and the spine is fit above it. The glow moves
+   up with them, so it still fades out before the dock's upper edge, and glides there with the spine. */
 @media (width <= 900px) {
   .glow:not([data-forming])::after { transition: opacity var(--dur-slow) var(--ease-fade), top var(--dur-slow) var(--ease-settle), height var(--dur-slow) var(--ease-settle); }
-  [data-moment="place"] .glow::after {
-    --place-rows: calc(var(--line-body) + 2 * var(--line-small) + var(--view-h) + 2 * var(--space-2) + var(--primary-h) + 2 * var(--space-6) + 2 * (var(--space-12) + var(--hairline)) - var(--dock-h));
-    top: calc(var(--glow-y) - var(--place-rows) / 2); height: calc(var(--glow-h) - var(--place-rows));
-  }
+  :is([data-moment="three"], [data-moment="place"]) .glow::after { top: calc(var(--glow-y) - var(--dock-rows) / 2); height: calc(var(--glow-h) - var(--dock-rows)); }
 }
 
 .place-chip { pointer-events: auto; max-height: 100%; overflow-y: auto; }

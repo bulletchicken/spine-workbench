@@ -8,10 +8,28 @@
 :is([data-moment="three"], [data-moment="place"]) .tile > .film { pointer-events: none; }
 .three-stage[data-compared] { inset-inline: 0; }
 .compare-slot { position: absolute; border: none; padding: 0; background: var(--soft-1); border-radius: var(--r-small); pointer-events: auto; cursor: pointer; }
-.tiles[data-sheet] { visibility: hidden; pointer-events: none; }
+/* The sheet covers the rail. Each tile, and whatever in it shows itself (a landed tile, a pointed bone's
+   outline), is hidden too, or a film's corner shows round the sheet. */
+.tiles[data-sheet], .stage .tiles[data-sheet] .tile, .stage .tiles[data-sheet] .tile * { visibility: hidden; pointer-events: none; }
 @media (max-width: 900px) {
   .tiles[data-compared] .tile { visibility: hidden; pointer-events: none; }
   .tiles[data-compared="front"] .tile[data-place="front"], .tiles[data-compared="side"] .tile[data-place="side"], .tiles[data-compared="bend-left"] .tile[data-place="bend-left"], .tiles[data-compared="bend-right"] .tile[data-place="bend-right"] { visibility: visible; pointer-events: auto; }
+}
+
+/* 900 wide or less the 3D dock takes Place's rows: the words, the view control at full width, then
+   Measurements at the start and the primary at the end. The rail, the sheet and the spine keep clear of
+   the rows (--dock-rows). */
+@media (width <= 900px) {
+  .dock:has([data-scene="three"].on) { height: auto; min-height: var(--dock-h); padding-block: var(--space-12); }
+  .dock [data-scene="three"].scene.on { display: grid; grid-template-columns: max-content 1fr max-content; }
+  .dock [data-scene="three"].on > .say { grid-area: 1 / 1 / 2 / -1; }
+  .dock [data-scene="three"].on > .views { grid-area: 2 / 1 / 3 / -1; width: 100%; margin: 0; --w: calc((100% - 2 * var(--space-2)) / var(--options)); grid-template-columns: repeat(var(--options), minmax(0, 1fr)); grid-auto-columns: auto; }
+  .dock [data-scene="three"].on > .views::before { transform: translateX(calc(var(--at, 0) * 100%)); }
+  .dock [data-scene="three"].on > .button { grid-area: 3 / 1; justify-self: start; }
+  .dock [data-scene="three"].on > .primary { grid-area: 3 / 3; justify-self: end; }
+  /* A leaving 3D scene's controls go at once, so its words fade whole rather than squeezed into one row. */
+  .dock [data-scene="three"].scene:not(.on) > :not(.say) { display: none; }
+  [data-moment="three"] .stage > .panel.sheet { bottom: var(--dock-rows); max-height: calc(100% - var(--dock-rows)); }
 }
 
 .frame > .spine { transform: none; }

@@ -75,7 +75,7 @@ export interface StageProps {
 
 const NO_ROOM = { top: 0, right: 0, bottom: 0, left: 0 };
 
-interface Measures { width: number; height: number; displayHeight: number; railHeight: number; railGap: number; dx: number; dy: number; narrow: boolean; tileGap: number; clear: number; maxHeight: number; caption: number }
+interface Measures { width: number; height: number; displayHeight: number; railHeight: number; railGap: number; railBelow: number; dx: number; dy: number; narrow: boolean; tileGap: number; clear: number; maxHeight: number; caption: number }
 interface Drawing {
   layout: StageLayout;
   places: Record<FilmKind, Spot>;
@@ -143,7 +143,7 @@ function captureOpening(part: HTMLElement, drawing: Drawing) {
 export function Stage({ moment, films, reading, held, leaving, marked, reviewing, replay, onPressPlace, onPoint, forming = false, onFilmDriver, compared = null, sheetOpen = false, onPressFilm, sideControls }: StageProps) {
   const tiles = useRef<HTMLDivElement>(null);
   const display = useRef<HTMLHeadingElement>(null);
-  const [measures, setMeasures] = useState<Measures>({ width: 0, height: 0, displayHeight: 0, railHeight: RAIL_HEIGHT, railGap: RAIL_GAP, dx: 0, dy: 0, narrow: false, tileGap: 0, clear: 0, maxHeight: 0, caption: 0 });
+  const [measures, setMeasures] = useState<Measures>({ width: 0, height: 0, displayHeight: 0, railHeight: RAIL_HEIGHT, railGap: RAIL_GAP, railBelow: 0, dx: 0, dy: 0, narrow: false, tileGap: 0, clear: 0, maxHeight: 0, caption: 0 });
   const [fontsReady, setFontsReady] = useState(false);
   const openingRef = useRef<ReturnType<typeof captureOpening> | null>(null);
   const previous = useRef<Drawing | null>(null);
@@ -160,7 +160,7 @@ export function Stage({ moment, films, reading, held, leaving, marked, reviewing
       const box = stage.getBoundingClientRect();
       const css = getComputedStyle(stage);
       const value = (name: string) => parseFloat(css.getPropertyValue(name)) || 0;
-      const next = { width, height, narrow: window.innerWidth <= value('--break-narrow-w'), tileGap: value('--tile-gap'), clear: value('--space-24'), maxHeight: value('--tile-max-h'), caption: value('--caption-room'), railHeight: parseFloat(css.getPropertyValue('--rail-h')) || RAIL_HEIGHT, railGap: parseFloat(css.getPropertyValue('--rail-gap')) || RAIL_GAP, displayHeight: display.current?.offsetHeight ?? 0, dx: box.left - Math.floor(box.left), dy: box.top - Math.floor(box.top) };
+      const next = { width, height, narrow: window.innerWidth <= value('--break-narrow-w'), tileGap: value('--tile-gap'), clear: value('--space-24'), maxHeight: value('--tile-max-h'), caption: value('--caption-room'), railHeight: parseFloat(css.getPropertyValue('--rail-h')) || RAIL_HEIGHT, railGap: parseFloat(css.getPropertyValue('--rail-gap')) || RAIL_GAP, railBelow: window.innerWidth <= value('--break-narrow-w') ? value('--dock-rows') : 0, displayHeight: display.current?.offsetHeight ?? 0, dx: box.left - Math.floor(box.left), dy: box.top - Math.floor(box.top) };
       setMeasures((was) => Object.keys(next).every((key) => was[key as keyof Measures] === next[key as keyof Measures]) ? was : next);
     };
     measure(stage.clientWidth, stage.clientHeight);
