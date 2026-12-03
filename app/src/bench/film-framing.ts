@@ -11,15 +11,22 @@ export type FilmFrame =
 /** Clear space on each side of the spine, in screen pixels. */
 export const SPINE_ROOM = 24;
 
+/** Screen pixels from the look spot down to the middle of the room the margins leave. */
+function belowLook({ viewport, margins }: CameraFrame): number {
+  return (margins.top + viewport.height - margins.bottom) / 2 - LOOK_HEIGHT * viewport.height;
+}
+
+/** The spine box as large as `most` times the fit allows, in the middle of the room inside the margins. */
 export function spineFraming(camera: CameraFrame, box: Box, nameRoom: number, most: number): { point: Px; over: number } {
-  const fit = fitZoom(camera);
-  const zoom = Math.max(fit, Math.min(most * fit, (camera.viewport.width - 2 * SPINE_ROOM) / (box.right - box.left + 2 * nameRoom), (camera.viewport.height - 2 * SPINE_ROOM) / (box.bottom - box.top)));
+  const fit = fitZoom(camera), { viewport, margins } = camera;
+  const across = viewport.width - margins.left - margins.right - 2 * SPINE_ROOM, down = viewport.height - margins.top - margins.bottom - 2 * SPINE_ROOM;
+  const zoom = Math.max(fit, Math.min(most * fit, across / (box.right - box.left + 2 * nameRoom), down / (box.bottom - box.top)));
   return {
-    point: [(box.left + box.right) / 2 + nameRoom, (box.top + box.bottom) / 2 - (0.5 - LOOK_HEIGHT) * camera.viewport.height / zoom],
+    point: [(box.left + box.right) / 2 + nameRoom, (box.top + box.bottom) / 2 - belowLook(camera) / zoom],
     over: zoom / fit,
   };
 }
 
 export function vertebraFraming(camera: CameraFrame, centre: Px, nameRoom: number, over: number): { point: Px; over: number } {
-  return { point: [centre[0] + nameRoom, centre[1] - (0.5 - LOOK_HEIGHT) * camera.viewport.height / (over * fitZoom(camera))], over };
+  return { point: [centre[0] + nameRoom, centre[1] - belowLook(camera) / (over * fitZoom(camera))], over };
 }

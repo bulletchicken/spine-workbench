@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { FilmKind } from '@/shapes';
 import { joinLoop } from '@/choreography/one-loop';
-import { numberOf } from '@/choreography/timing';
+import { curveOf, durationOf, numberOf } from '@/choreography/timing';
 import { fit, lookPoint, zoomOverFit, type CameraFrame, type Viewport } from '@/film-viewer/camera/camera';
 import { cameras } from '@/film-viewer/camera/cameras';
 import { screenMatrix } from '@/film-viewer/film-space';
@@ -21,11 +21,15 @@ interface HungFilmProps {
   layers: readonly FilmLayer[];
   frame: FilmFrame;
   glide: boolean;
+  /** Screen pixels at the foot of the tile kept for a card laid over it; the film is framed above them. */
+  room?: number;
 }
 
 const FRAMES_TO_FIRST_DRAW = 2;
 const AS_STORED = { quarterTurns: 0, mirrored: false } as const;
 const NO_MARGINS = { top: 0, right: 0, bottom: 0, left: 0 };
+/** A card's room as the film's bottom margin; a tile too small for it (a film flying to the rail) keeps half. */
+const roomed = (room: number, box: Viewport) => room <= 0 ? NO_MARGINS : { ...NO_MARGINS, bottom: Math.min(room, box.height / 2) };
 
 function sameFrame(a: FilmFrame, b: FilmFrame): boolean {
   if (a.kind === 'whole' || b.kind === 'whole') return a.kind === b.kind;
@@ -60,11 +64,13 @@ function placePicture(picture: HTMLImageElement | null, placement: FilmPlacement
   picture.style.transform = `matrix(${[a, b, c, d, e - (a + c) / 2, f - (b + d) / 2].join(',')})`;
 }
 
-export function HungFilm({ kind, size, pixels, thumbnail, layers, frame, glide, view = AS_STORED }: HungFilmProps) {
+export function HungFilm({ kind, size, pixels, thumbnail, layers, frame, glide, view = AS_STORED, room = 0 }: HungFilmProps) {
   const root = useRef<HTMLDivElement>(null);
   const viewer = useRef<FilmViewerHandle>(null);
   const picture = useRef<HTMLImageElement>(null);
   const viewport = useRef<Viewport | null>(null);
+  // The room in use now: it eases to `room` while the film glides, and is the film's bottom margin.
+  const roomNow = useRef(room);
   const measures = useRef<{ nameRoom: number; filmHeight: number } | null>(null);
   const [start] = useState(() => fit({ size, view, viewport: { width: 0, height: 0 }, margins: NO_MARGINS }));
   const [drawState, setDrawState] = useState<DrawState>('drawn');
@@ -106,18 +112,46 @@ export function HungFilm({ kind, size, pixels, thumbnail, layers, frame, glide, 
     const target = frame.kind === 'spine' ? spineFraming(camera, frame.box, nameRoom, frame.most) : vertebraFraming(camera, frame.centre, nameRoom, frame.over);
     cameras.travelTo(kind, target.point, target.over, travel);
   }, [frame, kind, size.height]);
+  const latestFrame = useRef(frameCamera);
+  useLayoutEffect(() => { latestFrame.current = frameCamera; }, [frameCamera]);
 
   const hang = useCallback((box: Viewport) => {
     const before = cameras.frameOf(kind);
     const placement = cameras.placementOf(kind);
     const moving = cameras.isGliding(kind);
     const from = before === null || placement === null ? null : { point: lookPoint(before, placement), over: zoomOverFit(before, placement) };
-    const camera: CameraFrame = { size, view, viewport: box, margins: NO_MARGINS };
+    const camera: CameraFrame = { size, view, viewport: box, margins: roomed(roomNow.current, box) };
     cameras.hang(kind, camera);
     // A new tile box must not finish a push-in that is still under way.
     if (moving && from !== null) cameras.travelTo(kind, from.point, from.over, false);
     frameCamera(camera, moving);
   }, [kind, size, frameCamera, view]);
+
+  // A card arriving or leaving changes the room: the film eases to its framing in the new room, landing
+  // each frame, so it moves as one glide however its framing changes meanwhile.
+  useLayoutEffect(() => {
+    const part = root.current, from = roomNow.current;
+    if (part === null || from === room) return undefined;
+    const duration = viewport.current === null || !glide || motionIsReduced(part) ? 0 : durationOf(part, '--dur-push');
+    const curve = curveOf(part, '--ease-settle');
+    const reframe = (p: number) => {
+      roomNow.current = from + (room - from) * curve(p);
+      const box = viewport.current, held = cameras.frameOf(kind);
+      if (box === null || held === null) return;
+      const camera = { ...held, viewport: box, margins: roomed(roomNow.current, box) };
+      cameras.hang(kind, camera);
+      latestFrame.current(camera, false);
+    };
+    if (duration <= 0) { reframe(1); return undefined; }
+    let elapsed = 0;
+    part.setAttribute('data-settling', '');
+    const leave = joinLoop((dt) => {
+      elapsed += dt;
+      reframe(Math.min(1, elapsed / duration));
+      if (elapsed >= duration) { leave(); part.removeAttribute('data-settling'); }
+    });
+    return () => { leave(); part.removeAttribute('data-settling'); };
+  }, [room, glide, kind]);
 
   const lastFrame = useRef(frame);
   useLayoutEffect(() => {

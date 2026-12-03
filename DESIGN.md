@@ -1269,18 +1269,20 @@ The trained Side's attached review changes names or removes that film in place. 
 
 "Build the 3D spine" first changes the dock to "Building the 3D spine…". There is no spinner or meter. A fit still running after 300 marks the stage busy. Only a usable finished fit begins the move.
 
-The selected points timeline lasts 4020. Its constants are in `app/src/bench/three/move/points-timeline.ts`; `app/src/bench/three/move/points-move.ts` sets the film room and `app/src/bench/three/move/film-flight.ts` carries the walls to the rail. `app/src/bench/three/move/move.ts` runs the clock.
+The selected points timeline lasts 4360. Its constants are in `app/src/bench/three/move/points-timeline.ts`; `app/src/bench/three/move/points-move.ts` sets the film room and `app/src/bench/three/move/film-flight.ts` carries the walls to the rail. `app/src/bench/three/move/move.ts` runs the clock.
 
-Before that clock starts, the move is held at zero through its first painted frame. Find's real film, crop, outlines and names remain in place during that paint. The following frame hands the picture to the canvas; the vertebra names leave with the page's films at this hand-over frame. The walls carry outlines, without names. Only then may time advance. The canvas is fully visible above the stage, with pointer events off. The building and 3D dock words change before paint, without an empty fade or a word-arrival delay.
+The Side review card lies over the foot of the Side tile, so the tile's box never changes: the film is framed in the room above the card and eases there over `--dur-push` while the card arrives with `--appear`, a fade and a rise. "Build the 3D spine" sends the card away with `--quick`, and the vertebra names and a review's dimming leave with it. The Side film keeps its framing above the card's room; beneath it the page ground fades to the film's black.
+
+The move waits until the page's films are still: no card, no film easing or gliding, and no fade running on Front or Side. It waits 1000 at most. It is then held at zero through its first painted frame, with Find's real film, crop and outlines in place. The following frame hands the picture to the canvas. At that frame each wall covers its tile's rectangle exactly, with the tile's crop and rounding, so nothing on the page moves. Walls have no shadow or lit edge, so Front and Side let theirs go with `--quick` from "Build the 3D spine", and have them back, unseen, once the walls have taken over. The walls carry the outlines Find showed, without names. Only then may time advance. The canvas is fully visible above the stage, with pointer events off. The building and 3D dock words change before paint, without an empty fade or a word-arrival delay.
 
 | At | What happens |
 |---|---|
 | 0 | The step marker moves to 3D. The dock says "The spine in 3D." with the helper for the films actually used. The view control waits until the move ends |
-| 0 to 220 | Front and Side captions fade. The vertebra names have left at the hand-over frame. Outlines remain on the film walls and travel with them |
-| 0 to 640 | Side swings on its inner edge to stand at a right angle to Front. The wall corners are 1.5 mm |
+| 0 to 220 | Every film caption fades, the bending films' with the others. The vertebra names left on "Build the 3D spine". Outlines remain on the film walls and travel with them |
+| 0 to 640 | Side swings on its inner edge to stand at a right angle to Front. Its frame keeps its height on the page, its top and bottom level with Front's. Over the same 640, eased alike, its picture glides from the tile's crop to Side's own rows at Front's top and bottom heights, with the same middle across: an even zoom and pan, never a stretch. Past the film's own pixels the wall is black. Over the same 640 both walls' corners ease from the tile's rounding to 1.5 mm |
 | 0 to 760 | The view gains depth: 42° towards the readable Side wall, elevation 12°, scale 0.95 and perspective 0.6. The fold stays in place, with a drop of 4 |
 | 0 to 640; 30 to 670 | Bending left, then Bending right, travel to their rail places |
-| 440 to 3600 | The view drifts 6° towards Front |
+| 0 to 3600 | The view drifts 6° towards Front, carried in from nothing by the stand |
 | 660 + 66 × i | Vertebra i begins in the fixed order below. Its outlines lift together and threads start from the projections of its first points on each film |
 | A vertebra's own 0 to 200 | Threads grow square to the films towards the two first points on the fitted bone's surface |
 | Its own 185 | The two first points appear. Each point fades in over 110 and settles from 1.7 times size over 260 |
@@ -1294,9 +1296,9 @@ Before that clock starts, the move is held at zero through its first painted fra
 | 3140 to 4000 | The view settles to the resting three-quarter view |
 | 3200 and 3260 | Front, then Side, travel to their rail boxes over 720 each, sinking 380 mm back behind the spine. Their crops ease to the rail's whole-film crop. The outline lift eases away from 3200 to 3520 |
 | 3440 to 3960 | The shadow arrives last of the spine's effects |
-| 3580 to 3860, then 60 apart | The panel, heading and first row start together. Remaining rows, notes and action are scheduled 60 apart. Each is scheduled for 280, but later arrivals are cut short when the move ends at 4020 |
-| 3870 to 4010 | The normal rail viewers take over from the travelling walls, in place |
-| 4020 | The move ends. Temporary walls and formation drawing clear. Any unfinished panel arrivals are cut short: their inline fade and rise clear, and the ordinary panel styles take over. The view control appears and the spine can be turned |
+| 3580 to 3860, then 60 apart | The panel, heading and first row start together. Remaining rows, notes and action follow 60 apart, each over 280; none starts later than 4060, so every arrival has finished by 4340 |
+| 3980 to 4120 | Both walls have landed in their rail boxes. The normal rail viewers take over from them, in place |
+| 4360 | The move ends. Temporary walls and formation drawing clear, and the ordinary panel styles take over unchanged. The view control arrives with `--appear`, a fade and a small rise, and the spine can be turned |
 
 The order, with i starting at zero: T9, T3, L2, T6, T12, T1, L4, T8, T4, L1, T10, L5, T2, T7, L3, T5, T11. A missing fitted bone is not invented. Points and lines change from white over a film to ink over the page, pixel by pixel.
 
@@ -2174,6 +2176,7 @@ grep -nE '#[0-9a-fA-F]{3,8}\b|rgba?\(|[0-9.]+(px|ms|em|rem|vw|vh)\b' app/src/loo
 
 ## 12. Decisions log
 
+- **3 December 2026 — Films to 3D hands over without a jump.** At the hand-over the Side film dropped and, for a moment, showed twice: its wall stood at the fitted film's heights while Find framed Side on its own, and the page films came back before the walls had landed. The Side wall now starts on its tile's rectangle with the tile's crop and rounding, the tiles having let their shadows go, and only its picture re-registers to Front's heights while it swings. The Side review card lies over the tile's foot, arrives with a fade and rise, and leaves quickly on "Build the 3D spine" with the names and a review's dimming; the move waits for the page's films to be still. The walls take the outlines as Find showed them, since Find's own stop showing once it is left. The rail films take over only after both walls land, every panel arrival finishes, and the move lasts 4360 rather than 4020.
 - **3 December 2026 — The glow is sized from the frame, and only 3D and Place have it.** It was sized from the window, so in 3D the panel cut it 12 to 20 levels above the page, and in Films and Find the quiet glow showed only in the gaps between films, as slivers 14 to 17 levels darker than the page beside them. Now one oval sits midway between the bar and the dock and is sized from the room to the panel (or the rail, 900 wide or less), the bar and the dock, with a blur a quarter of that room, so it is within 1 level of the page at the panel and rail and 2 at the bar and dock at every size. A broad pool round the films could not stay even across them and still fade before the window's edge at 700 wide, so Films and Find have none. `--glow-quiet` and the six quiet and wide sizes are gone; `--glow-room-x`, `--glow-room-y`, `--glow-blur`, `--glow-w` and `--glow-h` are new.
 - **3 December 2026 — A dock's helper may take two lines at every moment.** One line cut most helpers short in a narrow window. Two lines still sit in the middle of the 72 dock, so the dock keeps its size; a third line ends in an ellipsis.
 - **3 December 2026 — A panel or sheet that scrolls fades its words at an edge with more.** A line cut in half by the panel's edge read as a fault. Each block of words is masked, not the glass, driven by the scroll, so nothing fades when nothing scrolls, and nothing fades in a browser without scroll-driven animation.

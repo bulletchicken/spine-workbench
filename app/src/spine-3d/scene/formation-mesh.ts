@@ -1,4 +1,4 @@
-import { Line3, Triangle, Vector3 } from 'three';
+import { Triangle, Vector3 } from 'three';
 import { type Vec3, along, dot, sub } from '../placing/vectors';
 import { CAGE_CUBE, cageMesh } from './cage';
 
@@ -88,16 +88,23 @@ export function formationMesh(surface: Float32Array, triangles: Uint16Array, hei
     for (let j = 0; j < 3; j++) edge(seed, (thin.triangles[face + j] ?? 0) + 2);
   }
   const rank = growthRanks(points, edges, [0, 1]);
-  const cell = new Float32Array(surface.length / 3), turn = new Float32Array(surface.length / 3), line = new Line3();
+  const cell = new Float32Array(surface.length / 3), turn = new Float32Array(surface.length / 3);
+  // Each line of the net once, as its start, its run, its squared length and its two ranks: the loop below
+  // visits every line for every surface point, so it reads them flat (the sums are three's own, in its order).
+  const lines = new Float64Array(edges.length * 9);
+  edges.forEach(([a, b], k) => {
+    const [sx, sy, sz] = points[a] ?? [0, 0, 0], [ex, ey, ez] = points[b] ?? [0, 0, 0], dx = ex - sx, dy = ey - sy, dz = ez - sz;
+    lines.set([sx, sy, sz, dx, dy, dz, dx * dx + dy * dy + dz * dz, rank[a] ?? 0, rank[b] ?? 0], k * 9);
+  });
   // Distance to the net makes the surface arrive from its lines inward, including curved cells.
   for (let i = 0; i < cell.length; i++) {
-    target.fromArray(surface, i * 3);
+    const px = surface[i * 3] ?? 0, py = surface[i * 3 + 1] ?? 0, pz = surface[i * 3 + 2] ?? 0;
     let nearest = Infinity, order = 0;
-    for (const [a, b] of edges) {
-      line.start.fromArray(points[a] ?? [0, 0, 0]); line.end.fromArray(points[b] ?? [0, 0, 0]);
-      line.closestPointToPoint(target, true, closest);
-      const distance = closest.distanceToSquared(target);
-      if (distance < nearest) { nearest = distance; const share = line.closestPointToPointParameter(target, true); order = (rank[a] ?? 0) * (1 - share) + (rank[b] ?? 0) * share; }
+    for (let at = 0; at < lines.length; at += 9) {
+      const sx = lines[at] ?? 0, sy = lines[at + 1] ?? 0, sz = lines[at + 2] ?? 0, dx = lines[at + 3] ?? 0, dy = lines[at + 4] ?? 0, dz = lines[at + 5] ?? 0;
+      const share = Math.max(0, Math.min(1, (dx * (px - sx) + dy * (py - sy) + dz * (pz - sz)) / (lines[at + 6] ?? 0)));
+      const cx = dx * share + sx - px, cy = dy * share + sy - py, cz = dz * share + sz - pz, distance = cx * cx + cy * cy + cz * cz;
+      if (distance < nearest) { nearest = distance; order = (lines[at + 7] ?? 0) * (1 - share) + (lines[at + 8] ?? 0) * share; }
     }
     cell[i] = Math.min(1, Math.sqrt(nearest) / (CAGE_CUBE / 2)); turn[i] = order;
   }

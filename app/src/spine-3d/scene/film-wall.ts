@@ -124,7 +124,11 @@ void main() {
   vec3 colour = uBlack;
   if (uHasPicture) {
     vec4 read = texture2D(uPicture, vAt);
-    colour = uGrey ? vec3(read.r) : mix(uBlack, read.rgb, read.a);
+    // A crop can reach past the film's own pixels: there it shows the film's black, as a tile does,
+    // never its edge pixels drawn out.
+    vec2 past = max(-vAt, vAt - 1.0), soft = max(fwidth(vAt), vec2(1e-6));
+    float onFilm = (1.0 - smoothstep(-0.5 * soft.x, 0.5 * soft.x, past.x)) * (1.0 - smoothstep(-0.5 * soft.y, 0.5 * soft.y, past.y));
+    colour = mix(uBlack, uGrey ? vec3(read.r) : mix(uBlack, read.rgb, read.a), onFilm);
   }
   vec2 pixel = vAt * uPixels - 0.5;
   for (int i = 0; i < 17; i++) {

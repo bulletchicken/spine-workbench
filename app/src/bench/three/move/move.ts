@@ -13,17 +13,28 @@ import { pointsMove } from './points-move';
 export const MOVE_TIMELINE: 'points' | 'mesh' = 'points';
 const LENGTHS = { points: POINTS_LENGTH, mesh: MESH_LENGTH };
 const LENGTH = LENGTHS[MOVE_TIMELINE];
+/** The longest the move waits for the page's films to be still, in milliseconds. */
+const STILL_MOST = 1000;
 import './move.css';
 export interface Move { set(progress: number): void; play(): void; finish(): void; cancel(): void; dispose(): void }
 export interface MoveParts { stage: Stage; spine: DrawnSpine; films: FilmDriver; canvas: HTMLCanvasElement; host: HTMLElement; stageElement: HTMLElement; glow?: HTMLElement; restView?(): import('@/spine-3d/looking/view').View; arrivalParts?(): readonly HTMLElement[]; done(): void }
 export function createMove(parts: MoveParts): Move {
   const { stage, spine, films, canvas, host, stageElement } = parts;
-  const shown = films.opening(canvas.getBoundingClientRect());
-  const from = shown === null ? stage.view() : stage.viewAlong('front', shown) ?? stage.view();
   const to = parts.restView?.() ?? stage.namedView('three-quarter');
-  const frozen = stage.film('front')?.plane();
-  if (frozen !== undefined) spine.pressOnto({ towardReader: [...frozen.towardReader], out: frozen.out });
-  const points = MOVE_TIMELINE === 'points' ? pointsMove(stage, spine, films, canvas, from, to) : null;
+  let from = stage.view(), points: ReturnType<typeof pointsMove> | null = null, begun = false;
+  // The walls are read from the page once its films are still: a card still leaving or a film still
+  // easing would otherwise be handed over half-way. A page that never settles is read after STILL_MOST.
+  const begin = (anyway = false) => {
+    if (begun) return true;
+    if (!anyway && films.still?.() === false) return false;
+    begun = true;
+    const shown = films.opening(canvas.getBoundingClientRect());
+    from = shown === null ? stage.view() : stage.viewAlong('front', shown) ?? stage.view();
+    const frozen = stage.film('front')?.plane();
+    if (frozen !== undefined) spine.pressOnto({ towardReader: [...frozen.towardReader], out: frozen.out });
+    points = MOVE_TIMELINE === 'points' ? pointsMove(stage, spine, films, canvas, from, to) : null;
+    return true;
+  };
   const system = window.matchMedia(SYSTEM_ASKS_FOR_REDUCED);
   const reduced = () => system.matches || host.closest('[data-motion="reduced"]') !== null;
   const fadeHalf = durationOf(host, '--dur-fade');
@@ -31,27 +42,34 @@ export function createMove(parts: MoveParts): Move {
   const cleanStyles = () => {
     stageElement.style.removeProperty('--move-film-opacity');
     parts.glow?.removeAttribute('data-forming'); parts.glow?.style.removeProperty('--move-glow');
-    host.removeAttribute('data-moving'); stageElement.removeAttribute('data-forming');
+    host.removeAttribute('data-moving'); stageElement.removeAttribute('data-forming'); stageElement.removeAttribute('data-handed');
     host.style.removeProperty('opacity');
     for (const tile of stageElement.querySelectorAll<HTMLElement>('.tile')) { tile.style.removeProperty('--move-mark'); tile.style.removeProperty('opacity'); }
     for (const caption of stageElement.querySelectorAll<HTMLElement>('.caption')) caption.style.removeProperty('opacity');
     for (const part of parts.arrivalParts?.() ?? []) { part.style.removeProperty('opacity'); part.style.removeProperty('transform'); }
   };
   const stop = () => { leave?.(); leave = null; };
-  const set = (progress: number, holdFilm = false) => {
+  /** The canvas is on top and the page's films are held as Find left them; the canvas draws nothing yet. */
+  const hold = () => {
     host.setAttribute('data-moving', ''); stageElement.setAttribute('data-forming', '');
+    for (const caption of stageElement.querySelectorAll<HTMLElement>('.caption[data-place]')) caption.style.opacity = '1';
+    // What arrives at the end waits unseen, also while the films settle and through the held frame.
+    for (const part of parts.arrivalParts?.() ?? []) part.style.opacity = '0';
+  };
+  const set = (progress: number, holdFilm = false) => {
+    hold();
+    if (!begin()) return;
     if (points !== null) {
       const found = points.set(progress);
       stage.drawNow();
       if (holdFilm) return;
-      films.set(found.trips);
-      stageElement.style.setProperty('--move-names', String(found.names));
+      films.set(found.trips); stageElement.setAttribute('data-handed', '');
       for (const tile of stageElement.querySelectorAll<HTMLElement>('.tile[data-place]')) {
         const kind = tile.dataset.place as import('@/shapes').FilmKind;
         tile.style.opacity = found.walls.includes(kind as 'front' | 'side') ? String(found.hand) : '';
         tile.style.setProperty('--move-mark', '1');
       }
-      for (const caption of stageElement.querySelectorAll<HTMLElement>('.caption[data-place]')) caption.style.opacity = String(found.caption(caption.dataset.place as import('@/shapes').FilmKind));
+      for (const caption of stageElement.querySelectorAll<HTMLElement>('.caption[data-place]')) caption.style.opacity = String(found.caption());
       parts.glow?.setAttribute('data-forming', ''); parts.glow?.style.setProperty('--move-glow', String(found.glow));
       (parts.arrivalParts?.() ?? []).forEach((part, index) => { const arrival = found.arrival(index); part.style.opacity = String(arrival.opacity); part.style.transform = `translateY(calc(var(--rise) * ${String(arrival.rise)}))`; });
       return;
@@ -105,10 +123,12 @@ export function createMove(parts: MoveParts): Move {
   return { set, finish, cancel, play() {
     if (stopped || leave !== null) return;
     const fading = reduced();
-    if (!fading) set(0, points !== null);
+    const held = MOVE_TIMELINE === 'points';
+    if (!fading) { hold(); if (begin()) set(0, held); else host.style.opacity = '0'; }
     else { host.setAttribute('data-moving', ''); stageElement.setAttribute('data-forming', ''); films.set({ front: 0, side: 0, 'bend-left': 0, 'bend-right': 0 }); host.style.opacity = '0'; }
-    let openingDrawn = false, handedOver = points === null;
+    let openingDrawn = false, handedOver = !held, waited = 0;
     leave = joinLoop((dt) => {
+      if (!fading && !begun) { waited += dt; if (begin(waited >= STILL_MOST)) { host.style.removeProperty('opacity'); set(0, held); } return; }
       if (!fading && !handedOver) {
         // The first callback paints the opening wall with its DOM film still present.
         // Only the following frame may remove that fallback and start the clock.

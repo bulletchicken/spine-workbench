@@ -7,22 +7,28 @@ import { toCanvas } from '@/spine-3d/looking/lens';
 import { toScene } from '@/spine-3d/placing/scene-axes';
 import { type Vec3, add, dot, mix, scale } from '@/spine-3d/placing/vectors';
 import { filmPlane } from '@/spine-3d/placing/film-plane';
+import type { Px } from '@/spine-3d/placing/film-camera';
 import type { FilmWall, FilmWallValues } from '@/spine-3d/scene/film-wall';
 import type { FilmDriver, MoveFilm } from '../../Stage';
-import { cropPixels, cropWall, flyWall, screenPoint } from './film-flight';
+import { cropPixels, cropWall, edgeHeights, flyWall, registeredCrop, screenPoint } from './film-flight';
 import { sample, scriptFor } from './points-timeline';
 
 const ROOM = { pairedAzimuth: 42, singleAzimuth: 36, elevation: 12, scale: .95, perspective: .6, drift: 6, drop: 4, singleLead: .42, behind: 30, corner: 1.5 } as const;
+const between = (a: Px, b: Px | undefined, p: number): Px => b === undefined ? a : [a[0] + (b[0] - a[0]) * p, a[1] + (b[1] - a[1]) * p];
 
 export function pointsMove(stage: Stage, spine: DrawnSpine, films: FilmDriver, canvas: HTMLCanvasElement, from: View, to: View) {
   const box = canvas.getBoundingClientRect();
-  const walls: { name: FilmName; wall: FilmWall; source: MoveFilm; pixels: ReturnType<typeof cropPixels>; railPixels: ReturnType<typeof cropPixels>; corners: Vec3[]; out: number; saved: FilmWallValues }[] = [];
+  // `shown` is the crop the page showed at the hand-over; `pixels` is the crop the wall stands as.
+  const walls: { name: FilmName; wall: FilmWall; source: MoveFilm; shown: Px[]; pixels: Px[]; railPixels: Px[]; corners: Vec3[]; out: number; saved: FilmWallValues }[] = [];
   for (const name of ['front', 'side'] as const) {
     const wall = stage.film(name), source = films.moveFilm?.(name, box);
     if (wall == null || source == null) continue;
-    walls.push({ name, wall, source, pixels: cropPixels(source.opening), railPixels: cropPixels(source.rail), corners: [], out: wall.plane().out, saved: wall.values() });
+    const shown = cropPixels(source.opening);
+    walls.push({ name, wall, source, shown, pixels: shown, railPixels: cropPixels(source.rail), corners: [], out: wall.plane().out, saved: wall.values() });
   }
   const front = walls.find(({ name }) => name === 'front'), side = walls.find(({ name }) => name === 'side');
+  // Side stands level with Front: its frame keeps its place on the page, and the picture inside re-registers.
+  if (front !== undefined && side !== undefined) side.pixels = registeredCrop(side.wall.camera, side.shown, edgeHeights(from, stage.size(), side.source.opening));
   const bounds = stage.bounds();
   const back = front?.wall.plane().towardReader;
   if (front !== undefined && back !== undefined) {
@@ -69,7 +75,8 @@ export function pointsMove(stage: Stage, spine: DrawnSpine, films: FilmDriver, c
         const { source, wall, name } = entry;
         let corners = entry.corners;
         if (name === 'side' && s.swing < 1) {
-          // At zero the sheet occupies its Find rectangle; its hinge stays at the inner edge.
+          // At zero the sheet occupies its Find rectangle; its hinge stays at the inner edge. Its heights are
+          // blended, not taken, so a frame that does not already stand level can never jump to it.
           const a = source.opening;
           const flat = [[a.x, a.y], [a.x + a.width, a.y], [a.x + a.width, a.y + a.height], [a.x, a.y + a.height]] as const;
           corners = corners.map((point, i) => {
@@ -78,12 +85,15 @@ export function pointsMove(stage: Stage, spine: DrawnSpine, films: FilmDriver, c
             const hinge = entry.corners[0] ?? point;
             const target = [point[0] - hinge[0], point[1] - hinge[1], 0] as const;
             const near = mix(start, hinge, 1 - Math.cos(angle));
-            return [near[0] + target[0] * Math.sin(angle), near[1] + target[1] * Math.sin(angle), point[2]] as Vec3;
+            return [near[0] + target[0] * Math.sin(angle), near[1] + target[1] * Math.sin(angle), start[2] + (point[2] - start[2]) * s.swing] as Vec3;
           });
         }
         const travel = s.trips[name];
-        wall.place(travel > 0 ? flyWall(corners, source.rail, view, stage.size(), travel) : corners, entry.pixels.map((pixel, i) => { const target = entry.railPixels[i] ?? pixel; return [pixel[0] + (target[0] - pixel[0]) * travel, pixel[1] + (target[1] - pixel[1]) * travel]; }));
-        wall.set({ strength: s.ownParts ? 1 - s.hand : 0, hinge: 1, corner: ROOM.corner });
+        const crop = entry.shown.map((pixel, i) => between(pixel, entry.pixels[i], s.register));
+        wall.place(travel > 0 ? flyWall(corners, source.rail, view, stage.size(), travel) : corners, crop.map((pixel, i) => between(pixel, entry.railPixels[i], travel)));
+        // The sheet starts with its tile's rounding and eases to its own as Side swings.
+        const opened = source.opening.corner / from.pxPerMm[0];
+        wall.set({ strength: s.ownParts ? 1 - s.hand : 0, hinge: 1, corner: opened + (ROOM.corner - opened) * s.register });
         wall.marks(source.film.outlines.filter((mark) => mark.shown).map((mark) => ({ quad: mark.quad, lift: s.bone(mark.name as import('@/shapes').Level).lift, needsLook: mark.look === 'look' })));
       }
       return { ...s, walls: walls.map(({ name }) => name) };

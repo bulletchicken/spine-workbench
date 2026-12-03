@@ -35,4 +35,13 @@ describe('framing the film', () => {
     // Film coordinates address pixel centres, so the half-pixel is kept.
     expect(position[1]).toBeCloseTo(camera.viewport.height / 2);
   });
+  it('frames the spine in the room above a card laid over the foot of the tile', () => {
+    const carded = { ...camera, margins: { top: 0, right: 0, bottom: 300, left: 0 } };
+    const box = { left: 400, right: 600, top: 600, bottom: 1400 };
+    const framing = spineFraming(carded, box, 0, 1.3);
+    const placement = travelTo(carded, framing.point, framing.over);
+    const [top, bottom] = [filmSpace(placement).toScreen([500, box.top])[1], filmSpace(placement).toScreen([500, box.bottom])[1]];
+    expect((top + bottom) / 2).toBeCloseTo((800 - 300) / 2);
+    expect(bottom).toBeLessThanOrEqual(800 - 300 - 24 + 1e-9);
+  });
 });

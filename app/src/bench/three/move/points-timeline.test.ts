@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { LENGTH, ORDER, sample, scriptFor } from './points-timeline';
+import { LANDED, LENGTH, ORDER, sample, scriptFor } from './points-timeline';
 import { cropPixels, cropWall, flyWall, screenPoint } from './film-flight';
 import { filmCamera, toFilm } from '@/spine-3d/placing/film-camera';
 import { toScene } from '@/spine-3d/placing/scene-axes';
@@ -21,6 +21,15 @@ it('finds and fills every bone in the fixed scattered order and leaves only the 
   });
   expect(sample(1)).toMatchObject({ ownParts: false, hand: 1, shadow: 1, settle: 1, trips: { front: 1, side: 1, 'bend-left': 1, 'bend-right': 1 } });
   expect(sample(3440 / LENGTH).shadow).toBe(0);
+  for (const p of [.05, .1, .14]) expect(sample(p).register).toBe(sample(p).swing);
+});
+
+it('hands the walls back only once both have landed, and lets every arrival finish inside the move', () => {
+  expect(sample(LANDED / LENGTH)).toMatchObject({ hand: 0, trips: { front: 1, side: 1 } });
+  expect(sample((LANDED + 140) / LENGTH).hand).toBe(1);
+  expect(sample(220 / LENGTH).caption()).toBe(0);
+  const last = sample((LENGTH - 1) / LENGTH);
+  for (let i = 0; i < 24; i++) expect(last.arrival(i)).toEqual({ opacity: 1, rise: 0 });
   for (const p of [.8, .2, 1, 0]) expect(sample(p).bone('T9')).toEqual(sample(p).bone('T9'));
 });
 
