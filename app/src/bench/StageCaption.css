@@ -2,5 +2,12 @@
 
 .stage:has(> .film-credit) { --stage-caption-room: calc(0 * var(--hairline)); }
 
+/* How far above the dock the caption sits. In 3D the stage keeps its resting frame, so the credit
+   sits in the middle of the band between the stage and the dock, clear of the panel, the rail and
+   the spine's shadow. Registered, so the script reads it in pixels. */
+@property --stage-caption-gap { syntax: "<length>"; inherits: false; initial-value: 0; }
+.stage-caption { --stage-caption-gap: var(--space-12); }
+[data-moment="three"] .film-credit { --stage-caption-gap: calc((var(--stage-bottom) - var(--dock-bottom) - var(--dock-h) - var(--line-small)) / 2); }
+
 /* Leave room for the credit below the film names; the 3D stage keeps its resting frame. */
 :is([data-moment="films"], [data-moment="find"]) .frame > .stage:has(> .film-credit) { bottom: calc(var(--stage-bottom) + var(--stage-caption-room)); }

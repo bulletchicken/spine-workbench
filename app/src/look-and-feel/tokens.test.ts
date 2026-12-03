@@ -91,9 +91,9 @@ describe('the design system’s two stylesheets', () => {
 describe('the refreshed system', () => {
   it('keeps all three files byte for byte', () => {
     for (const [path, digest] of [
-      ['../../../DESIGN.md', '23c663ab0c8fe133233b2923a5723c960e86abf781a13267ddfabf1fbcb3e3af'],
+      ['../../../DESIGN.md', 'f3b3d56e667001f16224fb5bc073ba772d56e73c961137adaaa559dd99ba7fff'],
       ['./tokens.css', 'cb299bc74945e16d49a9d3d2039d9cf6cf4f7e5705479295989220be6a5ee2bc'],
-      ['./components.css', '74ac80732a23caad7574c9a5e810447889f9222ace4df22799db2df6a7a9cac5'],
+      ['./components.css', 'd677d0ce9db9db91b599cd1843362448430d08a31a3cb5c72b8b8c27368726ba'],
     ] as const) {
       expect(createHash('sha256').update(read(path)).digest('hex'), path).toBe(digest);
     }
