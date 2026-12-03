@@ -516,9 +516,10 @@ body > .glow { position: fixed; }
 @keyframes pin-step { to { transform: none; } }
 
 /* The bending films' small tiles in Find: lines and casings thinner in proportion to the tile, and
-   no fill and no pins, so seventeen small outlines still read one by one. */
-[data-moment="find"] .tile[data-names="off"] .mark :is(polygon, .edge) { stroke-width: calc(var(--mark-stroke) * var(--mark-small) / var(--k)); }
-[data-moment="find"] .tile[data-names="off"] .mark.under :is(polygon, .edge) { stroke-width: calc(var(--mark-casing-stroke) * var(--mark-small) / var(--k)); fill-opacity: 0; }
+   no fill and no pins, so seventeen small outlines still read one by one. They keep that weight while
+   they leave on "Build the 3D spine". */
+:is([data-moment="find"], .tiles[data-building]) .tile[data-names="off"] .mark :is(polygon, .edge) { stroke-width: calc(var(--mark-stroke) * var(--mark-small) / var(--k)); }
+:is([data-moment="find"], .tiles[data-building]) .tile[data-names="off"] .mark.under :is(polygon, .edge) { stroke-width: calc(var(--mark-casing-stroke) * var(--mark-small) / var(--k)); fill-opacity: 0; }
 .tile[data-names="off"] .pin { display: none; }
 
 /* The find has ended: the outlines that need a look pulse once. The pulse peaks 35% of the way

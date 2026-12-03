@@ -5,7 +5,7 @@ import { azimuthAlong, shortWayRound } from '@/spine-3d/looking/named-views';
 import { viewBetween } from '@/spine-3d/motion/easing';
 import { toCanvas } from '@/spine-3d/looking/lens';
 import { toScene } from '@/spine-3d/placing/scene-axes';
-import { type Vec3, add, dot, mix, scale } from '@/spine-3d/placing/vectors';
+import { type Vec3, add, dot, length, mix, scale, sub } from '@/spine-3d/placing/vectors';
 import { filmPlane } from '@/spine-3d/placing/film-plane';
 import type { Px } from '@/spine-3d/placing/film-camera';
 import type { FilmWall, FilmWallValues } from '@/spine-3d/scene/film-wall';
@@ -91,10 +91,13 @@ export function pointsMove(stage: Stage, spine: DrawnSpine, films: FilmDriver, c
         const travel = s.trips[name];
         const crop = entry.shown.map((pixel, i) => between(pixel, entry.pixels[i], s.register));
         wall.place(travel > 0 ? flyWall(corners, source.rail, view, stage.size(), travel) : corners, crop.map((pixel, i) => between(pixel, entry.railPixels[i], travel)));
-        // The sheet starts with its tile's rounding and eases to its own as Side swings.
-        const opened = source.opening.corner / from.pxPerMm[0];
-        wall.set({ strength: s.ownParts ? 1 - s.hand : 0, hinge: 1, corner: opened + (ROOM.corner - opened) * s.register });
-        wall.marks(source.film.outlines.filter((mark) => mark.shown).map((mark) => ({ quad: mark.quad, lift: s.bone(mark.name as import('@/shapes').Level).lift, needsLook: mark.look === 'look' })));
+        // The sheet starts with its tile's rounding and eases to its own as Side swings; flying, it eases to
+        // the rail tile's, so the rail film takes over with the same corners.
+        const opened = source.opening.corner / from.pxPerMm[0], standing = opened + (ROOM.corner - opened) * s.register;
+        const landed = travel > 0 ? flyWall(corners, source.rail, view, stage.size(), 1) : null;
+        const railed = landed === null ? standing : source.rail.corner * length(sub(landed[1] ?? [0, 0, 0], landed[0] ?? [0, 0, 0])) / source.rail.width;
+        wall.set({ strength: s.ownParts ? 1 - s.hand : 0, hinge: 1, corner: standing + (railed - standing) * travel });
+        wall.marks(source.film.outlines.filter((mark) => mark.shown).map((mark) => ({ quad: mark.quad, lift: s.bone(mark.name as import('@/shapes').Level).lift, needsLook: mark.look === 'look' })), s.outlines);
       }
       return { ...s, walls: walls.map(({ name }) => name) };
     },

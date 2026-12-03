@@ -15,9 +15,11 @@ const LENGTHS = { points: POINTS_LENGTH, mesh: MESH_LENGTH };
 const LENGTH = LENGTHS[MOVE_TIMELINE];
 /** The longest the move waits for the page's films to be still, in milliseconds. */
 const STILL_MOST = 1000;
+/** A frame that comes within this, in milliseconds, shows the films are uploaded and the shaders built. */
+const IN_TIME = 34;
 import './move.css';
 export interface Move { set(progress: number): void; play(): void; finish(): void; cancel(): void; dispose(): void }
-export interface MoveParts { stage: Stage; spine: DrawnSpine; films: FilmDriver; canvas: HTMLCanvasElement; host: HTMLElement; stageElement: HTMLElement; glow?: HTMLElement; restView?(): import('@/spine-3d/looking/view').View; arrivalParts?(): readonly HTMLElement[]; done(): void }
+export interface MoveParts { stage: Stage; spine: DrawnSpine; films: FilmDriver; canvas: HTMLCanvasElement; host: HTMLElement; stageElement: HTMLElement; glow?: HTMLElement; restView?(): import('@/spine-3d/looking/view').View; arrivalParts?(): readonly HTMLElement[]; started?(): void; done(): void }
 export function createMove(parts: MoveParts): Move {
   const { stage, spine, films, canvas, host, stageElement } = parts;
   const to = parts.restView?.() ?? stage.namedView('three-quarter');
@@ -63,7 +65,8 @@ export function createMove(parts: MoveParts): Move {
       const found = points.set(progress);
       stage.drawNow();
       if (holdFilm) return;
-      films.set(found.trips); stageElement.setAttribute('data-handed', '');
+      films.set(found.trips);
+      if (!stageElement.hasAttribute('data-handed')) { stageElement.setAttribute('data-handed', ''); films.handOver?.(); }
       for (const tile of stageElement.querySelectorAll<HTMLElement>('.tile[data-place]')) {
         const kind = tile.dataset.place as import('@/shapes').FilmKind;
         tile.style.opacity = found.walls.includes(kind as 'front' | 'side') ? String(found.hand) : '';
@@ -105,7 +108,9 @@ export function createMove(parts: MoveParts): Move {
     stopped = true; stop(); points?.clear();
     spine.set({ cage: 0, pose: 1, reveal: 1, fill: 1, strength: 1, tint: 0 });
     spine.setSpine({ depth: 1, fill: 1, revealRise: REVEAL_RISE, cageOnFilm: 0, shadow: 1, offset: [0, 0, 0], turned: [0, 0], scale: 1 });
-    stage.setView(() => parts.restView?.() ?? stage.namedView('three-quarter')); films.finish(); cleanStyles(); stage.drawNow(); parts.done();
+    // The resting view is read while the page's styles are still the last frame's: read after they are
+    // cleaned, it would make the browser restyle the page there and then, and again for what follows.
+    stage.setView(parts.restView?.() ?? stage.namedView('three-quarter')); films.finish(); cleanStyles(); stage.drawNow(); parts.done();
   };
   const skip = (event: PointerEvent) => {
     if (stopped || event.target instanceof Element && event.target.closest('.steps') !== null) return;
@@ -125,18 +130,24 @@ export function createMove(parts: MoveParts): Move {
     const fading = reduced();
     const held = MOVE_TIMELINE === 'points';
     if (!fading) { hold(); if (begin()) set(0, held); else host.style.opacity = '0'; }
-    else { host.setAttribute('data-moving', ''); stageElement.setAttribute('data-forming', ''); films.set({ front: 0, side: 0, 'bend-left': 0, 'bend-right': 0 }); host.style.opacity = '0'; }
-    let openingDrawn = false, handedOver = !held, waited = 0;
+    // Faded, the films leave as Find left them: a tile drawn in its rail box and scaled up would thicken its outlines.
+    else { host.setAttribute('data-moving', ''); stageElement.setAttribute('data-forming', ''); host.style.opacity = '0'; }
+    let openingDrawn = false, handedOver = !held, waited = 0, warm = fading, warming = 0;
+    if (fading) parts.started?.();
     leave = joinLoop((dt) => {
       if (!fading && !begun) { waited += dt; if (begin(waited >= STILL_MOST)) { host.style.removeProperty('opacity'); set(0, held); } return; }
       if (!fading && !handedOver) {
         // The first callback paints the opening wall with its DOM film still present.
-        // Only the following frame may remove that fallback and start the clock.
+        // Only the following frame may remove that fallback.
         if (!openingDrawn) { openingDrawn = true; set(0, true); return; }
         handedOver = true; set(0); return;
       }
+      // The first frames upload the films and build the shaders, and run long. The clock, and the dock's
+      // words, wait for a frame that comes in time, so the move is not made to jump; a slow machine waits
+      // STILL_MOST at most. The frame drawn meanwhile is the opening one, so nothing is seen to wait.
+      if (!warm) { warming += dt; if (dt > IN_TIME && warming < STILL_MOST) return; warm = true; parts.started?.(); return; }
       elapsed += dt;
-      if (fading) { for (const part of parts.arrivalParts?.() ?? []) { part.style.opacity = String(Math.max(0, (elapsed - fadeHalf) / fadeHalf)); part.style.transform = 'none'; } if (elapsed >= fadeHalf) { films.finish(); stage.setView(to); stageElement.style.setProperty('--move-mark', '0'); stageElement.style.setProperty('--move-names', '0'); } stageElement.style.setProperty('--move-film-opacity', String(elapsed < fadeHalf ? 1 - elapsed / fadeHalf : (elapsed - fadeHalf) / fadeHalf)); if (elapsed >= fadeHalf * 2) { finish(); return; } host.style.opacity = String(Math.max(0, (elapsed - fadeHalf) / fadeHalf)); }
+      if (fading) { for (const part of parts.arrivalParts?.() ?? []) { part.style.opacity = String(Math.max(0, (elapsed - fadeHalf) / fadeHalf)); part.style.transform = 'none'; } if (elapsed >= fadeHalf) { if (elapsed - dt < fadeHalf) films.set({ front: 1, side: 1, 'bend-left': 1, 'bend-right': 1 }); films.finish(); stage.setView(to); stageElement.style.setProperty('--move-mark', '0'); stageElement.style.setProperty('--move-names', '0'); } stageElement.style.setProperty('--move-film-opacity', String(elapsed < fadeHalf ? 1 - elapsed / fadeHalf : (elapsed - fadeHalf) / fadeHalf)); if (elapsed >= fadeHalf * 2) { finish(); return; } host.style.opacity = String(Math.max(0, (elapsed - fadeHalf) / fadeHalf)); }
       else if (elapsed >= LENGTH) finish(); else set(elapsed / LENGTH);
     });
   }, dispose() { cancel(); unkey(); document.removeEventListener('pointerdown', skip, true); window.removeEventListener('resize', changed); system.removeEventListener('change', changed); preference.disconnect(); stageElement.style.removeProperty('--move-names'); } };

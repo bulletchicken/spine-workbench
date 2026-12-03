@@ -70,8 +70,8 @@ export interface FilmWall {
   plane(): FilmPlane;
   /** Stand a cropped picture at four patient points, or return to its ordinary sheet. */
   place(corners: readonly Vec3[] | null, pixels?: readonly Px[]): void;
-  /** Outlines in stored film pixels, with their current white lift. */
-  marks(outlines: readonly { quad: readonly Px[]; lift: number; needsLook: boolean }[]): void;
+  /** Outlines in stored film pixels, with their current white lift, all of them at `shown` strength. */
+  marks(outlines: readonly { quad: readonly Px[]; lift: number; needsLook: boolean }[], shown?: number): void;
   /** Takes the film down and frees its picture. */
   remove(): void;
 }
@@ -89,6 +89,8 @@ export interface FilmWallInside {
   /** The sheet's corners as drawn, in the patient. */
   corners(): readonly Vec3[];
   out(): number | null;
+  /** The device pixels to a CSS pixel the stage draws at, so outlines keep their CSS widths. */
+  pixelRatio(ratio: number): void;
 }
 
 const VERTEX = /* glsl */ `
@@ -116,10 +118,34 @@ uniform vec2 uMark[68];
 uniform float uLift[17];
 uniform float uLook[17];
 uniform int uMarks;
+uniform float uShown;
 uniform vec2 uPixels;
 uniform vec3 uAmber;
+uniform float uRatio;
 varying vec2 vAt;
 varying vec2 vSheet;
+// How far a place is inside outline i, in stored film pixels, less than nothing outside it. Outside it is
+// the distance to the nearest edge, so the outline's corners are round, as the page's round joins are.
+float across(int i, vec2 pixel) {
+  vec2 a = uMark[i * 4], b = uMark[i * 4 + 1], c = uMark[i * 4 + 2];
+  vec2 ab = b - a, bc = c - b;
+  float turn = sign(ab.x * bc.y - ab.y * bc.x), inside = 1e6, outside = 1e6;
+  for (int j = 0; j < 4; j++) {
+    vec2 start = uMark[i * 4 + j], edge = uMark[i * 4 + (j + 1) % 4] - start, from = pixel - start;
+    inside = min(inside, turn * (edge.x * from.y - edge.y * from.x) / max(length(edge), 1e-5));
+    outside = min(outside, length(from - edge * clamp(dot(from, edge) / max(dot(edge, edge), 1e-10), 0.0, 1.0)));
+  }
+  return inside >= 0.0 ? inside : -outside;
+}
+// How much of this device pixel lies inside an outline, and inside a band reaching that many CSS pixels either side of its
+// edge. A pixel's square crosses an edge over 1 pixel square to the grid and 1.41 on a diagonal; the page softens
+// its strokes over 1.3 times that, measured against the browser's own outlines at the hand-over.
+vec2 cover(int i, vec2 pixel, float reach) {
+  float d = across(i, pixel);
+  vec2 slope = vec2(dFdx(d), dFdy(d));
+  float steep = max(length(slope), 1e-6), at = d / steep, ramp = 1.3 * (abs(slope.x) + abs(slope.y)) / steep, band = reach * uRatio;
+  return vec2(clamp(0.5 + at / ramp, 0.0, 1.0), clamp(0.5 + (band - abs(at)) / ramp, 0.0, 1.0) - clamp(0.5 - (band + abs(at)) / ramp, 0.0, 1.0));
+}
 void main() {
   vec3 colour = uBlack;
   if (uHasPicture) {
@@ -130,24 +156,20 @@ void main() {
     float onFilm = (1.0 - smoothstep(-0.5 * soft.x, 0.5 * soft.x, past.x)) * (1.0 - smoothstep(-0.5 * soft.y, 0.5 * soft.y, past.y));
     colour = mix(uBlack, uGrey ? vec3(read.r) : mix(uBlack, read.rgb, read.a), onFilm);
   }
+  // The outlines as the page draws them (components.css), so the hand-over cannot be seen: in the page's
+  // paint order, every fill and casing first, then every line, with widths in CSS pixels.
   vec2 pixel = vAt * uPixels - 0.5;
   for (int i = 0; i < 17; i++) {
     if (i >= uMarks) break;
-    float inside = 1e6;
-    vec2 a = uMark[i * 4], b = uMark[i * 4 + 1], c = uMark[i * 4 + 2];
-    vec2 ab = b - a, bc = c - b;
-    float turn = sign(ab.x * bc.y - ab.y * bc.x);
-    for (int j = 0; j < 4; j++) {
-      vec2 start = uMark[i * 4 + j], end = uMark[i * 4 + (j + 1) % 4];
-      vec2 edge = end - start, from = pixel - start;
-      inside = min(inside, turn * (edge.x * from.y - edge.y * from.x) / max(length(edge), 1e-5));
-    }
-    float aa = max(fwidth(inside), 1e-4);
-    float line = 1.0 - smoothstep(aa * 0.45, aa * 1.2, abs(inside));
-    float casing = 1.0 - smoothstep(aa * 1.2, aa * 2.0, abs(inside));
-    colour = mix(colour, vec3(0.0), casing * mix(${FORMATION.casing.toFixed(2)}, ${FORMATION.casingLook.toFixed(2)}, uLook[i]));
-    colour = mix(colour, mix(vec3(1.0), uAmber, uLook[i]), line * ${FORMATION.mark.toFixed(2)});
-    colour = mix(colour, vec3(1.0), smoothstep(-aa, aa, inside) * uLift[i]);
+    vec2 casing = cover(i, pixel, ${(FORMATION.markCasing / 2).toFixed(3)});
+    colour = mix(colour, mix(vec3(1.0), uAmber, uLook[i]), uShown * casing.x * mix(${FORMATION.markFill.toFixed(2)}, ${FORMATION.markFillLook.toFixed(2)}, uLook[i]));
+    colour = mix(colour, vec3(0.0), uShown * casing.y * mix(${FORMATION.casing.toFixed(2)}, ${FORMATION.casingLook.toFixed(2)}, uLook[i]));
+  }
+  for (int i = 0; i < 17; i++) {
+    if (i >= uMarks) break;
+    vec2 line = cover(i, pixel, ${(FORMATION.markLine / 2).toFixed(3)});
+    colour = mix(colour, mix(vec3(1.0), uAmber, uLook[i]), uShown * line.y * mix(${FORMATION.mark.toFixed(2)}, 1.0, uLook[i]));
+    colour = mix(colour, vec3(1.0), uShown * line.x * uLift[i]);
   }
   // Rounded corners: how far inside the rounded outline this place is, in millimetres.
   // An edge that meets another film in a corner is left square: on that side the place is taken as
@@ -217,8 +239,8 @@ export function hangFilm(camera: FilmCamera, changed: () => void, removed: (wall
 
   const uniforms = {
     uMark: { value: Array.from({ length: 68 }, () => new Vector2()) },
-    uLift: { value: new Float32Array(17) }, uLook: { value: new Float32Array(17) }, uMarks: { value: 0 },
-    uPixels: { value: new Vector2(camera.size[0], camera.size[1]) }, uAmber: { value: new Color(FORMATION.outlineLook).convertLinearToSRGB() },
+    uLift: { value: new Float32Array(17) }, uLook: { value: new Float32Array(17) }, uMarks: { value: 0 }, uShown: { value: 1 },
+    uPixels: { value: new Vector2(camera.size[0], camera.size[1]) }, uAmber: { value: new Color(FORMATION.outlineLook).convertLinearToSRGB() }, uRatio: { value: 1 },
     uPicture: { value: null as Texture | null },
     uHasPicture: { value: false },
     uGrey: { value: true },
@@ -278,8 +300,8 @@ export function hangFilm(camera: FilmCamera, changed: () => void, removed: (wall
         }
         changed();
       },
-      marks(outlines) {
-        uniforms.uMarks.value = Math.min(17, outlines.length);
+      marks(outlines, shown = 1) {
+        uniforms.uMarks.value = Math.min(17, outlines.length); uniforms.uShown.value = Math.min(1, Math.max(0, shown));
         outlines.slice(0, 17).forEach((outline, i) => {
           outline.quad.forEach((point, j) => uniforms.uMark.value[i * 4 + j]?.set(...point));
           uniforms.uLift.value[i] = outline.lift; uniforms.uLook.value[i] = outline.needsLook ? 1 : 0;
@@ -338,6 +360,7 @@ export function hangFilm(camera: FilmCamera, changed: () => void, removed: (wall
     },
     corners: () => drawn,
     out: () => values.out,
+    pixelRatio(ratio) { uniforms.uRatio.value = ratio; },
   };
   return inside;
 }

@@ -8,7 +8,7 @@ import { viewAlongFilm } from '@/spine-3d/looking/framing';
 import { toCanvas } from '@/spine-3d/looking/lens';
 import type { View } from '@/spine-3d/looking/view';
 import { toScene } from '@/spine-3d/placing/scene-axes';
-import type { Vec3 } from '@/spine-3d/placing/vectors';
+import { type Vec3, length, sub } from '@/spine-3d/placing/vectors';
 import type { FilmDriver, MoveFilm } from '../../Stage';
 import { LENGTH } from './points-timeline';
 import { pointsMove } from './points-move';
@@ -20,7 +20,7 @@ const side = filmCamera({ mmPerPx: .8, mmPerPxVertical: null, quarterTurns: 0, i
 
 function film(camera: FilmCamera, x: number, zoom: number, pan: Px): MoveFilm {
   const filmSize = { width: camera.size[0], height: camera.size[1] }, placement = { size: filmSize, view: { quarterTurns: 0 as const, mirrored: false }, zoom, pan };
-  return { film: { size: filmSize, pixels: new Uint16Array(filmSize.width * filmSize.height), thumbnail: new Uint8Array(), outlines: [], names: false, on: null, only: null, frame: { kind: 'whole' }, light: null }, opening: { x, y: 100, width: 280, height: 560, corner: 20, placement }, rail: { x: 40, y: 200 + x / 4, width: 66, height: 132, placement: { ...placement, zoom: zoom / 4 } } };
+  return { film: { size: filmSize, pixels: new Uint16Array(filmSize.width * filmSize.height), thumbnail: new Uint8Array(), outlines: [], names: false, on: null, only: null, frame: { kind: 'whole' }, light: null }, opening: { x, y: 100, width: 280, height: 560, corner: 20, placement }, rail: { x: 40, y: 200 + x / 4, width: 66, height: 132, corner: 10, placement: { ...placement, zoom: zoom / 4 } } };
 }
 
 it('stands both walls on their Find rectangles and keeps Side level with Front through the swing', () => {
@@ -71,4 +71,11 @@ it('stands both walls on their Find rectangles and keeps Side level with Front t
   if (a === undefined || b === undefined || c === undefined || sa === undefined || sb === undefined || sc === undefined) throw new Error('no-crop');
   expect((b[0] - a[0]) / (c[1] - a[1])).toBeCloseTo((sb[0] - sa[0]) / (sc[1] - sa[1]), 10);
   expect((a[0] + b[0]) / 2).toBeCloseTo((sa[0] + sb[0]) / 2, 10);
+  // Landed on the rail, each sheet has the rail tile's rounding, 10 px on the page, so the rail film takes over unseen.
+  move.set(4000 / LENGTH);
+  for (const name of ['front', 'side'] as const) {
+    const [top, right] = placed[name]?.corners ?? [];
+    if (top === undefined || right === undefined) throw new Error('no-corners');
+    expect(rounding(name) * sources[name].rail.width / length(sub(right, top))).toBeCloseTo(10, 6);
+  }
 });

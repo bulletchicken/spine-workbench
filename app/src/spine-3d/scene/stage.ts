@@ -223,6 +223,7 @@ export function makeStage(canvas: HTMLCanvasElement): Stage {
       entry.shadow.lay(entry.inside.spine.bounds(), view.azimuth, view.elevation, on && !entry.inside.flat && values.visible ? values.shadow * values.strength : 0);
     }
     camera.look(view, size, reachFrom(view.aim));
+    for (const wall of walls.values()) wall.pixelRatio(renderer.getPixelRatio());
     const visibleWalls = [...walls.values()].filter(({ wall }) => wall.values().strength > .5).map((wall) => wall.corners());
     for (const { inside } of shown) inside.spine.formation.prepare(view, size, renderer.getPixelRatio(), visibleWalls);
     const wallState = [...walls.values()].map(({ mesh }) => ({ mesh, visible: mesh.visible }));

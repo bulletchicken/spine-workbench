@@ -40,7 +40,7 @@ export interface MoveFilm {
   film: StageFilm;
   /** `corner`: the tile's corner radius, px. */
   opening: { x: number; y: number; width: number; height: number; corner: number; placement: import('@/film-viewer/film-space').FilmPlacement };
-  rail: { x: number; y: number; width: number; height: number; placement: import('@/film-viewer/film-space').FilmPlacement };
+  rail: { x: number; y: number; width: number; height: number; corner: number; placement: import('@/film-viewer/film-space').FilmPlacement };
 }
 export interface FilmDriver {
   moment: Moment;
@@ -52,6 +52,8 @@ export interface FilmDriver {
   /** False while a page film is still settling: a card leaving, a fade running on it, or a film easing or gliding in its tile. */
   still?(): boolean;
   set(trips: Readonly<Record<FilmKind, number>>): void;
+  /** The walls have the films: the tiles show no outlines from here, and take their 3D ones unseen. */
+  handOver?(): void;
   finish(): void;
 }
 export interface StageProps {
@@ -191,6 +193,10 @@ export function Stage({ moment, films, reading, held, leaving, marked, reviewing
 
   const [findOpening, setFindOpening] = useState<{ drawing: Drawing; films: StageProps['films'] } | null>(null);
   if (moment === 'find' && (findOpening?.drawing !== drawing || findOpening.films !== films)) setFindOpening({ drawing, films });
+  // Find's outlines stay on the tiles until the walls take the films. From then the tiles show none, so they
+  // take their 3D outlines unseen, early in the move, rather than in the frame it ends.
+  const [handedOver, setHandedOver] = useState<object | null>(null);
+  const findOutlines = forming && handedOver !== findOpening;
 
   usePageState('films', reading.length > 0 ? 'landing' : FILM_ORDER.every((kind) => films[kind] !== null) ? 'ready' : 'empty');
   usePageState('ready', fontsReady && measures.width > 0 && measures.height > 0);
@@ -283,8 +289,8 @@ export function Stage({ moment, films, reading, held, leaving, marked, reviewing
         const dx = opening.box.left - canvas.left, dy = opening.box.top - canvas.top;
         // The wall carries the outlines Find showed: once Find is left its own are no longer shown.
         const film = { ...now, outlines: findOpening?.films[kind]?.outlines ?? now.outlines };
-        const corner = parseFloat(getComputedStyle(part).getPropertyValue(`--r-${before.radius}`)) || 0;
-        return { film, opening: { ...before, x: before.x + dx, y: before.y + dy, corner, placement }, rail: { ...after, x: after.x + dx, y: after.y + dy, placement: fit({ ...old.frame, margins: NO_ROOM, viewport: { width: after.width, height: after.height } }) } };
+        const corner = (radius: string) => parseFloat(getComputedStyle(part).getPropertyValue(`--r-${radius}`)) || 0;
+        return { film, opening: { ...before, x: before.x + dx, y: before.y + dy, corner: corner(before.radius), placement }, rail: { ...after, x: after.x + dx, y: after.y + dy, corner: corner(after.radius), placement: fit({ ...old.frame, margins: NO_ROOM, viewport: { width: after.width, height: after.height } }) } };
       },
       opening(canvas) {
         const spot = opening?.drawing.layout.spots.front, placement = placedNow('front');
@@ -310,6 +316,7 @@ export function Stage({ moment, films, reading, held, leaving, marked, reviewing
           placeCamera(kind);
         }
       },
+      handOver() { setHandedOver(findOpening); },
       finish() { sampledTrips = null; part.classList.add('still'); draw(part, drawing); for (const kind of FILM_ORDER) cameras.fit(kind, false); readLayout(part); part.classList.remove('still'); },
     };
     onFilmDriver(driver);
@@ -321,7 +328,7 @@ export function Stage({ moment, films, reading, held, leaving, marked, reviewing
     <>
       <h1 ref={display} className="display" style={{ '--head-y': drawing.layout.displayTop } as CSSProperties}>{STAGE_WORDS.display}</h1>
       <FilmPlaces spots={drawing.places} faces={faces} target={held.target} {...(moment === 'films' && onPressPlace !== undefined ? { onPress: onPressPlace } : {})} />
-      <div ref={tiles} data-holding={forming && moment === 'three' || undefined} data-building={building || undefined} data-compared={compared ?? undefined} data-sheet={sheetOpen || undefined} className={['tiles', marked && 'marked', reviewing && !building && 'reviewing'].filter(Boolean).join(' ')}>
+      <div ref={tiles} data-holding={forming && moment === 'three' || undefined} data-walls={forming && moment === 'three' && !findOutlines || undefined} data-building={building || undefined} data-compared={compared ?? undefined} data-sheet={sheetOpen || undefined} className={['tiles', marked && 'marked', reviewing && !building && 'reviewing'].filter(Boolean).join(' ')}>
         {FILM_ORDER.map((kind, index) => {
           const film = films[kind];
           const spot = (forming && moment === 'three' ? findOpening?.drawing.layout.spots[kind] : null) ?? drawing.layout.spots[kind] ?? drawing.places[kind];
@@ -329,7 +336,7 @@ export function Stage({ moment, films, reading, held, leaving, marked, reviewing
           const rail = compared === kind ? stageLayout({ ...measures, present: present.split(',') as FilmKind[], moment: 'three' }).spots[kind] : null;
           return (
             <Fragment key={kind}>
-              {film !== null && <FilmTile controls={kind === 'side' && moment !== 'three' ? sideControls : undefined} away={building} kind={kind} index={index} film={moment === 'three' ? { ...film, outlines: forming ? findOpening?.films[kind]?.outlines ?? film.outlines : film.outlines, names: forming ? findOpening?.films[kind]?.names ?? film.names : compared === kind, on: film.on, only: null, frame: forming ? findOpening?.films[kind]?.frame ?? film.frame : { kind: 'whole' }, light: null } : film} spot={spot} {...(moment === 'three' && onPressFilm !== undefined ? { onPress: () => { onPressFilm(kind); }, selected: compared === kind } : {})} glide={moment !== 'three'} replay={replay} target={held.target === kind}
+              {film !== null && <FilmTile controls={kind === 'side' && moment !== 'three' ? sideControls : undefined} away={building} kind={kind} index={index} film={moment === 'three' ? { ...film, outlines: findOutlines ? findOpening?.films[kind]?.outlines ?? film.outlines : film.outlines, names: findOutlines ? findOpening?.films[kind]?.names ?? film.names : compared === kind, on: film.on, only: null, frame: forming ? findOpening?.films[kind]?.frame ?? film.frame : { kind: 'whole' }, light: null } : film} spot={spot} {...(moment === 'three' && onPressFilm !== undefined ? { onPress: () => { onPressFilm(kind); }, selected: compared === kind } : {})} glide={moment !== 'three'} replay={replay} target={held.target === kind}
                 {...((moment === 'find' && !reviewing || moment === 'three' && compared === kind) && onPoint !== undefined ? { onPoint: (key: string | null) => { onPoint(kind, key); } } : {})} />}
               {compared === kind && <button type="button" className="compare-slot" aria-label={THREE_WORDS.railSlot} onClick={() => onPressFilm?.(kind)} style={{ left: rail?.x, top: rail?.y, width: rail?.width, height: rail?.height }} />}
               {(moment !== 'three' || film !== null) && <div className="caption" data-place={kind} aria-hidden="true" data-away={moment === 'find' && film === null || undefined}
