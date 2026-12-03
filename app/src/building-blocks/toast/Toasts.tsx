@@ -12,7 +12,7 @@ interface ToastsProps {
 }
 
 /**
- * Where toasts show: the foot of its nearest positioned ancestor. Mounted
+ * Where toasts show: under the bar, where the trust note opens. Mounted
  * once, by the bench. It shows whatever `say()` was last given, speaks it
  * as a status message, and puts it away when it has stayed its time or
  * its action is pressed.
@@ -25,7 +25,7 @@ export function Toasts({ marks }: ToastsProps) {
 
   return (
     <div className="toasts">
-      <p className="toasts-spoken" role="status">
+      <p className="toasts-spoken spoken-only" role="status">
         {said !== null && <span key={said.id}>{said.line}</span>}
       </p>
       <Toast

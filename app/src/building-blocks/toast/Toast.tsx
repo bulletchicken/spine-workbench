@@ -71,7 +71,7 @@ function ActionButton({ action, shown, onPress }: { action: ToastAction; shown: 
  */
 export function Toast({ said, shown, mark, onAction, onStayed }: ToastProps) {
   return (
-    <div className="toast" data-shown={shown || undefined} data-action={said?.action != null || undefined}>
+    <div className="toast glass" data-shown={shown || undefined} data-action={said?.action != null || undefined}>
       {said !== null && (
         <>
           <span className="toast-mark" data-tone={said.tone} aria-hidden="true">

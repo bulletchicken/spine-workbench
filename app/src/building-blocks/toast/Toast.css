@@ -1,51 +1,41 @@
-/* The foot of the region the toasts are mounted in. */
+/* The slot the toast shows in: under the bar, in the middle, 8 below it, where the trust note opens.
+   The foot of the frame is the dock's and the notice's, and the notice is never covered. */
 .toasts {
   position: absolute;
-  bottom: 18px;
+  top: var(--note-top);
   left: 50%;
-  z-index: 14;
+  z-index: var(--z-popover);
   display: flex;
   justify-content: center;
   width: max-content;
-  max-width: calc(100% - 2 * var(--s-4));
+  max-width: calc(100% - 2 * var(--space-16));
   pointer-events: none;
   translate: -50% 0;
 }
 
-/* The status message itself: always on the page, never seen. */
-.toasts-spoken {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: 0;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
+/* Built like the trust badge, on glass: a mark and words, 32 tall, its corner its block, 10 before
+   the mark and 14 after the words. It may open over a film, so it is the densest glass. It comes
+   down 6 and fades in as the trust note does, and leaves faster. Hidden when off, so its action
+   cannot be reached: visibility changes at once on the way in, after the fade on the way out. */
 .toast {
   display: flex;
   align-items: center;
-  gap: var(--s-2);
-  box-sizing: border-box;
-  /* 40 tall with an action in it or without: 5 above and below the 28 px action, inside the edge. */
-  min-height: 40px;
-  padding: 5px var(--s-4) 5px var(--s-3);
-  /* A slip of paper with a keyline. It is often laid over a film, where white on black needs no shadow. */
-  border: 1px solid var(--keyline);
-  border-radius: var(--r-2);
-  background: var(--room-0);
-  color: var(--ink-1);
-  font: 400 13px / var(--lh-small) var(--font-ui);
-  /* Hidden when off, so its action cannot be reached. Visibility changes in
-     one step: at once on the way in, and after the fade on the way out. */
+  gap: var(--space-6);
+  min-height: var(--badge-h);
+  padding: var(--space-6) var(--space-14) var(--space-6) var(--space-10);
+  border-radius: calc(var(--badge-h) * var(--block));
+  color: var(--ink);
+  font: var(--type-small);
+  text-wrap: pretty;
   visibility: hidden;
   opacity: 0;
-  transform: translateY(16px);
-  transition:
-    opacity var(--t-base),
-    transform var(--t-base) var(--ease-out),
-    visibility var(--t-base);
+  transform: translateY(calc(-1 * var(--drop-note)));
+  transition: opacity var(--quick), transform var(--quick), visibility 0s var(--dur-quick);
+}
+
+/* As specific as the glass's own thin background, which this file can load before. */
+.toast.glass {
+  background: var(--glass-dense);
 }
 
 .toast[data-shown] {
@@ -53,69 +43,53 @@
   opacity: 1;
   transform: none;
   pointer-events: auto;
+  transition: opacity var(--appear), transform var(--appear), visibility 0s;
 }
 
+/* An action sits as far from the end as from the top and bottom. */
 .toast[data-action] {
-  padding-right: 6px;
+  padding-right: var(--space-4);
 }
 
+/* The mark takes the colour of the words beside it, as every icon does. */
 .toast-mark {
   display: grid;
   flex: none;
   place-items: center;
-  width: 16px;
-  height: 16px;
-  color: var(--sure);
+  width: var(--icon-small);
+  height: var(--icon-small);
 }
 
 .toast-mark svg {
-  width: 16px;
-  height: 16px;
+  width: var(--icon-small);
+  height: var(--icon-small);
 }
 
-.toast-mark[data-tone='note'] {
-  color: var(--ink-3);
-}
-
+/* A quiet button, small enough to sit inside the slip. */
 .toast-action {
-  /* The hint is set a step darker than a caption, to be read at a glance. */
   --kbd-ink: var(--ink-2);
   display: inline-flex;
   flex: none;
   align-items: center;
-  gap: 6px;
-  height: 28px;
-  margin: 0 0 0 var(--s-2);
-  padding: 0 10px;
-  border: 1px solid var(--line-3);
-  border-radius: var(--r-1);
-  background: var(--room-0);
-  color: var(--ink-1);
-  font: 600 13px / 1 var(--font-ui);
+  gap: var(--space-6);
+  height: calc(var(--badge-h) - 2 * var(--space-4));
+  margin-left: var(--space-8);
+  padding: 0 var(--space-8);
+  border-radius: calc((var(--badge-h) - 2 * var(--space-4)) * var(--block));
+  color: var(--ink-2);
+  font: var(--type-small-medium);
   white-space: nowrap;
-  cursor: pointer;
-  transition:
-    background var(--t-base),
-    border-color var(--t-base),
-    transform var(--t-instant);
+  transition: background var(--quick), color var(--quick), transform var(--quick);
 }
 
-.toast-action:hover {
-  border-color: var(--ink-1);
-  background: var(--room-3);
+.toast-action:is(:hover, .is-hover) {
+  background: var(--fill);
+  color: var(--ink);
 }
 
-.toast-action:active {
-  transform: translateY(1px);
-}
-
-.toast-action:focus-visible {
-  /* The ring is a shadow; the clear outline is what forced colours draw in its place.
-     The radius is said again so the ring keeps this control's own shape. */
-  outline: 2px solid transparent;
-  outline-offset: 2px;
-  border-radius: var(--r-1);
-  box-shadow: var(--focus-ring);
+.toast-action:is(:active, .is-pressed) {
+  background: var(--line);
+  transform: scale(var(--press));
 }
 
 /* How long a toast stays. The time is never shortened; the clock stops while the toast is in use. */
