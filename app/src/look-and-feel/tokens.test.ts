@@ -91,9 +91,9 @@ describe('the design system’s two stylesheets', () => {
 describe('the refreshed system', () => {
   it('keeps all three files byte for byte', () => {
     for (const [path, digest] of [
-      ['../../../DESIGN.md', 'a9e70825a6f83325716d4e40af532069c232869e5fa15bd1bda67c38d6e3df24'],
-      ['./tokens.css', '411994ae8f1d562499f5e82bc56b88c4dae5f738d8ecd1a5db41d650e849e5a5'],
-      ['./components.css', '16666191df08482295512321082324d8ec27051b0ae54cbcfa5c96b5793b31b8'],
+      ['../../../DESIGN.md', '23c663ab0c8fe133233b2923a5723c960e86abf781a13267ddfabf1fbcb3e3af'],
+      ['./tokens.css', 'cb299bc74945e16d49a9d3d2039d9cf6cf4f7e5705479295989220be6a5ee2bc'],
+      ['./components.css', '74ac80732a23caad7574c9a5e810447889f9222ace4df22799db2df6a7a9cac5'],
     ] as const) {
       expect(createHash('sha256').update(read(path)).digest('hex'), path).toBe(digest);
     }
@@ -109,7 +109,12 @@ describe('the refreshed system', () => {
     expect(ROOT['--break-narrow-w']).toBe('900px');
     expect(ROOT['--break-small-w']).toBe('600px');
     const atWidth = (width: number) => declarationsIn(new RegExp(String.raw`@media \(max-width: ${String(width)}px\) \{ :root \{([^}]*)\}`).exec(TOKENS)?.[1] ?? '');
-    expect(atWidth(900)).toEqual({ '--frame-margin': '16px', '--type-say': 'var(--type-body-medium)', '--track-say': '0' });
+    expect(atWidth(900)).toEqual({
+      '--frame-margin': '16px',
+      '--type-say': 'var(--type-body-medium)',
+      '--track-say': '0',
+      '--glow-room-x': 'calc(var(--frame-w) / 2 - var(--rail-h) * var(--tile-aspect))',
+    });
     expect(atWidth(600)).toEqual({ '--bar-cols': 'auto 1fr auto', '--brand-name-display': 'none' });
   });
 
