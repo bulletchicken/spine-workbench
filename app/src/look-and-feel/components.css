@@ -404,20 +404,29 @@ body > .glow { position: fixed; }
 }
 .film img { display: block; width: 100%; height: 100%; user-select: none; -webkit-user-drag: none; }
 
-/* The light that travels down the spine during the find. It is one shape in the film's own
-   layer, drawn in film pixels, so it moves with the film and never lights the black beside a
-   film that is shown whole.
+/* The scanner that sweeps each film while the engine searches it. It is drawn in the film's own
+   layer, in film pixels, so it moves with the film, and its own SVG viewport clips it to the
+   film's picture: it never lights the black beside a film that is shown whole.
      <svg class="light" viewBox="0 0 {film width} {film height}" preserveAspectRatio="none" aria-hidden="true">
-       <linearGradient/>  down the shape, with the stops of --find-light
-       <mask/>            across the shape, with the stops of --find-light-mask
-       <rect class="travelling-light" width="{film width}" height="{--light-h, scaled to the film}"/>
+       <linearGradient/>  down the trail, with the stops of --find-light
+       <mask/>            across the film, with the stops of --find-light-mask
+       <g class="scanner"> <g class="scan">
+         <rect class="scan-trail" height="{--light-h, scaled to the film}"/> <line class="scan-line"/>
+       </g> </g>
      </svg>
    An SVG paint cannot read a CSS gradient, so the stops are written out in the markup: keep them
    equal to the two tokens. Nothing is blended: white laid over a film adds the same light.
-   Script moves the shape and fades it by writing its y and opacity attributes, and takes it away
-   before and after the journey with display="none". No rule here may set those, or script loses. */
-.light { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.travelling-light { pointer-events: none; }
+   A film's line starts at its top after --delay-scan, each film --stagger-scan after the one before
+   it in film order, and sweeps down in --dur-scan, straight, again and again: a named work state.
+   When the search ends script adds .stopped, and once the fade is over takes the light away with
+   display="none". No rule here may set display, or script loses. */
+.light { pointer-events: none; overflow: hidden; }
+.light .scanner { transition: opacity var(--quick); animation: scan-in var(--quick) calc(var(--delay-scan) + var(--i, 0) * var(--stagger-scan)) backwards; }
+.light.stopped .scanner { opacity: 0; animation: none; }
+.light .scan { transform-box: view-box; animation: scan var(--dur-scan) linear calc(var(--delay-scan) + var(--i, 0) * var(--stagger-scan)) infinite backwards; }
+.scan-line { stroke: var(--scan-line); stroke-width: var(--scan-stroke); }
+@keyframes scan-in { from { opacity: 0; } }
+@keyframes scan { from { transform: translateY(0); } to { transform: translateY(100%); } }
 
 /* Marks on film: thin, soft white; amber when one needs a look; blue when pointed at.
    The casing is Decided, being built. Every outline is drawn twice. Beneath lies its casing: the
@@ -469,6 +478,47 @@ body > .glow { position: fixed; }
 .mark.under.on polygon { fill: var(--accent-fill); stroke: var(--mark-casing-on); }
 /* Names show on the large films only. */
 .tile[data-names="off"] text { display: none; }
+
+/* Landing. While a search's answer is shown, a found vertebra arrives as a detection (.landing),
+   not as a stroke drawn round it. Script writes on each part only the seeded times its steps
+   happen at, as animation-delay, in ms after the vertebra is shown:
+     <g class="mark under landing"> <g class="closing"><polygon/></g> <line class="edge"/> ×4  <g class="guess">…<circle class="pin"/></g> ×4 </g>
+     <g class="mark landing">       the same, then <text/>
+   A pin appears at once (pin-land), off its corner by its guesses: each is an offset in screen
+   pixels, dropped at its own time in one jump (pin-step), so the pin tightens onto the corner in
+   one step or two. An edge draws straight from one pin to the next in --dur-edge (edge-draw). When
+   the last edge has drawn the outline closes: in that frame the edges give way to the outline
+   itself (edge-gone, mark-close); the fill and the name come in --dur-quick, and the pins fade over
+   --appear. Then it is the same outline as any other. Nothing here eases back or overshoots. */
+.mark.found.landing polygon { fill-opacity: inherit; transition: stroke var(--appear), fill var(--appear); }
+.mark.landing .closing { animation: mark-close 0s both, mark-fill var(--quick) both; }
+.mark.landing text { transition: none; animation: mark-name var(--quick) both; }
+.mark .edge {
+  stroke: var(--mark); stroke-width: calc(var(--mark-stroke) / var(--k)); stroke-linecap: round;
+  stroke-dasharray: 1 2; animation: edge-draw var(--dur-edge) linear both, edge-gone 0s both;
+}
+.mark.under .edge { stroke: var(--mark-casing); stroke-width: calc(var(--mark-casing-stroke) / var(--k)); }
+.mark .pin { fill: var(--mark); r: calc(var(--mark-pin) / var(--k)); animation: pin-land 0s both, pin-gone var(--appear) both; }
+.mark.under .pin { fill: var(--mark-casing); r: calc(var(--mark-pin-casing) / var(--k)); }
+.mark .guess { animation: pin-step 0s both; }
+.mark.look .edge { stroke: var(--look); }
+.mark.under.look .edge { stroke: var(--mark-casing-look); }
+.mark.look .pin { fill: var(--look); }
+.mark.under.look .pin { fill: var(--mark-casing-look); }
+@keyframes mark-close { from { stroke-opacity: 0; } }
+@keyframes mark-fill { from { fill-opacity: 0; } }
+@keyframes mark-name { from { opacity: 0; } }
+@keyframes edge-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes edge-gone { to { visibility: hidden; } }
+@keyframes pin-land { from { visibility: hidden; } }
+@keyframes pin-gone { to { opacity: 0; } }
+@keyframes pin-step { to { transform: none; } }
+
+/* The bending films' small tiles in Find: lines and casings thinner in proportion to the tile, and
+   no fill and no pins, so seventeen small outlines still read one by one. */
+[data-moment="find"] .tile[data-names="off"] .mark :is(polygon, .edge) { stroke-width: calc(var(--mark-stroke) * var(--mark-small) / var(--k)); }
+[data-moment="find"] .tile[data-names="off"] .mark.under :is(polygon, .edge) { stroke-width: calc(var(--mark-casing-stroke) * var(--mark-small) / var(--k)); fill-opacity: 0; }
+.tile[data-names="off"] .pin { display: none; }
 
 /* The find has ended: the outlines that need a look pulse once. The pulse peaks 35% of the way
    through; a keyframe cannot read that from a token, so it is written here. */
@@ -622,7 +672,7 @@ body > .chip { position: fixed; z-index: var(--z-chip); left: 0; top: 0; opacity
   .seg::before { transition-property: opacity; }
   .mark polygon { stroke-dasharray: none; opacity: 0; transition: opacity var(--appear), stroke var(--appear), fill var(--appear); }
   .mark.found polygon { opacity: 1; }
-  .travelling-light { display: none; }
+  .light { display: none; }
 }
 
 /* The same six answers for the app's own setting: data-motion="reduced" on the app's root. Keep
@@ -632,7 +682,7 @@ body > .chip { position: fixed; z-index: var(--z-chip); left: 0; top: 0; opacity
 [data-motion="reduced"] .seg::before { transition-property: opacity; }
 [data-motion="reduced"] .mark polygon { stroke-dasharray: none; opacity: 0; transition: opacity var(--appear), stroke var(--appear), fill var(--appear); }
 [data-motion="reduced"] .mark.found polygon { opacity: 1; }
-[data-motion="reduced"] .travelling-light { display: none; }
+[data-motion="reduced"] .light { display: none; }
 
 /* ---------- Decided, being built ---------- */
 

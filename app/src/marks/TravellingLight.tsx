@@ -1,125 +1,115 @@
 import { useId, useLayoutEffect, useRef } from 'react';
-import { numberOf } from '@/choreography/timing';
 import type { FilmLayerProps } from '@/film-viewer/film-space';
 import './marks.css';
 
-/** Where the light is on its journey, and word whenever that changes. */
+/** What the find tells the light on a film: whether the films are still being searched, and word whenever that may have changed. */
 export interface ReplaySignal {
-  /** The share of the journey, 0 to 1; `null` before it starts and after it ends. */
-  share(): number | null;
+  searching(): boolean;
   subscribe(listener: () => void): () => void;
 }
 
 export interface TravellingLightProps {
-  /** Where its middle starts and ends on the film, in film pixels down it. */
+  /** Where the line starts and ends each sweep, in film pixels down the film: the top and bottom of its picture. */
   from: number;
   to: number;
-  /** How tall it is, and how wide the film, in film pixels. */
+  /** How long the trail behind the line is, and how wide the film, in film pixels. */
   height: number;
   width: number;
   signal: ReplaySignal;
 }
 
 /**
- * The stops of the design's --find-light, down the light: white at these
- * alphas. An SVG paint cannot take a CSS gradient, so they are written out;
- * the test holds them to the token.
+ * The stops of the design's --find-light, down the trail to the line:
+ * white at these alphas. An SVG paint cannot take a CSS gradient, so they
+ * are written out; the test holds them to the token.
  */
 export const LIGHT_STOPS: readonly (readonly [offset: number, alpha: number])[] = [
   [0, 0],
-  [0.34, 0.08],
-  [0.5, 0.22],
-  [0.66, 0.08],
-  [1, 0],
+  [1, 0.12],
 ];
 
 /** The stops of the design's --find-light-mask, across the film: clear at both sides, solid across the middle. */
 export const MASK_STOPS: readonly (readonly [offset: number, alpha: number])[] = [
   [0, 0],
-  [0.26, 1],
-  [0.74, 1],
+  [0.06, 1],
+  [0.94, 1],
   [1, 0],
 ];
 
 /**
- * How strong the light is at a share of its journey: 0 at the ends, 1 from
- * `fadedIn` (the design's --light-in) to `fadingFrom` (--light-out), straight
- * in between.
- */
-function lightOpacity(share: number, fadedIn: number, fadingFrom: number): number {
-  if (share <= 0 || share >= 1) return 0;
-  if (share < fadedIn) return share / fadedIn;
-  if (share > fadingFrom) return (1 - share) / (1 - fadingFrom);
-  return 1;
-}
-
-/**
- * The band of light that goes down a film while a search's answer is
- * replayed. One rect in the film's own layer, so it moves with the film
- * through a glide. It is moved by writing `y` and `opacity` straight onto
- * the rect whenever the signal says, so React draws nothing per frame.
+ * The scanner that sweeps a film while the engine searches it: a thin line
+ * with a short, faint trail, top to bottom, again and again, until the
+ * answer lands. Then it fades and is taken away. It lives in the film's own
+ * layer, in film pixels, so it moves with the film and is clipped to its
+ * picture: it never lights the black beside a film shown whole.
  *
- * White at a given alpha laid over a film is the same sum as the design's
- * screen blend, so no blend is asked for. It assumes the film is shown as
- * stored, not turned.
+ * The stylesheet does the sweep, the wait before it shows and the fade;
+ * script only says when the search has ended (`.stopped`), and once the
+ * fade is over takes the light off the page with display="none", so
+ * nothing moves while nobody waits. White at a given alpha laid over a film
+ * is the same sum as a screen blend, so no blend is asked for. It assumes
+ * the film is shown as stored, not turned.
  */
-export function TravellingLight({ from, to, height, width, signal, space }: TravellingLightProps & FilmLayerProps) {
-  const band = useRef<SVGRectElement>(null);
+export function TravellingLight({ from, to, height, width, signal }: TravellingLightProps & FilmLayerProps) {
+  const drawn = useRef<SVGSVGElement>(null);
   // An id that is safe inside url(#…).
   const id = useId().replace(/[^A-Za-z0-9_-]/g, '');
-  const fill = `travelling-light-fill-${id}`;
+  const trail = `travelling-light-trail-${id}`;
   const fade = `travelling-light-fade-${id}`;
   const mask = `travelling-light-mask-${id}`;
 
   useLayoutEffect(() => {
-    const drawn = band.current;
-    if (drawn === null) return;
-    // Read once, where the light stands, when it is put on the film.
-    const fadedIn = numberOf(drawn, '--light-in');
-    const fadingFrom = numberOf(drawn, '--light-out');
+    const light = drawn.current;
+    const scanner = light?.querySelector('.scanner');
+    if (light == null || scanner == null) return;
+    const away = () => {
+      light.setAttribute('display', 'none');
+    };
     const place = () => {
-      const rect = band.current;
-      if (rect === null) return;
-      const share = signal.share();
-      if (share === null) {
-        rect.setAttribute('display', 'none');
-        return;
+      if (signal.searching()) {
+        scanner.removeEventListener('transitionend', away);
+        light.classList.remove('stopped');
+        light.removeAttribute('display');
+      } else if (!light.classList.contains('stopped')) {
+        light.classList.add('stopped');
+        // Not yet shown: there is no fade to wait for.
+        if (getComputedStyle(scanner).opacity === '0') away();
+        else scanner.addEventListener('transitionend', away, { once: true });
       }
-      rect.removeAttribute('display');
-      rect.setAttribute('y', String(from + (to - from) * share - height / 2));
-      rect.setAttribute('opacity', String(lightOpacity(share, fadedIn, fadingFrom)));
     };
     place();
-    return signal.subscribe(place);
-  }, [from, to, height, signal]);
+    const leave = signal.subscribe(place);
+    return () => {
+      leave();
+      scanner.removeEventListener('transitionend', away);
+    };
+  }, [signal]);
 
-  // This viewport is in film pixels inside the layer's camera transform.
-  const filmHeight = space.placement.size.height;
+  const tall = to - from;
   return (
-    <svg
-      className="light"
-      viewBox={`0 0 ${String(width)} ${String(filmHeight)}`}
-      preserveAspectRatio="none"
-      aria-hidden="true"
-      style={{ width, height: filmHeight }}
-    >
+    <svg ref={drawn} className="light" x={0} y={from} width={width} height={tall} viewBox={`0 0 ${String(width)} ${String(tall)}`} preserveAspectRatio="none" aria-hidden="true">
       <defs>
-        <linearGradient id={fill} x1={0} y1={0} x2={0} y2={1}>
+        <linearGradient id={trail} x1={0} y1={0} x2={0} y2={1}>
           {LIGHT_STOPS.map(([offset, alpha]) => (
             <stop key={offset} offset={offset} stopColor="#fff" stopOpacity={alpha} />
           ))}
         </linearGradient>
-        <linearGradient id={fade} x1={0} y1={0} x2={1} y2={0}>
+        <linearGradient id={fade} gradientUnits="userSpaceOnUse" x1={0} y1={0} x2={width} y2={0}>
           {/* A mask reads light as solid: white at the token's alphas is its black at those alphas. */}
           {MASK_STOPS.map(([offset, alpha]) => (
             <stop key={offset} offset={offset} stopColor="#fff" stopOpacity={alpha} />
           ))}
         </linearGradient>
-        <mask id={mask} maskContentUnits="objectBoundingBox">
-          <rect width={1} height={1} fill={`url(#${fade})`} />
+        <mask id={mask} maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x={0} y={0} width={width} height={tall}>
+          <rect width={width} height={tall} fill={`url(#${fade})`} />
         </mask>
       </defs>
-      <rect ref={band} className="travelling-light" x={0} width={width} height={height} fill={`url(#${fill})`} mask={`url(#${mask})`} />
+      <g className="scanner" mask={`url(#${mask})`}>
+        <g className="scan">
+          <rect className="scan-trail" x={0} y={-height} width={width} height={height} fill={`url(#${trail})`} />
+          <line className="scan-line" x1={0} y1={0} x2={width} y2={0} />
+        </g>
+      </g>
     </svg>
   );
 }

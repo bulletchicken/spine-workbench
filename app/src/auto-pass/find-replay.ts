@@ -1,17 +1,34 @@
 import type { FilmKind, FilmMarks } from '@/shapes';
 import type { FilmSize } from '@/film-viewer/film-space';
+import { seeded } from '@/marks/detection';
 import { fromFilmMarks } from '@/marks/from-film-marks';
 
+/** After the answer lands: the wait before the first vertebra's run, the run down the spine, and the hold after it. */
 export interface ReplayTimes { lead: number; travel: number; hold: number }
+/**
+ * The design's measures, in film pixels on a film `filmHeight` tall: the run
+ * starts `edge` above the highest outline and ends as far below the lowest.
+ * `height` is the scanner's trail, which the stage draws; the plan needs only the run.
+ */
 export interface LightMeasures { height: number; edge: number; filmHeight: number }
 export interface RevealPlan {
+  /** When each outline is shown, as a share of the run: `film:id`. */
   at: ReadonlyMap<string, number>;
   counted: readonly string[];
   last: number;
-  light: Partial<Record<FilmKind, { from: number; to: number; height: number }>>;
 }
 
-/** The answer alone sets the order; no kind of watch frame is needed. */
+/** A level lands up to this share of the gap to its nearer neighbour early or late: about 35 ms at 110 ms a level. */
+export const WOBBLE = 0.3;
+
+/**
+ * When each level lands. The answer alone sets the order; no kind of watch
+ * frame is needed. Front's run sets the times, or Side's when Front has no
+ * outlines: a level lands where its middle is on the run down the spine,
+ * nudged a little early or late by a seed of its own (its name), never
+ * past a neighbour. A level on another film lands with Front's of the same
+ * name, or where it is on its own run.
+ */
 export function revealPlan(marks: readonly FilmMarks[], sizes: Partial<Record<FilmKind, FilmSize>>, light: LightMeasures): RevealPlan | null {
   const films = marks.map((film) => ({
     kind: film.film,
@@ -20,28 +37,26 @@ export function revealPlan(marks: readonly FilmMarks[], sizes: Partial<Record<Fi
   }));
   const lead = films.find((film) => film.kind === 'front' && film.outlines.length > 0) ?? films.find((film) => film.kind === 'side' && film.outlines.length > 0);
   if (lead === undefined || lead.outlines.length === 0) return null;
-  const at = new Map<string, number>();
-  const runs: RevealPlan['light'] = {};
-  const shares = new Map<string, number>();
-  for (const film of films) {
-    if (film.outlines.length === 0) continue;
+  const shareOn = (film: (typeof films)[number]) => {
     const scale = (sizes[film.kind]?.height ?? light.filmHeight) / light.filmHeight;
     const ys = film.outlines.map((m) => m.y);
     const from = Math.min(...ys) - light.edge * scale;
     const to = Math.max(...ys) + light.edge * scale;
-    runs[film.kind] = { from, to, height: light.height * scale };
-    if (film === lead) for (const m of film.outlines) shares.set(m.name, to === from ? 0.5 : (m.y - from) / (to - from));
-  }
+    return (y: number) => (to === from ? 0.5 : (y - from) / (to - from));
+  };
+  const onLead = shareOn(lead);
+  const plain = lead.outlines.map((m) => ({ name: m.name, share: onLead(m.y) })).sort((p, q) => p.share - q.share);
+  const shares = new Map(plain.map(({ name, share }, i) => {
+    const room = Math.min(share - (plain[i - 1]?.share ?? 0), (plain[i + 1]?.share ?? 1) - share);
+    return [name, share + (seeded(name)() * 2 - 1) * WOBBLE * room];
+  }));
+  const at = new Map<string, number>();
   for (const film of films) {
-    const run = runs[film.kind];
-    if (run === undefined) continue;
-    for (const m of film.outlines) at.set(m.key, shares.get(m.name) ?? (run.to === run.from ? 0.5 : (m.y - run.from) / (run.to - run.from)));
+    if (film.outlines.length === 0) continue;
+    const own = shareOn(film);
+    for (const m of film.outlines) at.set(m.key, shares.get(m.name) ?? own(m.y));
   }
-  return { at, counted: lead.outlines.map((m) => m.key), last: Math.max(...at.values()), light: runs };
-}
-
-export function lightShareAt(times: ReplayTimes, time: number): number | null {
-  return time < times.lead || time > times.lead + times.travel ? null : (time - times.lead) / times.travel;
+  return { at, counted: lead.outlines.map((m) => m.key), last: Math.max(...at.values()) };
 }
 
 export function shownAt(plan: RevealPlan, times: ReplayTimes, time: number): { shown: ReadonlySet<string>; count: number; allShown: boolean } {

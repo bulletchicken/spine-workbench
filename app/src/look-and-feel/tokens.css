@@ -70,11 +70,13 @@
   --mark-casing-look: rgba(0, 0, 0, 0.65);       /* under an amber outline */
   --mark-casing-on: rgba(0, 0, 0, 0.8);          /* under a blue outline */
   --mark-name-casing: rgba(0, 0, 0, 0.55);       /* under a name's letters */
-  /* The light of the find, down the film, and its fade at the two sides. The light is an SVG shape
-     in the film's own layer. An SVG paint cannot read a CSS gradient, so the same stops are written
-     out again where the shape is drawn. Keep them equal to these two. */
-  --find-light: linear-gradient(rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.08) 34%, rgba(255, 255, 255, 0.22) 50%, rgba(255, 255, 255, 0.08) 66%, rgba(255, 255, 255, 0));
-  --find-light-mask: linear-gradient(to right, transparent, #000 26%, #000 74%, transparent);
+  /* The scanner of the find: its line, the faint trail down to the line, and the fade of both at
+     the film's two sides. The scanner is drawn in SVG in the film's own layer. An SVG paint cannot
+     read a CSS gradient, so the same stops are written out again where it is drawn. Keep them equal
+     to these two. */
+  --scan-line: rgba(255, 255, 255, 0.85);
+  --find-light: linear-gradient(rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.12));
+  --find-light-mask: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
 
   --bone: #ece7df;                               /* bone. The 3D spine keeps its own copy; keep the two equal */
   --spine-shadow: rgba(20, 24, 32, 0.55);        /* the centre of the soft round shadow under the spine */
@@ -186,6 +188,10 @@
   --mark-stroke: 1.5px;                          /* outlines on film; the ring of a place while files are held */
   --mark-casing-stroke: 3.5px;                   /* Decided, being built: the casing beneath an outline. 1 shows at each side of the line */
   --mark-name-casing-stroke: 3px;                /* Decided, being built: the casing under a name. Half of it, 1.5, shows around each letter */
+  --mark-small: 0.6;                             /* outlines and casings on a bending film's small tile, as a share of the two above */
+  --mark-pin: 2px;                               /* the radius of a pin while a vertebra lands */
+  --mark-pin-casing: 3px;                        /* and of the dark dot under it: 1 shows all round */
+  --scan-stroke: 1px;                            /* the scanner's line */
 
   /* ---------- Sizes of parts ---------- */
 
@@ -246,8 +252,8 @@
   --rail-gap: 12px;
   --film-h: 1300;                                /* film pixels: how tall the film is that --name-room, --light-h and --light-edge are written for */
   --name-room: 24;                               /* film pixels: the view is nudged right to leave room for the names */
-  --light-h: 200;                                /* film pixels: how tall the light of the find is */
-  --light-edge: 60;                              /* film pixels: it starts this far above T1 and ends this far below L5 */
+  --light-h: 56;                                 /* film pixels: how long the scanner's trail is */
+  --light-edge: 60;                              /* film pixels: the run of the vertebrae landing starts this far above T1 and ends this far below L5 */
   /* A film pixel is not one size across films. On a film of another height, script scales each of
      the three by that film's own height over --film-h. */
   --chip-dx: 14px;                               /* the name chip, from the pointer. 14 is a half step: the other placing distance off the scale */
@@ -301,10 +307,12 @@
   --dur-push: 800ms;                             /* a film pushing in, or easing back, inside its tile */
   --dur-slow: 900ms;                             /* the glow changing; a landing film easing back to size */
   --dur-pulse: 1400ms;                           /* the pulse of the outlines that need a look. It peaks 35% of the way through */
-  --dur-light-lead: 700ms;                       /* the films settle before the light starts */
-  --dur-light: 4400ms;                           /* the light's journey down the spine */
-  --light-in: 0.05;                              /* the light has faded in by this share of its journey */
-  --light-out: 0.93;                             /* and starts to fade out at this share */
+  --dur-scan: 1600ms;                            /* one sweep of the scanner down a film while it is searched */
+  --delay-scan: 200ms;                           /* a search waits this long before its scanner shows */
+  --stagger-scan: 230ms;                         /* between the films' scanners, so they do not sweep in step */
+  --dur-light-lead: 240ms;                       /* after the answer lands, before the first vertebra's run starts */
+  --dur-light: 2000ms;                           /* the run of the vertebrae landing, top to bottom */
+  --dur-edge: 80ms;                              /* an edge snapping in between two pins */
   --dur-hold: 560ms;                             /* after the last vertebra, and after "Looks right" */
   --dur-saved: 1800ms;                           /* how long "Saved on this device" stays */
 

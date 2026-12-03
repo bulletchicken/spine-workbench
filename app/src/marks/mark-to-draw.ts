@@ -4,6 +4,7 @@
 
 import type { Px } from '@/shapes';
 import type { OutlineLook } from '@/look-and-feel/data-attributes';
+import type { Detection } from './detection';
 
 /** Four corners in the order they go round an outline: upper, upper, lower, lower. */
 export type Quad = [Px, Px, Px, Px];
@@ -22,4 +23,6 @@ export interface MarkToDraw {
   shown: boolean;
   /** For a screen reader: "T3", or "T3, needs a look". */
   spoken: string;
+  /** While a search's answer is shown: how it lands, as pins and then edges, from the moment it is shown. */
+  detection?: Detection;
 }

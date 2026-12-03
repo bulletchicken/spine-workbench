@@ -139,7 +139,7 @@ Contrast is the colour as text on white, or on black for film colours. For a sur
 | `--bone` | `#ece7df` | Bone in 3D | | |
 | `--spine-shadow` | `rgba(20,24,32,0.55)` | Centre of the shadow under the spine | | |
 
-`--find-light` and `--find-light-mask` are the gradient and the side fade of the light that travels during the find. The light is drawn as an SVG shape, and an SVG paint cannot read a CSS gradient. So the same stops are written out again where the shape is drawn. Keep them equal to the two tokens.
+The scanner that sweeps each film while it is searched has a line, `--scan-line` (white at 85%), with a faint trail above it, `--find-light` (clear to white at 12%), and both fade out at the film's two sides, `--find-light-mask`. The scanner is drawn in SVG, and an SVG paint cannot read a CSS gradient. So the stops of the two gradients are written out again where the scanner is drawn. Keep them equal to the two tokens.
 
 The favicon writes `--pink` again in hex, because it cannot read the tokens. Keep them equal. `tokens.test.ts` checks it.
 
@@ -197,7 +197,7 @@ The block. A pressable part's corner is 36% of its height. That is the proportio
 - Things that are truly round stay round: the amber dot, the glow's ovals.
 - The progress bar and a dial's marker are 3 tall, so their corner of 2 (`--r-hair`) draws as 1.5 and their ends are fully round. Neither is pressed.
 
-Lines: a hairline is 1 (`--hairline`). An outline on film, and the ring of a place under held files, are 1.5 (`--mark-stroke`). The focus ring is 2 (`--ring-width`), and so is the ring of the one place or film that held files are over. The casing under an outline on film is 3.5 (`--mark-casing-stroke`), and the casing under a name's letters is 3 (`--mark-name-casing-stroke`).
+Lines: a hairline is 1 (`--hairline`). An outline on film, and the ring of a place under held files, are 1.5 (`--mark-stroke`). The focus ring is 2 (`--ring-width`), and so is the ring of the one place or film that held files are over. The casing under an outline on film is 3.5 (`--mark-casing-stroke`), and the casing under a name's letters is 3 (`--mark-name-casing-stroke`). On a bending film's small tile in Find, an outline and its casing are 0.6 of those (`--mark-small`): 0.9 and 2.1. The scanner's line is 1 (`--scan-stroke`). A pin, while a vertebra lands, is a dot of radius 2 (`--mark-pin`) over a dark dot of radius 3 (`--mark-pin-casing`).
 
 ### Depth
 
@@ -263,6 +263,7 @@ Other curves: `--ease-fade` (`ease`, plain fades), `--ease-meter` (`ease-out`, t
 
 | Token | ms | What it times |
 |---|---|---|
+| `--dur-edge` | 80 | An edge of a landing vertebra snapping in between its two pins |
 | `--dur-say-out` | 120 | The dock's sentence leaving |
 | `--dur-fade` | 160 | Films fading out and in when movement is turned off |
 | `--dur-say-in` | 240 | The dock's sentence arriving; everything fading on "Start over" |
@@ -270,17 +271,19 @@ Other curves: `--ease-fade` (`ease`, plain fades), `--ease-meter` (`ease-out`, t
 | `--dur-rise` | 420 | The stage on first paint; the spine fading up |
 | `--dur-land` | 520 | A film landing; the primary button becoming ready |
 | `--dur-view` | 600 | The camera moving to another view |
-| `--dur-draw` | 620 | An outline drawing itself |
+| `--dur-draw` | 620 | An outline drawing itself when it is shown without landing as a detection |
 | `--dur-push` | 800 | A film pushing in or easing back inside its tile |
 | `--dur-slow` | 900 | The glow changing; a landing film easing back to size |
 | `--dur-pulse` | 1400 | The pulse of outlines that need a look. It peaks 35% of the way through |
-| `--dur-light-lead`, `--dur-light` | 700, 4400 | The wait before the light; its journey |
+| `--dur-scan` | 1600 | One sweep of the scanner down a film while it is searched, linear, again and again |
+| `--dur-light-lead`, `--dur-light` | 240, 2000 | After the answer lands, the wait before the first vertebra; the run of the vertebrae landing, top to bottom |
 | `--dur-hold` | 560 | After the last vertebra; after "Looks right" |
 | `--dur-saved` | 1800 | Kept in the token file; unused by any built moment |
 | `--stagger`, `--stagger-land` | 40, 60 | Between things that travel together; between films as they start to land |
 | `--delay-land`, `--hold-land` | 80, 360 | Unused group-landing delay and hold. The hold starts 60 after the last film starts, not after it lands. The built intake uses neither |
 | `--hold-leave` | 260 | "Start over": how long the scene fades before it is reset |
 | `--delay-in`, `--delay-turn` | 100, 120 | Ordinary dock and spine entry delay; the earlier turn delay. Building and the selected formation use neither |
+| `--delay-scan`, `--stagger-scan` | 200, 230 | How long a search waits before its scanner shows; between the films' scanners, so they do not sweep in step |
 | `--delay-display`, `--delay-caption` | 160, 200 | The start sentence returning; a film's name returning, and the wait before outline widths follow a scene change |
 | `--delay-name`, `--delay-late`, `--delay-marks` | 220, 260, 320 | A vertebra's name, and the panel; an outline's fill, and the first row; the outlines returning |
 
@@ -291,11 +294,10 @@ Other curves: `--ease-fade` (`ease`, plain fades), `--ease-meter` (`ease-out`, t
 | `--from-ready`, `--from-note`, `--from-film` | 0.94, 0.985, 1.06 | Scale things start from: a button becoming ready, the trust note, a landing film |
 | `--zoom-find`, `--zoom-find-small`, `--zoom-review` | 1.3, 1.15, 2 | How far a film is pushed in, as a multiple of the film shown whole. The first two are the most: Front and Side in Find, the bending films. The third is exact: during review |
 | `--dim` | 0.3 | The other outlines during review |
-| `--light-in`, `--light-out` | 0.05, 0.93 | Shares of the light's journey: it has faded in by the first and starts to fade out at the second |
 
-Rules. Things arrive with a fade and a rise of 8, and leave faster than they arrive. Ordinary grouped arrivals are 40 apart; a scene timeline gives its own stagger. Nothing bounces, loops, or moves while the user is idle. Two named work states may loop while the person waits: the meter's waiting light during a running search, and the ring on a busy Save case button. Under reduced motion the meter has a still wash and the button ring stands still.
+Rules. Things arrive with a fade and a rise of 8, and leave faster than they arrive. Ordinary grouped arrivals are 40 apart; a scene timeline gives its own stagger. Nothing bounces, loops, or moves while the user is idle. Three named work states may loop while the person waits: the meter's waiting light during a running search, the scanner sweeping each film while the engine searches it, and the ring on a busy Save case button. Under reduced motion the meter has a still wash, there is no scanner, and the button ring stands still.
 
-Reduced motion: fades only. `tokens.css` sets every rise, drop and press scale to nothing. `components.css` stops the rest: films fade out (160), jump and fade in; outlines fade in; the light is hidden; a dial's marker does not slide. The camera jumps to its view.
+Reduced motion: fades only. `tokens.css` sets every rise, drop and press scale to nothing. `components.css` stops the rest: films fade out (160), jump and fade in; outlines fade in, with no pins and no edges; the scanner is hidden; a dial's marker does not slide. The camera jumps to its view.
 
 The app has its own setting for less motion, `data-motion="reduced"` on its root. It gets the same answers. `tokens.css` and `components.css` each repeat their reduced block for it. Keep each pair equal.
 
@@ -580,8 +582,8 @@ Shared parts are in `components.css`; the tables name the files that add behavio
 | For | Showing that the search is alive before there is anything to count |
 | Dock | "Finding the spine…" over the bar, then "Searching the Front film.", "Searching the Side film." or "Searching 3 films." No count. The made-up case's hand-built search adds "About 15 seconds." when searching several films; the trained search does not |
 | States | Scene: finding. The bar follows the search's own progress. A wait unchanged for 1500 gains the waiting form described under Progress count. When the answer lands a new, empty bar takes over with the count, so a bar never runs backwards |
-| Do | Let the films travel to their Find places at once, shown whole |
-| Do not | Show the light, an outline or a count before the answer has landed |
+| Do | Let the films travel to their Find places at once, shown whole. Once the wait passes 200, sweep each film being searched with its scanner, while the engine is really searching it |
+| Do not | Show an outline or a count before the answer has landed. Dim or tint a film under its scanner |
 
 #### Found. Settled
 
@@ -733,7 +735,7 @@ Shared parts are in `components.css`; the tables name the files that add behavio
 | | |
 |---|---|
 | For | A film. The same four tiles carry through the whole flow |
-| Parts | `.tile` holding `.film`, which holds the picture, the light (`.light` in the film viewer's SVG layer) and the outlines (`.marks` in the film viewer's SVG layer). A name, `.caption`, 10 under it |
+| Parts | `.tile` holding `.film`, which holds the picture, the scanner (`svg.light` in the film viewer's SVG layer) and the outlines (`.marks` in the film viewer's SVG layer). A name, `.caption`, 10 under it |
 | Size | Films: 208 by 416, corner 20. Find, Front and Side: 322 by 644, corner 20, pushed in up to 1.3. Find, bending: 151 by 302, corner 14, pushed in up to 1.15. Rail: 66 by 132, corner 10, no name. All at 1440 by 900 |
 | Look | Black, `--shadow-film`, a 1 lit inner edge. Name: caption type, `--ink-2`, centred |
 | The film in its tile | A film is always shown whole: the largest size that fits its tile, centred on the tile's black. It is never cropped or stretched to fill. A film is not always 1 by 2, and cutting part of it off would hide what was searched. As first drawn the film filled its tile |
@@ -785,7 +787,7 @@ Shared parts are in `components.css`; the tables name the files that add behavio
 | | |
 |---|---|
 | For | A film the search found no spine on, or could not search |
-| Look | The film is plain and shown whole in its Find place. No outline, no light, no push-in |
+| Look | The film is plain and shown whole in its Find place. No outline and no push-in; its scanner fades when the answer lands |
 | States | The dock says what happened and offers the way on: see Dock, The search failed |
 | Do | Leave the film in sight |
 | Do not | Mark the film itself as failed |
@@ -795,15 +797,15 @@ Shared parts are in `components.css`; the tables name the files that add behavio
 | | |
 |---|---|
 | For | Showing what was found, exactly where |
-| Parts | Every outline is drawn twice. First its casing: the same path, wider and dark. Then the line. The faint fill inside lies under both |
-| Size | A 1.5 line over a 3.5 casing, whatever size the film is shown at. 1 of casing shows at each side of the line. `--k` is the screen pixels one film pixel covers; script writes it on the tile. Where a film viewer of the app's own draws the film, the viewer supplies it |
-| States | Not found: nothing. Found (`.found`): line `--mark`, fill `--mark-fill`; the line draws itself in 620 and the fill follows. Needs a look (`.look`): line `--look`, fill `--look-fill`; pulses once when the find ends; turns white when checked. Selected (`.on`): line `--accent`, fill `--accent-fill`, on every film at once. In review: the one looked at (`.focus`) stays full, the rest drop to 30%. The casing draws, fades and dims with its line. The ordinary layer hides after leaving Find; formation, linked rail marks and comparison have their own visible states. A hidden layer is out of reach |
+| Parts | Every outline is drawn twice. First its casing: the same path, wider and dark. Then the line. The faint fill inside lies under both. While it lands, each pass also holds four edges and four pins, one at each corner |
+| Size | A 1.5 line over a 3.5 casing, whatever size the film is shown at. 1 of casing shows at each side of the line. On a bending film's small tile in Find: a 0.9 line over a 2.1 casing (`--mark-small`, 0.6), no fill and no pins, so seventeen small outlines still read one by one. A pin is a dot of radius 2 in the line's colour over a dark dot of radius 3. `--k` is the screen pixels one film pixel covers; script writes it on the tile. Where a film viewer of the app's own draws the film, the viewer supplies it |
+| States | Not found: nothing. Landing (`.found.landing`), while a find's answer is shown: four pins, then four edges, then the outline closes, its fill and name come in 140 and the pins fade in 280. The steps are under The find itself. Found (`.found`) otherwise: line `--mark`, fill `--mark-fill`; the line draws itself in 620 and the fill follows. Once landed, the outline is the same as any found outline. Needs a look (`.look`): line `--look`, fill `--look-fill`; pulses once when the find ends; turns white when checked. Selected (`.on`): line `--accent`, fill `--accent-fill`, on every film at once. In review: the one looked at (`.focus`) stays full, the rest drop to 30%. The casing draws, fades and dims with its line. The ordinary layer hides after leaving Find; formation, linked rail marks and comparison have their own visible states. A hidden layer is out of reach |
 | Read aloud | A film's outlines: "Outlines on the Front film". One outline: "T3", or "T3, needs a look". An outline not yet found, and every casing, is left out. Amber alone must not carry "needs a look" |
 | Casing | Black at 45% under the white line (`--mark-casing`), 65% under the amber line (`--mark-casing-look`), 80% under the blue line (`--mark-casing-on`). The darker the line, the darker its casing has to be. Each value keeps its line 3 to 1 or more against the casing beside it, even over white bone. Section 9 has the measured numbers |
 | Paint order | On each film: every fill and casing first, then every line and name. No casing may darken a neighbour's line, and no fill may lighten a casing |
-| Classes | Inside `.marks` in the film viewer's SVG layer: first one `g.mark.under` for each vertebra, holding a `polygon` that is the fill and the casing. Then one `g.mark` for each vertebra, holding a `polygon` that is the line, and the name. The two groups of a vertebra take the same state classes |
+| Classes | Inside `.marks` in the film viewer's SVG layer: first one `g.mark.under` for each vertebra, holding a `polygon` that is the fill and the casing. Then one `g.mark` for each vertebra, holding a `polygon` that is the line, and the name. The two groups of a vertebra take the same state classes. While landing, each `polygon` waits in a `g.closing`, and each group adds four `line.edge` and four `circle.pin`, each pin inside one or two `g.guess`. Script writes on these only their seeded `animation-delay` and each guess's offset; the stylesheet does the rest |
 | Do | Keep it thin and let the bone show through. If a line is ever hard to see, make its casing darker before making it wider |
-| Do not | Add drop shadows, heavy boxes or handles. Dim or tint the film: the casing is the only help a line gets |
+| Do not | Add drop shadows, heavy boxes or handles. Dim or tint the film: the casing is the only help a line gets. Ease, bounce or overshoot a pin: it jumps |
 
 ### Vertebra name on film. Settled
 
@@ -812,7 +814,7 @@ Shared parts are in `components.css`; the tables name the files that add behavio
 | For | Naming each vertebra: T1 to T12, then L1 to L5 |
 | Size | Mono 500, 11 on screen whatever size the film is shown at. 8 right of the outline's right edge, 4 below its centre |
 | Look | Letters in `--mark-name`, white at 92%. Under the letters lies their casing: a stroke 3 wide in `--mark-name-casing`, black at 55%, with round joins, painted before the letters (`paint-order: stroke`). Half of it, 1.5, shows around each letter. The same in every state. Before the casing: white at 80%, nothing under the letters |
-| States | Hidden until its vertebra is found; then fades in 280 after 220. Shown on Front and Side during Find (`data-names="on"`), and on the compared film in 3D |
+| States | Hidden until its vertebra is found; then fades in 280 after 220. While its vertebra lands, it comes in 140 as the outline closes. Shown on Front and Side during Find (`data-names="on"`), and on the compared film in 3D |
 | Classes | The `text` inside each `g.mark` |
 | Do | Leave room for it: the view is nudged right by 24 film pixels (`--name-room`, on a film 1300 tall) |
 | Do not | Put it in a pill or a box, or give it a drop shadow. Dim or tint the film behind it: the casing is the only help a name gets |
@@ -828,17 +830,17 @@ Shared parts are in `components.css`; the tables name the files that add behavio
 | Do | Say it every time it is true |
 | Do not | Colour or mark the names themselves |
 
-### The travelling light. Settled
+### The travelling light: the scanner. Settled
 
 | | |
 |---|---|
-| For | Showing that the app is looking, and where |
-| Look | A soft band of light 200 film pixels tall, 22% white at its middle, fading to nothing above, below and at the sides. The 200, and the 60 below, are for a film 1300 tall, and are scaled to the film (`--film-h`) |
-| Drawn as | Settled. One shape in the film's own layer: an SVG rectangle as wide as the film, with the stops of `--find-light` down it and of `--find-light-mask` across it, and no blend. So it follows the film through a push-in, and on a film shown whole it never lights the tile's black beside the film. White at a given strength laid over a film adds the same light as the blend first drawn |
-| States | Off. Travelling: from 60 film pixels above the highest mark to 60 below the lowest, scaled to the film, on each searched film with outlines. Front sets the shared level times; Side does when Front has no outlines. It starts after the search answers and the films settle |
-| Classes | `rect.travelling-light` in `.light`. Script moves it and fades it by writing its `y` and `opacity`. The first band over the tile is gone |
-| Do | One pass |
-| Do not | Loop it, colour it, or draw a hard scan line |
+| For | Showing that the engine is searching, and which films, while it really is |
+| Look | A crisp line 1 wide on screen (`--scan-stroke`), white at 85% (`--scan-line`), with a short faint trail above it: clear to white at 12% (`--find-light`) over 56 film pixels (`--light-h`, for a film 1300 tall, scaled to the film). Both fade out at the film's sides (`--find-light-mask`). It never dims or tints the film |
+| Drawn as | Settled. An SVG viewport in the film's own layer, exactly over the picture, so it is clipped to the picture and follows the film through a push-in; on a film shown whole it never lights the tile's black beside the film. Inside it a group holding the trail (a rectangle) and the line, under a mask with the side fade, and no blend |
+| States | Searching: once the wait passes 200 (`--delay-scan`) it fades in and sweeps from the film's top to its bottom in 1600 (`--dur-scan`), linear, again and again; each film's place in film order adds 230 (`--stagger-scan`) to that wait, so they do not sweep in step. Stopped (`.stopped`): when the answer lands, or the search fails, it fades in 140 and is then hidden (`display: none`). It shows on each film being searched, whether or not the film had outlines before |
+| Classes | `svg.light` holding `g.scanner`, `g.scan`, `rect.scan-trail` and `line.scan-line`. Script writes only `.stopped`, and `display` once it has faded; the stylesheet moves it |
+| Do | Run it only while the engine is searching. Keep it one thin line |
+| Do not | Show it before 200 of waiting, colour it, widen it into a band, or run a second, pretend scan after the answer has landed |
 
 ### Progress count
 
@@ -1224,28 +1226,32 @@ The old group-landing delay, stagger and hold tokens are not used. Each film lan
 | At | What happens |
 |---|---|
 | 0 | The step marker moves to Find in 280. The start sentence fades out in 140 and lifts 8 over 280. The dock says "Finding the spine…", with a progress bar before its helper. "Build the 3D spine" is disabled |
-| 0, 40, 80, 120 by film place | Each present film starts travelling to its Find place, 640 each. The delay is 40 per place in film order: Front 0, Side 40, Bending left 80, Bending right 120, whichever films are present. They are shown whole, with no push-in, light or outline before the answer |
-| The answer has landed and the films have settled | The reveal clock starts. The films push in over 800. A new, empty bar and count replace the wait's bar |
+| 0, 40, 80, 120 by film place | Each present film starts travelling to its Find place, 640 each. The delay is 40 per place in film order: Front 0, Side 40, Bending left 80, Bending right 120, whichever films are present. They are shown whole, with no push-in or outline before the answer |
+| 200, 430, 660, 890 by film place | Each searched film's scanner fades in over 140 and sweeps it top to bottom every 1600, linear, while the engine searches. The delay is 230 per place in film order, so the films are not in step. A search that answers sooner shows none |
+| The answer has landed and the films have settled | The scanners fade out in 140. The reveal clock starts. The films push in over 800. A new, empty bar and count replace the wait's bar |
 
 A wait whose progress has not changed for 1500 takes the meter's waiting form. It ends when progress changes. Only the made-up case's hand-built search adds "About 15 seconds." to its helper, when it searches several films.
 
 ### The find itself
 
-This clock starts after the answer and the film travel. The answer sets the levels and their heights; times for individual vertebrae vary with it.
+This clock starts after the answer and the film travel. There is no second scan: the vertebrae land straight away, top to bottom. The answer sets the levels and their heights; times for individual vertebrae vary with it.
 
 | At | What happens |
 |---|---|
-| 700 | The light starts on each searched film with outlines. It travels from above the highest mark to below the lowest over 4400 |
-| When the light reaches a level on Front, or Side if Front has no outlines | That level's outline draws in 620 on the films that have it; its fill and name follow. The count advances |
-| Through the pass | Outlines that need a look are amber. A name appears on a large film after 220, over 280 |
-| 5100 | The light's journey has ended |
+| 240 | The run of the vertebrae landing starts. It goes from 60 film pixels above the highest outline to 60 below the lowest (`--light-edge`, scaled to the film) over 2000: about 110 a level for seventeen levels. Each level lands up to 30% of the gap to its nearer neighbour early or late, about 35, by a seed of its own name, so the cadence is not even |
+| When the run reaches a level on Front, or Side if Front has no outlines | That level lands on the films that have it, and the count advances. Its four pins appear within 110, each at its own moment, 2 to 5 screen pixels off its corner, and jump onto the corner in one step or two, each 60 to 80 after the last; about one pin in four takes two |
+| As both pins of an edge settle | That edge draws straight from pin to pin in 80, linear: the upper endplate, the lower endplate, then the two sides, each at least 40 after the one before |
+| The last edge has drawn | The outline closes and is the same outline as any found one. Its fill and its name come in 140; the pins fade over 280. A vertebra takes about 260 to 420 from landing to closing, 340 in the middle |
+| Through the pass | Outlines that need a look land the same way in amber. A bending film's small tile has no pins: its thin outlines close with their edges |
+| 2240 | The run has ended |
+
+Every pin, guess and edge time is seeded by the film, the level and the corner. A find shown twice lands the same way twice.
 
 ### End of the find
 
 | When | What happens |
 |---|---|
-| All outlines have been revealed | Outlines that need a look pulse once over 1400, peaking at 35% |
-| 560 after the last outline | The dock says what was found and how many need a look. "Build the 3D spine" becomes ready when Front has vertebrae and the films give at least two |
+| 560 after the last outline starts landing, when it has closed | The find has ended. Outlines that need a look pulse once over 1400, peaking at 35%. The dock says what was found and how many need a look. "Build the 3D spine" becomes ready when Front has vertebrae and the films give at least two |
 
 Pointing at an outline then lights the same level on the films. Estimated names keep their note after review.
 
@@ -2077,7 +2083,7 @@ The examples below use engine-supplied counts, population and sample text.
 | Focus | Visible for keyboard focus | The default ring is 2 of `--accent`, 2 out. Measurement rows use a 4 offset and corner 4; the Place stage uses a 4 inward offset. Keyboard focus only. The trust note takes focus when it opens, so that its name is read aloud; it is not a control and wears no ring |
 | Read aloud. Settled | Each state is spoken once | A line in the dock that is not shown holds the sentence and the helper of the scene that is on. The count and the bar are left out of it: a count that changes seventeen times is not read seventeen times. A line cut short on screen by an ellipsis is still read whole |
 | Out of sight, out of reach. Settled | What cannot be seen does not answer the pointer or a screen reader | Outside Find the ordinary outline layer hides after its fade; formation, linked rail marks and comparison make their own visible marks available. An outline not yet found, and every casing, is left out |
-| Reduced motion | Fades only | The find keeps its reveal clock, without travelling light or drawing strokes. Formation uses two 160 fades and the resting spine. Named views jump and a hand release never glides. A waiting meter uses a still wash and the busy Save ring stands still. The earlier toast transition shortens to 1 while its 4600 stay remains. Place’s arrival is one fade; a changed load drawing fades out, changes at the middle and fades back in. System and app preferences get the same answers |
+| Reduced motion | Fades only | The find keeps its reveal clock, without a scanner, pins, jitter or drawing strokes: each outline fades in. Formation uses two 160 fades and the resting spine. Named views jump and a hand release never glides. A waiting meter uses a still wash and the busy Save ring stands still. The earlier toast transition shortens to 1 while its 4600 stay remains. Place’s arrival is one fade; a changed load drawing fades out, changes at the middle and fades back in. System and app preferences get the same answers |
 | 3D keyboard | The built controls work without a pointer | Rail films answer Enter and Space. Measurements rows take focus and tint their levels; Front, Side and Top are buttons. Escape closes comparison and the narrow sheet. The canvas itself has no keyboard turning, zooming or bone selection |
 | 3D sheet focus | The heading takes focus on open | The spine is inert and the rail hidden behind it. Escape and an outside press close it. Focus returns to Measurements if it was still in the sheet. Tab is not trapped |
 | Place stage | One focused stage walks the returned parts | Its blue focus outline has a 4 inward offset. Up and Down walk parts, keeping the same side between anchors; Left and Right cross to the other anchor at that level or the other rod. Enter keeps a pedicle or rod open with its controls; on an end it opens Why here. Shift with Up or Down moves a selected end by one fitted level. With no selection Enter opens the upper end’s Why here. Keyboard selection stays until actual pointer movement. Escape while an end is held cancels its preview and sends no rebuild on release. Otherwise Escape clears a chip first, then selection and review when the stage owns the key |
@@ -2169,6 +2175,7 @@ grep -nE '#[0-9a-fA-F]{3,8}\b|rgba?\(|[0-9.]+(px|ms|em|rem|vw|vh)\b' app/src/loo
 
 ## 12. Decisions log
 
+- **3 December 2026 — The search is shown while it happens; its answer lands as pins, then lines.** The find used to wait for the answer, then send a soft band down each film over 4400 and draw each outline smoothly as the band passed: a second, pretend scan that looked put on. Now a thin white scanner sweeps each film only while the engine is really searching it, a third named work state, and is gone when the answer lands. The vertebrae then land at once, top to bottom, about 110 a level with a seeded wobble: each as four pins that appear a few pixels off and jump onto their corners, then four edges snapped in from pin to pin, then the outline closes and is named. It is quick and a little uneven on purpose, the way a detection reads. Every time is seeded, so a find lands the same way twice. From "Find the spine" to the found sentence went from about 8.3 seconds to about 5.8 with all four films. The bending films' small outlines are thinner (`--mark-small`) and unfilled, so they read one by one. `--light-in` and `--light-out` are gone; `--dur-scan`, `--delay-scan`, `--stagger-scan`, `--dur-edge`, `--scan-line`, `--scan-stroke`, `--mark-pin`, `--mark-pin-casing` and `--mark-small` are new.
 - **15 November 2026 — The room goes back to cool blue, and the product's own colour is hot pink.** This undoes part of the Melon line below: the warm glow and the warmed greys are set aside, because the cool blue room is the identity and reads as calmer. The glow, the page, the soft greys and `--glass-solid` are as they were before 14 November. Melon goes, and one solid hot pink, `--pink` `#ff3d8f`, takes its two small places: a dial's marker, named melon in the lines below, and the mark's offset bar, with the favicon's bar. `--melon-1`, `--melon-2`, `--melon`, `--glow-1` and `--glow-2` are gone. Pink is never a glow or a background, and never a signal. Coloured gradients are ruled out again with no exception, so the mark no longer carries a gradient of its own. Principle 6 now names pink, and the rule that melon and amber never share a shape or a place goes, because pink and amber are not alike. The dial, the block and lower glass stand.
 - **15 November 2026 — Building waits for two vertebrae.** The fit needs two levels, so a Find that kept one vertebra offered a build that could only fail, and a "Try again" that failed the same way. The button now waits, and the helper says why. With fewer than all seventeen, each bone the fit stands is still the found vertebra's own: checked on three real front films with only some levels kept, every bone's body landed on its own outline within 5 film pixels and never on a neighbour's.
 - **14 November 2026 — On Front alone, a bone forms on its outline and then rises.** Formed where the fit stands it, in front of a wall 30 mm behind the spine and seen from 36° round, every bone came out well to one side of the vertebra it was found from, on a real film often by more than a vertebra's width. Formed flat on the film and then lifted square out of it, each bone is seen on its own vertebra first, and its threads show where it went. With Side as well a bone cannot lie on both films, so it still forms where their threads cross.
