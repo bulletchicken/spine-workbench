@@ -20,7 +20,6 @@ const STILL_EARLIER = [
   'building-blocks/Kbd.css',
   'building-blocks/Slider.css',
   'building-blocks/Tooltip.css',
-  'building-blocks/toast/Toast.css',
   'film-viewer/FilmViewer.css',
   'film-viewer/LayerStack.css',
   'gallery/Gallery.css',

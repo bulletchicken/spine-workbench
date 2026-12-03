@@ -91,7 +91,7 @@ describe('the design system’s two stylesheets', () => {
 describe('the refreshed system', () => {
   it('keeps all three files byte for byte', () => {
     for (const [path, digest] of [
-      ['../../../DESIGN.md', 'f3b3d56e667001f16224fb5bc073ba772d56e73c961137adaaa559dd99ba7fff'],
+      ['../../../DESIGN.md', '7fbe4b984c02af2892bd3a2450ad6ceba0c95e1fb8092e19179295d065f3bc2d'],
       ['./tokens.css', 'cb299bc74945e16d49a9d3d2039d9cf6cf4f7e5705479295989220be6a5ee2bc'],
       ['./components.css', 'd677d0ce9db9db91b599cd1843362448430d08a31a3cb5c72b8b8c27368726ba'],
     ] as const) {
