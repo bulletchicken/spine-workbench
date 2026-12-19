@@ -3,7 +3,7 @@
 //!
 //! | Task | Does |
 //! |---|---|
-//! | `wasm [--dev\|--release]` | builds the engine for the browser into `app/src/engine-room/wasm-build/` |
+//! | `wasm [--dev\|--release] [--local]` | builds the engine for the browser into `app/src/engine-room/wasm-build/` |
 //! | `shapes [--check]` | writes the TypeScript shapes, the case file's JSON Schema and the fingerprint; `--check` fails on drift |
 //! | `seams` | fails if a crate reaches what its place in the engine forbids |
 //! | `versions` | fails unless the wasm-bindgen crate and command-line tool versions match |
@@ -46,6 +46,9 @@ enum Task {
         /// The release profile (the default).
         #[arg(long)]
         release: bool,
+        /// Include optional side weights for the on-device preview.
+        #[arg(long)]
+        local: bool,
     },
     /// Write the TypeScript shapes, the JSON Schema and the fingerprint.
     Shapes {
@@ -74,7 +77,7 @@ fn main() -> ExitCode {
         }
     };
     let (name, outcome) = match Cli::parse().task {
-        Task::Wasm { dev, .. } => ("wasm", wasm::run(&root, dev)),
+        Task::Wasm { dev, local, .. } => ("wasm", wasm::run(&root, dev, dev || local)),
         Task::Shapes { check } => ("shapes", shapes::run(&root, check)),
         Task::Seams => ("seams", seams::run(&root)),
         Task::Versions => ("versions", versions::run(&root)),

@@ -8,7 +8,7 @@
 // building it once.
 
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import type { Plugin } from 'vite';
 
@@ -16,24 +16,40 @@ const REPOSITORY = fileURLToPath(new URL('../..', import.meta.url));
 const ENGINE_SOURCES = fileURLToPath(new URL('../../engine', import.meta.url));
 const ENGINE_OUTPUT = fileURLToPath(new URL('../src/engine-room/wasm-build/wasm_bridge_bg.wasm', import.meta.url));
 
+// Also check prebuilt engines. A local preview and a public build can
+// run in the same checkout and share the generated wasm directory.
+export function checkPublicEngine(bytes: Buffer) {
+  if (bytes.includes('SWSIDE01')) {
+    throw new Error('Private side weights in the public engine. Rebuild with pnpm engine.');
+  }
+  if (['/Users/', '/home/', '\\Users\\'].some((prefix) => bytes.includes(prefix))) {
+    throw new Error('Personal build path in the public engine. Rebuild with pnpm engine.');
+  }
+}
+
 export function engineBuild(): Plugin {
   let profile: '--dev' | '--release' = '--release';
 
+  let local = false;
   return {
     name: 'engine-build',
     configResolved(config) {
       profile = config.command === 'serve' ? '--dev' : '--release';
+      local = profile === '--dev' || config.mode === 'films-on-this-machine';
     },
     buildStart() {
       if (process.env.ENGINE_PREBUILT === '1') {
         if (!existsSync(ENGINE_OUTPUT)) {
           this.error('engine build: ENGINE_PREBUILT=1, but there is no engine in src/engine-room/wasm-build/');
         }
-        return;
+      } else {
+        const args = ['chores', 'wasm', profile];
+        if (local) args.push('--local');
+        const built = spawnSync('cargo', args, { cwd: REPOSITORY, stdio: 'inherit' });
+        if (built.error !== undefined) this.error(`engine build: cannot run cargo (${built.error.message})`);
+        if (built.status !== 0) this.error('engine build: `cargo chores wasm` failed');
       }
-      const built = spawnSync('cargo', ['chores', 'wasm', profile], { cwd: REPOSITORY, stdio: 'inherit' });
-      if (built.error !== undefined) this.error(`engine build: cannot run cargo (${built.error.message})`);
-      if (built.status !== 0) this.error('engine build: `cargo chores wasm` failed');
+      if (!local) checkPublicEngine(readFileSync(ENGINE_OUTPUT));
     },
     configureServer(server) {
       let running = false;

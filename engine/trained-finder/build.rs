@@ -9,6 +9,12 @@ use std::path::Path;
 
 fn main() {
     println!("cargo:rustc-check-cfg=cfg(side_finder_weights)");
+    // The private packet is never an input to an ordinary release, even
+    // in a checkout that has been used to train or preview the model.
+    println!("cargo:rerun-if-env-changed=MODEL4_LOCAL_SIDE");
+    if std::env::var("MODEL4_LOCAL_SIDE").as_deref() != Ok("1") {
+        return;
+    }
     for path in [
         "weights",
         "weights/on-this-machine",

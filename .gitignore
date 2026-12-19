@@ -4,6 +4,33 @@ app/src/sample-films/on-this-machine/
 app/films-on-this-machine/
 /engine/trained-finder/weights/on-this-machine/
 
+# Credentials and exported cases never belong in source control.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.spinecase
+*.dcm
+*.dicom
+*.nii
+*.nii.gz
+# Reference fixtures contain generated data.
+!proving-ground/known-answers/**/*.spinecase
+!proving-ground/known-answers/**/*.dcm
+
+# Training artefacts. The documented front packet is already tracked.
+*.pt
+*.pth
+*.onnx
+*.safetensors
+*.ckpt
+*.npz
+**/__pycache__/
+*.pyc
+
 # Installed packages and build output
 node_modules/
 target/
