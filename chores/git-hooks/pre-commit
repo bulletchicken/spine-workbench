@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# A forced add bypasses .gitignore. Check the index before the file can
+# become part of history. Avoid printing possibly identifying filenames
+# to public CI logs.
+set -eu
+ignored=$(git ls-files --cached --ignored --exclude-per-directory=.gitignore)
+if [[ -n "$ignored" ]]; then
+  echo 'A tracked file matches a repository ignore rule.' >&2
+  echo 'Review locally with git ls-files -ci --exclude-per-directory=.gitignore' >&2
+  echo 'Unstage private files before committing.' >&2
+  exit 1
+fi

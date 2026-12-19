@@ -13,13 +13,13 @@ app/films-on-this-machine/
 *.p12
 *.pfx
 *.spinecase
-*.dcm
-*.dicom
+*.[dD][cC][mM]
+*.[dD][iI][cC][oO][mM]
 *.nii
 *.nii.gz
 # Reference fixtures contain generated data.
 !proving-ground/known-answers/**/*.spinecase
-!proving-ground/known-answers/**/*.dcm
+!proving-ground/known-answers/**/*.[dD][cC][mM]
 
 # Training artefacts. The documented front packet is already tracked.
 *.pt
@@ -28,6 +28,12 @@ app/films-on-this-machine/
 *.safetensors
 *.ckpt
 *.npz
+*.npy
+*.pkl
+*.wasm
+side-finder.bin
+/engine/trained-finder/weights/*.bin
+!/engine/trained-finder/weights/finder-weights.bin
 **/__pycache__/
 *.pyc
 

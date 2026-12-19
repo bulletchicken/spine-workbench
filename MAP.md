@@ -43,6 +43,7 @@ built.
 | this page's path check | `chores/src/map.rs` |
 | the commit message rules | `chores/check-commit-message.sh` |
 | the git hook that runs them on every commit | `chores/git-hooks/commit-msg` |
+| the tracked file check before committing and building | `chores/git-hooks/pre-commit` |
 
 ## Bone shapes (`bone-prep/`)
 
