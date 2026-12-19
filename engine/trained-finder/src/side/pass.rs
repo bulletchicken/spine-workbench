@@ -27,6 +27,7 @@ pub struct SidePass {
     picture: Option<Vec<u8>>,
     reading: Option<SideReading>,
     maps: Option<Grid>,
+    response: Vec<u8>,
     mapping: Mapping,
     points: [[f64; 2]; 20],
     channel: usize,
@@ -103,6 +104,7 @@ impl SidePass {
             picture: None,
             reading: None,
             maps: None,
+            response: Vec::new(),
             points: [[0.0; 2]; 20],
             channel: 0,
             phase: 0,
@@ -169,6 +171,7 @@ impl SidePass {
         self.picture = None;
         self.reading = None;
         self.maps = None;
+        self.response = Vec::new();
     }
 
     fn stage(&self) -> Stage {
@@ -237,11 +240,22 @@ impl SidePass {
                 self.fraction = 0.0;
             }
             6 => {
-                let p = decode::channel(self.maps.as_ref().ok_or_else(super::lost)?, self.channel)?;
+                let maps = self.maps.as_ref().ok_or_else(super::lost)?;
+                if self.channel == 0 {
+                    let cells = maps.columns() * maps.rows();
+                    self.response = super::reserve(cells)?;
+                    self.response.resize(cells, 0);
+                }
+                let p = decode::with_response(maps, self.channel, &mut self.response)?;
                 self.points[self.channel] = self.mapping.to_film(p.map(f64::from));
                 self.channel += 1;
                 self.fraction = self.channel as f64 / 20.0;
                 if self.channel == 20 {
+                    frames.push(crate::watch::response::side(
+                        std::mem::take(&mut self.response),
+                        maps.columns(),
+                        self.mapping,
+                    ));
                     self.maps = None;
                     self.phase = 7;
                 }
@@ -442,6 +456,21 @@ mod tests {
             case.next_vertebra_id = 15;
             let json = shapes::reading::write_case_json(&case);
             assert_eq!(shapes::reading::read_case_json(&json).unwrap(), case);
+            let responses: Vec<_> = frames
+                .iter()
+                .filter_map(|frame| match frame {
+                    WatchFrame::Evidence {
+                        map: shapes::watch_frames::MapKind::ModelResponse,
+                        tile,
+                        ..
+                    } => Some(tile),
+                    _ => None,
+                })
+                .collect();
+            assert_eq!(responses.len(), 1);
+            assert_eq!(responses[0].data.iter().filter(|v| **v == 255).count(), 20);
+            assert_eq!(responses[0].data[20 * 96 + 30], 255);
+            assert!(pass.response.is_empty());
             answers.push((result, frames));
         }
         assert_eq!(answers[0], answers[1]);

@@ -28,10 +28,18 @@ it('reports availability and either refuses plainly or produces five reviewable 
     let consumed = false;
     try {
       expect(pass.advance(0)).toMatchObject({ done: false, frames: [] });
+      const frames: Step['frames'] = [];
       for (let i = 0; ; i++) {
         const step = pass.advance([1, 7, 2, 31][i % 4] ?? 1) as Step;
+        frames.push(...step.frames);
         if (step.done) break;
       }
+      const maps = frames.filter((frame) => frame.kind === 'evidence');
+      expect(maps).toHaveLength(1);
+      expect(maps[0]).toMatchObject({ film: 'side', map: 'model-response', step: 1, steps: 1,
+        tile: { width: 96, height: 128, encoding: 'unit' } });
+      expect(maps[0]?.tile.data).toHaveLength(96 * 128);
+      expect(maps[0]?.tile.data.includes(255)).toBe(true);
       consumed = true;
       const result = pass.finish() as TrainedPassResult;
       expect(result.marks.vertebrae.map((v) => [v.id, v.level])).toEqual([[1, 'L1'], [2, 'L2'], [3, 'L3'], [4, 'L4'], [5, 'L5']]);

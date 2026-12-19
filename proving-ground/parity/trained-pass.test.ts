@@ -136,6 +136,8 @@ describe('the trained finder in the browser build', () => {
     expect(frames.every((frame) => frame.film === 'front')).toBe(true);
     expect(frames.filter((frame) => frame.kind !== 'warning').map((frame) => (frame.kind === 'stage-started' ? `start ${frame.stage}` : frame.kind))).toStrictEqual([
       'start evidence',
+      'evidence', // whole film
+      'evidence', // reframed crop
       'start chain',
       'chain-locked',
       'start naming',
@@ -144,6 +146,14 @@ describe('the trained finder in the browser build', () => {
       'confidence',
       'outlines',
     ]);
+    const maps = frames.filter((frame) => frame.kind === 'evidence');
+    maps.forEach((frame, index) => {
+      expect(frame).toMatchObject({ map: 'model-response', step: index + 1, steps: 2, stage: 'evidence' });
+      expect(frame.tile).toMatchObject({ width: 96, height: 192, encoding: 'unit' });
+      expect(frame.tile.data).toHaveLength(96 * 192);
+      expect(frame.tile.data.some((value) => value > 0)).toBe(true);
+    });
+    expect(maps[0]?.tile.origin).not.toEqual(maps[1]?.tile.origin);
     const outlines = frames.at(-1);
     expect(outlines?.kind === 'outlines' && outlines.final).toBe(true);
   });

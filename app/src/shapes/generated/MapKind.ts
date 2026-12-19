@@ -3,4 +3,4 @@
 /**
  * Which map a tile shows.
  */
-export type MapKind = "image" | "validity" | "phase-edge" | "phase-direction" | "phase-kind" | "gradient-edge" | "gradient-direction" | "ridge" | "ridge-orientation" | "valley" | "valley-orientation" | "valley-scale" | "ridge-symmetry" | "valley-symmetry" | "hessian-scale" | "ring" | "ring-shape" | "ridge-heat" | "wavefront";
+export type MapKind = "image" | "validity" | "phase-edge" | "phase-direction" | "phase-kind" | "gradient-edge" | "gradient-direction" | "ridge" | "ridge-orientation" | "valley" | "valley-orientation" | "valley-scale" | "ridge-symmetry" | "valley-symmetry" | "hessian-scale" | "ring" | "ring-shape" | "model-response" | "ridge-heat" | "wavefront";

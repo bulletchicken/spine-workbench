@@ -150,7 +150,8 @@ impl Search {
                 reading.advance(1)?;
                 self.fraction = 0.5 * reading_share(&reading);
                 if reading.is_done() {
-                    self.after_first(read(reading)?, frames)
+                    let (first, scores) = read(reading)?;
+                    self.after_first(first, &scores, frames)
                 } else {
                     Phase::First(reading)
                 }
@@ -163,7 +164,15 @@ impl Search {
                 reading.advance(1)?;
                 self.fraction = 0.5 + 0.5 * reading_share(&reading);
                 if reading.is_done() {
-                    self.second = Some(read(reading)?);
+                    let (second, scores) = read(reading)?;
+                    let frame = self.frame.expect("the first reading framed the picture");
+                    frames.push(super::response::front(
+                        &scores,
+                        self.placement(),
+                        frame.bounds,
+                        [2, 2],
+                    ));
+                    self.second = Some(second);
                     self.fraction = 1.0;
                     Phase::Chain
                 } else {
@@ -229,7 +238,12 @@ impl Search {
     }
 
     /// Frames the picture from the first reading and says what comes next.
-    fn after_first(&mut self, first: Reading, frames: &mut Vec<WatchFrame>) -> Phase {
+    fn after_first(
+        &mut self,
+        first: Reading,
+        scores: &[f32],
+        frames: &mut Vec<WatchFrame>,
+    ) -> Phase {
         let size = [self.picture.width(), self.picture.height()];
         let frame = framing::frame_from_reading(size, &first);
         if matches!(
@@ -248,6 +262,15 @@ impl Search {
                 warning: warning.clone(),
             });
             self.warnings.push(warning);
+        } else {
+            // Don't paint suggestions on films that failed the evidence gate.
+            let [w, h] = size.map(i64::from);
+            frames.push(super::response::front(
+                scores,
+                self.placement(),
+                [0, 0, w, h],
+                [1, if frame.whole_film() { 1 } else { 2 }],
+            ));
         }
         self.first = Some(first);
         self.frame = Some(frame);
@@ -389,14 +412,17 @@ fn reading_share(reading: &SpineReading<'_>) -> f64 {
 }
 
 /// A finished reading's maps read as peaks and outlines.
-fn read(reading: SpineReading<'static>) -> Result<Reading, EngineError> {
+fn read(reading: SpineReading<'static>) -> Result<(Reading, Vec<f32>), EngineError> {
     let maps = reading.into_maps().ok_or_else(|| {
         EngineError::new(
             ErrorCode::EngineOutOfSync,
             "a reading of the trained finder ended without its maps",
         )
     })?;
-    Ok(reading::read(&maps, Weights::baked()?.threshold()))
+    Ok(reading::read_with_scores(
+        &maps,
+        Weights::baked()?.threshold(),
+    ))
 }
 
 fn link_level(link: &ChainLink) -> Level {

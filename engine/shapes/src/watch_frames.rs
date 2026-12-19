@@ -101,6 +101,10 @@ pub enum MapKind {
     HessianScale,
     Ring,
     RingShape,
+    /// Trained finder's display-only response. Front shows the centre
+    /// sigmoid, Side the largest peak-relative weight across the landmark
+    /// windows. This is not an estimate of the reliability of a result.
+    ModelResponse,
     // Centre line search
     /// The ridge map the centre line follows.
     RidgeHeat,

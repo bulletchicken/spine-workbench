@@ -2,6 +2,7 @@
 //! does a bounded slice of work per call and reports frames at fixed
 //! points.
 
+pub(crate) mod response;
 mod search;
 pub mod trained_pass;
 

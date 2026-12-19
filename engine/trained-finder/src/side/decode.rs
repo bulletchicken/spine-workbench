@@ -5,6 +5,16 @@ use shapes::errors::{EngineError, ErrorCode};
 
 /// Decodes a channel in model pixel centres. Borders have no repeated mass.
 pub fn channel(maps: &Grid, channel: usize) -> Result<[f32; 2], EngineError> {
+    with_response(maps, channel, &mut [])
+}
+
+/// The optional display grid accumulates the strongest weight at each cell
+/// across all twenty 7 by 7 windows. It never feeds back into the centroid.
+pub(super) fn with_response(
+    maps: &Grid,
+    channel: usize,
+    response: &mut [u8],
+) -> Result<[f32; 2], EngineError> {
     if maps.channels() != 20 || channel >= 20 || maps.rows() == 0 || maps.columns() == 0 {
         return Err(invalid());
     }
@@ -30,6 +40,10 @@ pub fn channel(maps: &Grid, channel: usize) -> Result<[f32; 2], EngineError> {
             let y = peak[1] as isize + dy;
             if x >= 0 && y >= 0 && x < maps.columns() as isize && y < maps.rows() as isize {
                 scores[count] = maps.at(channel, y as usize, x as usize);
+                if let Some(cell) = response.get_mut(y as usize * maps.columns() + x as usize) {
+                    let weight = libm::expf(scores[count] - largest);
+                    *cell = (*cell).max((255.0 * weight).round() as u8);
+                }
                 points[count] = [x as f32, y as f32];
                 count += 1;
             }

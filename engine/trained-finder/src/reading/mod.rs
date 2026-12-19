@@ -30,6 +30,11 @@ const MOST_OVERLAP: f64 = 0.5;
 /// Reads the three maps of one reading as peaks and outlines; `threshold`
 /// is the score an outline needs (the weights' 0.5).
 pub fn read(maps: &HeadMaps, threshold: f64) -> Reading {
+    read_with_scores(maps, threshold).0
+}
+
+/// The preview uses the very same sigmoid values as peak selection.
+pub(crate) fn read_with_scores(maps: &HeadMaps, threshold: f64) -> (Reading, Vec<f32>) {
     let scores: Vec<f32> = (0..MAP_HEIGHT)
         .flat_map(|row| maps.heat.row(0, row))
         .map(|&logit| sigmoid(logit))
@@ -62,7 +67,7 @@ pub fn read(maps: &HeadMaps, threshold: f64) -> Reading {
             outlines.push(outline);
         }
     }
-    Reading { peaks, outlines }
+    (Reading { peaks, outlines }, scores)
 }
 
 /// Each cell's score where it is a 3x3 local maximum, and zero elsewhere.

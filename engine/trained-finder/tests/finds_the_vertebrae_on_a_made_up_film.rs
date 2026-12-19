@@ -34,7 +34,7 @@ use shapes::made_up::MadeUpRecipe;
 use shapes::marks::PedicleMark;
 use shapes::naming::NamingFlag;
 use shapes::vertebra::VertebraMarks;
-use shapes::watch_frames::{LevelConfidence, OutlineQuad, WatchFrame};
+use shapes::watch_frames::{LevelConfidence, MapKind, OutlineQuad, WatchFrame};
 use std::rc::Rc;
 use std::sync::OnceLock;
 use trained_finder::framing::FrameReason;
@@ -358,6 +358,7 @@ fn watching_one_unit_at_a_time_gives_the_direct_answer_and_its_frames() {
         })
         .collect();
     let mut kinds = Vec::new();
+    let mut readings = 0;
     for frame in &watched.frames {
         assert!(frame.is_keyframe());
         match frame {
@@ -365,6 +366,24 @@ fn watching_one_unit_at_a_time_gives_the_direct_answer_and_its_frames() {
             WatchFrame::Warning { warning, stage, .. } => {
                 assert_eq!(warning.code, PassWarningCode::LowEvidence);
                 assert_eq!(*stage, Stage::Evidence);
+            }
+            WatchFrame::Evidence {
+                map: MapKind::ModelResponse,
+                stage: Stage::Evidence,
+                step,
+                steps,
+                tile,
+                ..
+            } => {
+                readings += 1;
+                assert_eq!(*step, readings);
+                assert_eq!(*steps, if watched.calls == one_reading { 1 } else { 2 });
+                assert_eq!(kinds, ["start Evidence"]);
+                assert_eq!(
+                    (tile.width, tile.height, tile.data.len()),
+                    (96, 192, 96 * 192)
+                );
+                assert!(tile.data.iter().any(|&s| s > 0));
             }
             WatchFrame::ChainLocked { bodies, .. } => {
                 kinds.push("chain".to_owned());
@@ -405,6 +424,9 @@ fn watching_one_unit_at_a_time_gives_the_direct_answer_and_its_frames() {
             WatchFrame::StageStarted {
                 film: FilmKind::Front,
                 ..
+            } | WatchFrame::Evidence {
+                film: FilmKind::Front,
+                ..
             } | WatchFrame::Warning {
                 film: FilmKind::Front,
                 ..
@@ -423,6 +445,7 @@ fn watching_one_unit_at_a_time_gives_the_direct_answer_and_its_frames() {
             }
         ));
     }
+    assert_eq!(readings, if watched.calls == one_reading { 1 } else { 2 });
     assert_eq!(
         kinds,
         [
