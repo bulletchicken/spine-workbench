@@ -1,6 +1,6 @@
 import { useStore } from 'zustand';
 import { createStore } from 'zustand/vanilla';
-import type { ErrorCode, Level, FilmKind, FilmMarks } from '@/shapes';
+import type { ErrorCode, Level, FilmKind, FilmMarks, Stage } from '@/shapes';
 
 export interface FindState {
   kinds: readonly FilmKind[];
@@ -11,6 +11,7 @@ export interface FindState {
   approveSide(revision: string): void;
   phase: 'idle' | 'searching' | 'replaying' | 'found' | 'failed';
   share: number;
+  stage: Stage | null;
   searched: number;
   failure: ErrorCode | null;
   reviewing: readonly Level[];
@@ -18,7 +19,7 @@ export interface FindState {
   looked: readonly Level[];
   holding: boolean;
   searching(films: number): void;
-  progress(share: number): void;
+  progress(share: number, stage?: Stage): void;
   replaying(): void;
   found(): void;
   failed(code: ErrorCode): void;
@@ -30,7 +31,7 @@ export interface FindState {
   clear(): void;
 }
 
-const EMPTY = { kinds: [], sideLooked: null, sideBaseline: null, phase: 'idle', share: 0, searched: 0, failure: null, reviewing: [], review: null, looked: [], holding: false } as const;
+const EMPTY = { kinds: [], sideLooked: null, sideBaseline: null, phase: 'idle', share: 0, stage: null, searched: 0, failure: null, reviewing: [], review: null, looked: [], holding: false } as const;
 
 /** A look belongs to this visit, and never changes the case's marks. */
 export function createFindState() {
@@ -40,8 +41,8 @@ export function createFindState() {
     searchedKinds: (kinds) => { set({ kinds }); },
     approveSide: (sideLooked) => { set({ sideLooked }); },
     searching: (searched) => { set({ ...EMPTY, phase: 'searching', searched }); },
-    progress: (share) => {
-      if (get().phase === 'searching' && Number.isFinite(share)) set({ share: Math.max(get().share, Math.min(1, share)) });
+    progress: (share, stage) => {
+      if (get().phase === 'searching' && Number.isFinite(share)) set({ share: Math.max(get().share, Math.min(1, share)), stage: stage ?? get().stage });
     },
     replaying: () => { set({ phase: 'replaying' }); },
     found: () => { set({ phase: 'found', failure: null }); },

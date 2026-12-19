@@ -7,5 +7,5 @@ import { StageCaption } from './StageCaption';
 export function FilmCredit() {
   const credit = useStore(filmOrigins, (s) => s.credit);
   const { slug } = useCurrentStep();
-  return credit === null || slug === 'place' ? null : <StageCaption className="film-credit" reserveRoom>{FILMS_WORDS.credit(credit)}</StageCaption>;
+  return credit === null || slug === 'place' ? null : <StageCaption className="film-credit">{FILMS_WORDS.credit(credit)}</StageCaption>;
 }

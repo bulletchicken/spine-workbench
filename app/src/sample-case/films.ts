@@ -82,7 +82,7 @@ export function percentileWindow(grey: Uint8Array): { centre: number; width: num
 }
 
 /** The text a sample PNG carries in its tEXt chunk, naming its film. */
-export const pngTitle = (kind: FilmKind) => ({ keyword: 'Title', value: `Spine Workbench sample case: ${kind} film` });
+export const pngTitle = (kind: FilmKind) => ({ keyword: 'Title', value: `ModeL4 sample case: ${kind} film` });
 
 const pngs = new Map<FilmKind, Uint8Array>();
 

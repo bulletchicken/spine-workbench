@@ -16,9 +16,13 @@ export interface FormationScript {
   /** When a bone formed on a pressed film starts to rise from it, after `begins`, and how long it takes to reach the fit. */
   rise: readonly [number, number];
 }
+type ThreadPlane = FilmPlane & { project?: (level: Level, upper: boolean) => Vec3 | null };
+
 export interface FormationDrawing {
+  /** Left and right extremes of the finished point cloud, in canvas pixels. */
+  extent(view: View, size: CanvasSize): readonly [number, number];
   script(level: Level, script: FormationScript): void;
-  threads(planes: readonly FilmPlane[]): void;
+  threads(planes: readonly ThreadPlane[]): void;
   /**
    * The sheet each bone forms on: its points and lines start pressed flat onto it, over the bone's
    * outline on that film, and rise square out of it to where the fit stands them, on the script's
@@ -192,7 +196,7 @@ export function formationDrawing(model: SpineModel, root: Group, changed: () => 
     return at;
   });
   const scripts = new Map<Level, FormationScript>();
-  let planes: readonly FilmPlane[] = [];
+  let planes: readonly ThreadPlane[] = [];
   const writeThreads = () => {
     let i = 0;
     const pressing = sheet.uPressed.value > 0;
@@ -201,15 +205,29 @@ export function formationDrawing(model: SpineModel, root: Group, changed: () => 
       const rise = riseOf(script);
       // On a pressed sheet a thread is whole from the moment its bone starts to rise: its length is the rise.
       const times: Vec3 = pressing ? [rise[0], 1, rise[0] + rise[1]] : [script.begins, script.reach, script.begins + script.hold];
-      for (const pole of bone.formation.poles) {
+      for (const [index, pole] of bone.formation.poles.entries()) {
         const point = bone.placing.toPatient(pole);
-        for (const plane of planes) writeLine(threads.geometry, i++, threadFoot(point, plane), point, bone.placing.centre, times, rise);
+        for (const plane of planes) {
+          const foot = plane.project === undefined ? threadFoot(point, plane) : plane.project(bone.level, index === 0);
+          if (foot !== null) writeLine(threads.geometry, i++, foot, point, bone.placing.centre, times, rise);
+        }
       }
       const fade = threads.material.uniforms.uGoFor; if (fade !== undefined) fade.value = script.threadFade;
     }
     threads.geometry.setDrawRange(0, i * 6);
   };
   return {
+    extent(camera, size) {
+      const positions = dotGeometry.getAttribute('position');
+      let left = Infinity, right = -Infinity;
+      for (let i = 0; i < positions.count; i++) {
+        const scene = toScene([positions.getX(i), positions.getY(i), positions.getZ(i)]);
+        const x = toCanvas(camera, size, scene).x;
+        left = Math.min(left, x);
+        right = Math.max(right, x);
+      }
+      return positions.count ? [left, right] : [camera.aimAt[0], camera.aimAt[0]];
+    },
     script(level, script) {
       scripts.set(level, script);
       const found = ranges.find(({ bone }) => bone.level === level); if (found === undefined) return;

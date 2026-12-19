@@ -6,28 +6,60 @@ reaches it only through the engine room.
 
 ## Commands
 
-- `pnpm dev`: development, with the stand-in engine; add `?engine=real` to read your own films.
-- `pnpm build`: production, with the real engine and no films from `src/sample-films/on-this-machine/`.
+- `pnpm dev`: development with the real engine. Use `?engine=stand-in` for test fixtures.
+- `pnpm build`: production with the front model and the published pair. Local films and side weights stay out.
 - `pnpm --filter ./app preview`: serve the production build with the content policy header.
 - `pnpm --filter ./app films-on-this-machine`: deliberately build with local sample films into
   the ignored `app/films-on-this-machine/dist/` folder, then serve that copy on this computer with
   the same content policy header. Never publish that folder.
 
-Real films need the real engine in development (`/?engine=real`); the stand-in reads only its own.
+Open a saved case in the film picker or drop it on the page. Save case appears
+after vertebrae are found. Version 1 keeps films, marks, level names and facing.
+Review starts again on reopen. A saved case includes image pixels, which can
+contain names or identifiers. Keep these files private.
 
-Saved cases open through the film picker or a drop; Save case appears after vertebrae are found. Version 1 keeps films, marks, level names and facing; review looks start again on reopen.
+## Previewing the sample
+
+Select **Load sample X-rays** in the production preview for the published
+[front and side views](src/sample-films/README.md). The trained side finder requires
+the optional [side checkpoint](../finder-prep/README.md#side-checkpoint-and-artificial-answers)
+in a local development or `films-on-this-machine` build. In the public build the
+side film remains available for reference and the fit uses only the front film.
+
+During Find, the worker reports its current stage. The pixel layer starts with
+the open film, then shows the front finder’s centre responses or the side
+finder’s local corner weights in film coordinates. Neither display is a
+calibrated probability. After inference, two sizes of blue cells resolve into
+the original film at each group of corners. The blue outlines arrive in score
+groups, then names and review colours appear together. The count tracks
+visible levels. Reduced motion skips the pixel layer and shows the answer
+together.
+
+The 3D transition centres the projected spine between the films, leaving a
+small gap on each side. Paired endplates connect only where an outline exists.
+In Place, the heat scale represents median load relative to the peak for
+each type of hardware. Its ranked buttons select the matching anchors.
+These values do not measure tissue pressure.
+
+Supply upright, correctly oriented films. When no direction is stored, the trained side finder assumes
+the person faces the left edge of the image. This assumption applies only to the request. Saved cases
+keep their original direction and confirmation status.
+
+Under load, the colours show the median relative load within each type of part. The brightest anchors
+can differ from the ones closest to their strength allowance. Select a part to inspect both values
+when available. The solver does not estimate tissue pressure.
 
 ## Folders
 
 | Folder | Holds |
 |---|---|
 | `src/steps/` | the moments, numbered in the order they are used: `1-films`, `2-find` |
-| `src/app-shell/` | the frame round every moment: the bar, the step control, the stage, the dock, the notice |
+| `src/app-shell/` | the frame round every moment: the bar, the step control, the stage and the dock |
 | `src/guide/` | the dock's one sentence and its one button |
 | `src/bench/` | the stage: the films in their places, and how they move between moments |
 | `src/film-viewer/` | one film on screen: pixels on the GPU, layers over them, its camera |
-| `src/spine-3d/` | the spine in three dimensions: bone shapes placed by a fit, with the films it came from; not mounted yet |
-| `src/marks/` | what is drawn on a film: outlines, their names, the travelling light |
+| `src/spine-3d/` | the fitted spine, source films and interactive 3D scene |
+| `src/marks/` | outlines, names and review states on the films |
 | `src/ladder/` | the unrolled spine between the Front and Side films |
 | `src/auto-pass/` | the automatic pass, as something to watch: its recording, clock and layers, and the replay of a finished search |
 | `src/toolbox/` | the adjusting tools you pick up, the tool dock, the magnifier and the ruler |
@@ -35,7 +67,7 @@ Saved cases open through the film picker or a drop; Save case appears after vert
 | `src/on-this-device/` | the badge and popover that show nothing leaves this computer |
 | `src/case-sheet/` | saving the case as one file |
 | `src/reopen-case/` | a saved case, read strictly and hung again |
-| `src/made-up-spines/` | the made-up sample case |
+| `src/made-up-spines/` | synthetic test fixtures for the development stand-in |
 | `src/engine-room/` | the loader, the workers, their messages and the engine client |
 | `src/case-state/` | the open case (what gets saved) and its undo history |
 | `src/view-state/` | what you are looking at right now (never saved) |
@@ -46,7 +78,7 @@ Saved cases open through the film picker or a drop; Save case appears after vert
 | `src/building-blocks/` | small UI pieces more than one area uses, and the one key listener |
 | `src/words/` | every sentence the user reads |
 | `src/sample-case/` | dev and tests only: the one fixed story every screen can be opened in |
-| `src/sample-films/` | real front films kept on this machine only; included in development and the deliberate local build, excluded from production; never committed |
+| `src/sample-films/` | published demo and optional private samples. Private films stay out of production |
 | `src/gallery/` | dev only: every part in every state, at `?gallery` |
 | `build-plugins/` | the content policy and the engine build, as Vite plugins |
 

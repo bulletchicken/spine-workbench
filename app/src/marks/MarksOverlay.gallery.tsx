@@ -11,22 +11,17 @@
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { FilmKind, FilmMarks, Level, VertebraOnFilm } from '@/shapes';
-import { motionMode } from '@/choreography/reduced-motion';
-import { durationOnPage } from '@/choreography/timing';
-import { useSystemReducedMotion } from '@/choreography/use-system-reduced-motion';
 import { fit, travelTo, type CameraFrame } from '@/film-viewer/camera/camera';
 import { makeCameras } from '@/film-viewer/camera/cameras';
 import type { CameraIntent } from '@/film-viewer/camera/gestures';
 import { FilmViewer, type FilmViewerHandle } from '@/film-viewer/FilmViewer';
 import { useLayer } from '@/film-viewer/layer-slot';
 import type { GalleryPage } from '@/gallery/gallery-page';
-import { viewFrom } from '@/gallery/gallery-view';
 import { needsALook } from '@/review/needs-a-look';
 import { SAMPLE_FILMS } from '@/sample-case/films';
 import { caseAt } from '@/sample-case/stages';
 import { FILM_NAMES } from '@/words/film-names';
 import { MARK_WORDS } from '@/words/marks';
-import { detection } from './detection';
 import { fromFilmMarks } from './from-film-marks';
 import type { Quad } from './mark-to-draw';
 import { MarksOverlay } from './MarksOverlay';
@@ -56,25 +51,18 @@ interface TileProps {
   only?: Level;
   /** How far the camera is pushed in on the reviewed level. */
   over?: number;
-  /** The outlines land as the find shows them: pins first, then edges, all at once here. */
-  landing?: boolean;
 }
 
-export function Tile({ kind, upTo, on, only, over = 2, landing = false }: TileProps) {
+export function Tile({ kind, upTo, on, only, over = 2 }: TileProps) {
   const handle = useRef<FilmViewerHandle>(null);
   const sample = SAMPLE_FILMS[kind];
   const pixels = useMemo(() => sample.pixels(), [sample]);
   const film = marksOf(kind);
-  // As in Find, an outline under reduced motion is simply there: no pins and no edges (find-on-stage.ts).
-  const reduced = motionMode(useSystemReducedMotion(), viewFrom(window.location.search).motion === 'reduced') === 'reduced';
   const marks = useMemo(() => {
     if (film === null) return [];
     const last = upTo === undefined ? Infinity : film.vertebrae.findIndex((vertebra) => vertebra.level === upTo);
-    const drawn = fromFilmMarks(film, read, (vertebra) => film.vertebrae.indexOf(vertebra) <= last);
-    if (!landing || reduced) return drawn;
-    const edge = durationOnPage('--dur-edge');
-    return drawn.map((mark) => (mark.shown ? { ...mark, detection: detection(`${kind}:${mark.name}`, edge) } : mark));
-  }, [film, upTo, landing, reduced, kind]);
+    return fromFilmMarks(film, read, (vertebra) => film.vertebrae.indexOf(vertebra) <= last);
+  }, [film, upTo]);
   const keyOf = (level: Level | undefined) => marks.find((mark) => mark.name === level)?.key ?? null;
   const reviewed = marks.find((mark) => mark.name === only);
 
@@ -167,7 +155,6 @@ const page: GalleryPage = {
   states: [
     { name: 'Found: every outline over its casing, the ones that need a look in amber, pulsing once', show: () => <Pair marked /> },
     { name: 'The replay part-way: outlines down to T9 drawn', show: () => <Pair upTo="T9" /> },
-    { name: 'Landing: each outline down to T4 lands as four pins, then its edges, then closes and is named', show: () => <Pair upTo="T4" landing /> },
     { name: 'Pointing at T7: the same vertebra lights on both films', show: () => <Pair marked on="T7" /> },
     { name: 'A review: T3 in focus, the rest standing back', show: () => <Pair marked reviewing only="T3" /> },
     {

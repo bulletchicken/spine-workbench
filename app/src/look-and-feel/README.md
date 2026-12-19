@@ -30,7 +30,7 @@ values; the screens set none of those again.
 | `StateIcon.tsx` | the sign for the state of a row or a chip |
 | `icons/` | `Icon`, the names it takes, and the icons drawn for this app |
 | `figures/` | the four view figures, and `figure-for-view.ts`, which finds one by film kind |
-| `BrandMark.tsx` | the app's mark: three bars, the middle one, out of line, in `--pink` |
+| `BrandMark.tsx` | ModeL4’s four rounded bars in ink, with the middle pair offset in opposite directions |
 
 ## How a part is drawn
 

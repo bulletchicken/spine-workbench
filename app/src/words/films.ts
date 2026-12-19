@@ -6,11 +6,11 @@ const countWord = (n: number): string => COUNTS[n] ?? String(n);
 
 export const FILMS_WORDS = {
   stepName: 'Films',
-  add: 'Add the four films.',
+  add: 'Add your X-rays.',
   addHelp: ['Drop them anywhere, or ', 'choose them', '.'] as const,
-  useRealSampleCase: 'Use the real sample case',
-  gettingRealSampleCase: 'Getting the real sample case ready…',
-  realSampleCaseHelp: 'Real films of one patient, kept on this machine.',
+  useRealSampleCase: 'Load sample X-rays',
+  gettingRealSampleCase: 'Opening sample X-rays…',
+  realSampleCaseHelp: 'Matched views from one patient.',
   credit: (credit: string) => `Films: ${credit}`,
   useSampleCase: 'Use the sample case',
   useSampleFilm: 'Use a sample film',

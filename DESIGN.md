@@ -1,8 +1,8 @@
-# Spine Workbench: design system
+# ModeL4: design system
 
 ## 1. What this is
 
-- This is the one document that says how Spine Workbench looks, moves and speaks, and why.
+- This is the one document that says how ModeL4 looks, moves and speaks, and why.
 - Two files go with it: [`app/src/look-and-feel/tokens.css`](app/src/look-and-feel/tokens.css) (shared values, by name) and [`app/src/look-and-feel/components.css`](app/src/look-and-feel/components.css) (shared parts, as plain classes). From here on they are called `tokens.css` and `components.css`.
 - To design a new screen: read the principles, build it from the parts in section 6, and use only the names in `tokens.css`.
 - At the time of writing, 14 November 2026, Films, Find, 3D, Place through hand changes and its load calculation, and saving and reopening a case are built in the app. The values here describe those moments. Further changes follow section 11.
@@ -29,12 +29,12 @@ Anything with no status word is Settled. All sizes are in CSS pixels.
 
 ## 2. The product
 
-Spine Workbench is a browser app that runs entirely on the user's own computer. A clinician or researcher can give it up to four spine X-rays of one child: standing from the front, standing from the side, bending left and bending right. It finds vertebrae on the films, then builds a 3D spine from the fitted T1 to L5 bones that can be turned and measured. Missing bones are not drawn. Film measurements carry their error bands. A fourth moment, Place, draws a first placement on the same fitted spine. It is an education and research preview: sizes come from published tables, and a surgeon decides. Place shows supplied sizes, load estimates and counts over versions; it does not read a person's pedicle dimensions from the drawn bone. It should feel like a quiet white room with one object in it: clean, calm, thoughtful and effortless. The identity is called Clear. The product's own colour is a hot pink, used for two small marks.
+ModeL4 is a browser app that runs entirely on the user's own computer. A clinician or researcher can give it up to four spine X-rays of one child: standing from the front, standing from the side, bending left and bending right. It finds vertebrae on the films, then builds a 3D spine from the fitted T1 to L5 bones that can be turned and measured. Missing bones are not drawn. Film measurements carry their error bands. A fourth moment, Place, draws a first placement on the same fitted spine. It is an education and research preview: sizes come from published tables, and a surgeon decides. Place shows supplied sizes, load estimates and counts over versions; it does not read a person's pedicle dimensions from the drawn bone. It should feel like a quiet white room with one object in it: clean, calm, thoughtful and effortless. The identity is called Clear. The ModeL4 mark uses four rounded bars in ink. The offset middle pair suggests a double curve.
 
 | Moment | What happens | The one sentence | The next action |
 |---|---|---|---|
-| **1 Films** | The four films are added. Each lands in its own place. | "Add the four films." then "All four films are in." | Find the spine |
-| **2 Find** | The app finds the spine while the user watches. Outlines appear on the films, vertebra by vertebra, each with its name. | "Finding the spine…" then "17 vertebrae found. 2 need a look." | Build the 3D spine |
+| **1 Films** | Each imported film lands in its own place. The demo supplies two views. | "Add your X-rays." then "All four films are in." | Find the spine |
+| **2 Find** | The app finds the spine while the user watches. Blue outlines appear in groups. Names and review colours follow once all films resolve. | "Finding the spine…" then "17 vertebrae found. 2 need a look." | Build the 3D spine |
 | **3 3D** | The films move to a rail at the side. The spine can be turned, seen from three sides, and read as a short list of measurements. | "The spine in 3D." | Place screws and rods |
 | **4 Place** | The same spine carries a first placement, its looks and limits, hand changes with undo, then a load calculation with Before and Rods in stops. | "Working out a first placement…" then "A first placement: T4 to L1." | Put it under load; Stop during the run; Next while reviewing; Try again after a temporary fault. After loading, the stop control and All estimates |
 
@@ -56,12 +56,11 @@ Settled: Films, Find, 3D and Place follow one another, with fewer than four film
    Rules out: cross-fading whole screens, anything that vanishes in one place and reappears in another.
 5. **Every film measurement carries its band**: a measurement is written `40° ± 4°`. Place uses supplied sizes, load ranges and count forms in section 8.
    Rules out: a film measurement without its band, a hidden band, a size or count the engine did not give, colour that grades a value as good or bad.
-6. **Colour is a signal, and the product has one colour of its own**: blue means focus, the thing pointed at, the place a drop will land, or progress; amber means "needs a look"; pink is the product's own colour and says where the app is; everything else is black, white or grey.
-   Rules out: a fourth colour, a coloured button, colour as the only sign of a state. Pink as a signal: as words, a dot, a status beside a sentence, a button's fill or edge, or anything on a film. Pink as a glow or any background.
-7. **The same things stay in the same place**: the bar, the dock and the notice keep their places, share one width and start their words at the same inset. Named exception: Place’s dock widens when it has a primary outside review, or the load stop control; its edges and words then no longer line up with the bar.
-   Rules out: controls that jump between moments, a dock wider than the bar outside that Place exception, hiding the notice or the trust badge.
-8. **The film stays as it is**: a film is never dimmed, tinted or otherwise altered to make a mark on it readable. A mark carries its own casing instead: the same shape drawn again beneath it, a little wider and dark.
-   Rules out: a dark layer over a film, a change to a film's brightness or contrast, a pill, a box or a drop shadow behind a mark.
+6. **Colour has a job.** Electric blue marks the current view and primary action. The lighter blue is for a pointer, keyboard focus or a drop target. Amber asks for review. During Find, light blue identifies sampled positions and blue lines show provisional outlines.
+   Pair each state with words, shape or position. The relative load scale has its own legend.
+7. **The same things stay in the same place**: the bar and the dock keep their places, share one width and start their words at the same inset. Named exception: Place’s dock widens when it has a primary outside review, or the load stop control; its edges and words then no longer line up with the bar.
+   Rules out: controls that jump between moments, a dock wider than the bar outside Side review or that Place exception, hiding the trust badge.
+8. **Keep the original image available.** While finding the spine the sampling layer resolves into the same film pixels at their original positions. Afterwards, keep the native greyscale under the outlines. Use a thin casing to keep text and lines legible.
 
 ## 4. Foundations
 
@@ -80,11 +79,11 @@ Both faces are local files, served with the app (variable weight, latin).
 | Display | 44 / 48 | 600 | -0.025em | `--type-display`, `--track-display` | The start sentence. Nowhere else in the product |
 | Heading | 18 / 24 | 600 | -0.01em | `--type-heading`, `--track-heading` | The dock's sentence in a window wider than 900, the panel's title |
 | Body | 15 / 22 | 400 | 0 | `--type-body` | Default text |
-| Body, medium | 15 / 22 | 500 | 0 | `--type-body-medium` | Primary button, product name, first line of the trust note; the dock's sentence in a window 900 wide or less |
+| Body, medium | 15 / 22 | 500 | 0 | `--type-body-medium` | Primary button, first line of the trust note; the dock's sentence in a window 900 wide or less |
 | Small | 13 / 18 | 400 | 0 | `--type-small` | The dock's helper line, the trust note's count |
 | Small, medium | 13 / 18 | 500 | 0 | `--type-small-medium` | Quiet buttons, step and view options, trust badge |
 | Row | 13 / 20 | 500 | 0 | `--type-row` | A measurement's name |
-| Caption | 12 / 16 | 500 | 0.01em | `--type-caption`, `--track-caption` | Film names, the notice, a measurement's note, small print |
+| Caption | 12 / 16 | 500 | 0.01em | `--type-caption`, `--track-caption` | Film names, a measurement's note, small print |
 | Number | 13 / 18 | 500 mono | 0 | `.num` on small text | Counts in the dock, a measurement's band |
 | Value | 16 / 20 | 500 mono | 0 | `--size-value`, `--line-value`, with `.num` | A measurement's value |
 | Chip | 12 / 24 | 500 mono | 0 | `--size-caption`, `--line-chip`, with `.num` | The name chip |
@@ -100,32 +99,29 @@ Contrast is the colour as text on white, or on black for film colours. For a sur
 
 | Token | Value | Use | Contrast | Body text |
 |---|---|---|---|---|
-| `--ink` | `#0d0d0d` | Main text, the primary button | 19.4 on white | Pass |
-| `--ink-2` | `#5d5d5d` | Second text: helpers, names, quiet controls | 6.6 on white, 6.1 on `--page-soft`, 5.7 on `--glow` | Pass |
-| `--ink-3` | `#8f8f8f` | Words on a disabled primary button | 3.2 on white, 3.0 on `--fill` | Fail. Disabled only |
-| `--ink-faint` | `rgba(13,13,13,0.3)` | A step not yet reached; the drawing in an empty place | 2.0 on its ground | Fail. Disabled and drawing only |
-| `--ink-faint-hover` | `rgba(13,13,13,0.44)` | That drawing, pointed at, and while its film is being read | 2.9 on `--soft-2` | Fail. Drawing only |
-| `--ink-hover` | `#2e2e2e` | Primary button, pointed at | White on it: 13.6 | Pass |
-| `--ink-pressed` | `#000` | Primary button, pressed | White on it: 21.0 | Pass |
-| `--on-ink` | `#fff` | Words on the primary button | 19.4 on `--ink` | Pass |
-| `--line` | `rgba(13,13,13,0.08)` | Hairlines; pressed fill of quiet controls | `--ink` on it: 16.4 | Pass |
-| `--line-strong` | `rgba(13,13,13,0.4)` | Edge of glass under the More contrast setting | 2.7 against white | Not text |
-| `--fill` | `rgba(13,13,13,0.04)` | Hover fill of quiet controls; a disabled primary button | `--ink` on it: 17.9 | Pass |
-| `--track` | `rgba(13,13,13,0.05)` | The chosen rod or review choice in Place; the fill of Place's age select | `--ink-2` on it: 5.9 | Pass |
-| `--underline` | `rgba(13,13,13,0.28)` | Under a text link at rest | 1.9 against white | Not text |
-| `--page` | `#fff` | The page | `--ink-2` on it: 6.6 | Pass |
-| `--page-soft` | `#f6f7f9` | The foot of the page | `--ink-2` on it: 6.1 | Pass |
-| `--page-wash-1`, `--page-wash-2` | `#fcfcfd`, `#f9fafb` | Two steps between them. `--page-wash` is the whole wash | `--ink-2` on them: 6.4, 6.3 | Pass |
-| `--glow` | `#e9f0f9` | The glow behind the spine | `--ink-2` on it: 5.7 | Pass |
-| `--soft-1` / `--soft-2` / `--soft-3` | `#f3f4f7` / `#edeff3` / `#e8eaef` | An empty film place: rest; pointed at, or while its film is being read; pressed | The drawing on them: 2.0 to 2.9 | Drawing only |
-| `--pink` | `#ff3d8f` | Hot pink, the product's own colour: the marker under the chosen option of a dial, the offset bar of the product mark | 3.3 on white, 3.1 on `--page-soft`, 2.9 on `--glow`. On thin glass, where both marks sit: 3.3 over white, 3.2 over `--page-soft` or the glow | Fail. Marks only, never words |
+| `--ink` | `#111927` | Main text | 17.6 on white | Pass |
+| `--ink-2` | `#4d596b` | Helpers, names and quiet controls | 7.1 on white, 6.2 on `--page-soft`, 5.8 on `--glow` | Pass |
+| `--ink-3` | `#798397` | Disabled actions | 3.8 on white | Disabled only |
+| `--ink-faint`, `--ink-faint-hover` | `rgba(17,25,39,0.38)`, `rgba(17,25,39,0.6)` | Unavailable steps and film place drawings | | Decoration or disabled |
+| `--line`, `--line-strong` | `rgba(25,44,75,0.12)`, `rgba(25,44,75,0.42)` | Hairlines and the More contrast edge | | Decoration |
+| `--fill`, `--track` | `rgba(25,44,75,0.05)`, `rgba(25,44,75,0.06)` | Quiet hover, disabled buttons, lists and fields | | Background |
+| `--underline` | `rgba(25,44,75,0.32)` | Links | | Line |
+| `--page`, `--page-soft` | `#fff`, `#edf0f5` | White ground and end of page wash | 7.1 and 6.2 with `--ink-2` | Pass |
+| `--page-wash-1`, `--page-wash-2` | `#fafbfc`, `#f3f5f8` | Start and middle of `--page-wash` | 6.9 and 6.5 with `--ink-2` | Pass |
+| `--glow`, `--glow-quiet` | `#e1e8f3`, `rgba(225,232,243,0.4)` | Soft light behind the spine and films | At least 5.8 with `--ink-2` | Pass |
+| `--soft-1`, `--soft-2`, `--soft-3` | `#f3f4f7`, `#edeff3`, `#e8eaef` | Neutral control surfaces | | Background |
+| `--brand`, `--on-brand` | `#1841e8`, `#fff` | Primary action, chosen option | 7.1 | Pass |
+| `--brand-hover`, `--brand-pressed` | `#1136c7`, `#0c299e` | Primary hover and press | 8.8 and 11.5 with white | Pass |
+| `--brand-wash` | `#edf2ff` | Sample case | 6.3 with `--brand` | Pass |
+| `--scan-point` | `#75caff` | Provisional corner points | 11.6 on black | Marks only |
+| `--scan-line` | `#489aff` | Outlines during Find | 7.3 on black | Marks only |
 | `--accent` | `#0a7cff` | Focus ring, the vertebra pointed at, the progress bar, a place files are held over, the ring of the one place or film they are over | 3.9 on white, 5.3 on black | Fail on white: rings, marks and drawings only, never words |
 | `--accent-soft` | `rgba(10,124,255,0.12)` | A wash for a selected thing. Open: named, used by nothing yet | `--ink` on it: 16.7 | Pass |
 | `--accent-fill` | `rgba(10,124,255,0.2)` | Inside the outline pointed at | | Not text |
 | `--accent-edge` | `rgba(10,124,255,0.4)` | Ring of a place while files are held over the window | | Not text |
 | `--accent-wash` | `#e7f1fe` | Fill of that place | `--accent` on it: 3.4 | Drawing only |
 | `--look` | `#f5a524` | "Needs a look" | 2.0 on white, 10.3 on black | Never words: a dot beside words, or a line on film over its casing |
-| `--look-fill` / `--look-pulse` | `rgba(245,165,36,0.14)` / `0.5` | Inside an outline that needs a look; the top of its pulse | | Not text |
+| `--look-fill` | `rgba(245,165,36,0.14)` | Inside an outline needing review | | Fill |
 | `--film` | `#000` | Behind every film | | |
 | `--film-edge` / `--film-edge-hover` | `rgba(255,255,255,0.1)` / `0.6` | The lit edge inside a tile; the same on a rail film pointed at | 7.4 on black when pointed at | Not text |
 | `--mark` | `rgba(255,255,255,0.9)` | Outline of a vertebra | 16.7 on black | A line, not text. On film it lies over its casing |
@@ -136,23 +132,15 @@ Contrast is the colour as text on white, or on black for film colours. For a sur
 | `--mark-name` | `rgba(255,255,255,0.92)` | A vertebra's name on film. Before the casing it was white at 80% | 17.6 on black. Against its casing: 6.7 or more on the sample films, 4.3 over white film | Pass where the film behind is no lighter than `#f8f8f8`. Section 9 has the numbers |
 | `--mark-name-casing` | `rgba(0,0,0,0.55)` | The casing painted under a name's letters. Settled | | Not text |
 | `--bone` | `#ece7df` | Bone in 3D | | |
-| `--spine-shadow` | `rgba(20,24,32,0.55)` | Centre of the shadow under the spine | | |
+| `--spine-shadow` | `rgba(20,32,50,0.38)` | Ground shadow | | |
 
-The scanner that sweeps each film while it is searched has a line, `--scan-line` (white at 85%), with a faint trail above it, `--find-light` (clear to white at 12%), and both fade out at the film's two sides, `--find-light-mask`. The scanner is drawn in SVG, and an SVG paint cannot read a CSS gradient. So the stops of the two gradients are written out again where the scanner is drawn. Keep them equal to the two tokens.
-
-The favicon writes `--pink` again in hex, because it cannot read the tokens. Keep them equal. `tokens.test.ts` checks it.
-
-Pink is the product's own colour. It is one solid colour, never a gradient.
-
-- It says where the app is: the offset bar of the product mark and the marker under the chosen option of a dial. Nothing else.
-- It is never a signal. It is never words, never a dot, never on a film, never beside a sentence as a status, never a button's fill or edge, never a glow or any background. It is never the only sign of a state: the chosen option of a dial is also `--ink` and carries `aria-current`.
-- On white it is 3.3 to 1: enough for a mark, not for words.
+The favicon repeats `--ink` in hex because it has no access to the tokens. The colour test keeps them equal. The light blue sample points have a dark surround on film. The white, amber and blue outlines remain legible over the source without that sampling layer.
 
 ### Space
 
 | Token | Value | Typical use |
 |---|---|---|
-| `--space-4` | 4 | A name's drop on film; the product mark's pull to the left |
+| `--space-4` | 4 | A name's drop on film |
 | `--space-8` | 8 | Amber dot to words; a name's distance from its outline; above the trust note's line for refused attempts |
 | `--space-12` | 12 | Between a measurement's name and value; above and below the hairline in the trust note |
 | `--space-16` | 16 | Top and bottom of the trust note |
@@ -165,9 +153,9 @@ Pink is the product's own colour. It is one solid colour, never a gradient.
 | `--space-2`, `--space-6`, `--space-10`, `--space-14` | 2, 6, 10, 14 | Half steps, for the inside of a part: padding in a control, an icon beside its words, a count beside its bar, the gaps in the dock and the panel |
 | `--primary-pad` | 22 | Named: each side of the primary button's words |
 | `--panel-list-top` | 18 | Named: under the panel's title |
-| `--brand-gap` | 7 | Named: from the product mark to the product's name |
+| `--brand-gap` | 4 | Named: from the product mark to the product's name |
 
-- A distance that places a part on the page is a step of 4. Two are half steps instead: the notice sits 14 from the bottom, and the name chip 14 to the right of the pointer.
+- A distance that places a part on the page is a step of 4. The name chip is an exception, sitting 14 to the right of the pointer.
 - Inside a part, half steps are allowed.
 - Three distances are on neither scale and have their own names: 22, 18 and 7.
 - The size of a small part is not spacing and need not be on the scale: the amber dot is 7 across, the progress bar 3 tall, the name chip 26 tall.
@@ -180,33 +168,24 @@ Pink is the product's own colour. It is one solid colour, never a gradient.
 |---|---|---|
 | `--r-hair` | 2 | The progress bar; the marker of a dial |
 | `--r-text` | 4 | The focus ring's corner on a text link |
-| `--r-small` | 10 | A film in the rail |
-| `--r-medium` | 14 | The two bending films while tucked beside the others |
-| `--r-large` | 20 | A film tile, an empty place |
-| `--r-xlarge` | 28 | The measurements panel, the trust note, sheets |
-| `--block` | 0.36, a share of the part's height | Everything a person presses; the bar; the dock |
+| `--r-small` | 6 | Rail tiles |
+| `--r-medium` | 9 | Tucked bending views |
+| `--r-large` | 13 | Full tiles and film places |
+| `--r-xlarge` | 16 | Panels, trust note and sheets |
+| `--block` | 0.2 | Corner as a share of the reference height |
 
-A film's corner shrinks with the film: 20, 14, 10. No other corner sizes, apart from the block.
-
-The block. A pressable part's corner is 36% of its height. That is the proportion of a bar in the product mark, a corner of 1.25 on a bar 3.5 tall, so the bar, the dock and every button are the same family of shape as the vertebrae in the mark. Nothing a person presses is a full pill.
-
-- A corner is written `calc(<the part's own height token> * var(--block))`, never as a number.
-- It is the corner of the bar, the dock, the primary button, the secondary button at both sizes, the quiet button, the trust badge, the name chip, and each option of a dial, which its focus ring follows.
-- As drawn: bar 17.3, dock 25.9, primary and secondary 15.8, quiet and the smaller secondary 13.0, trust badge 11.5, name chip 9.4, a step option 10.1, a view option 13.0.
-- Things that are truly round stay round: the amber dot, the glow's oval.
-- The progress bar and a dial's marker are 3 tall, so their corner of 2 (`--r-hair`) draws as 1.5 and their ends are fully round. Neither is pressed.
-
-Lines: a hairline is 1 (`--hairline`). An outline on film, and the ring of a place under held files, are 1.5 (`--mark-stroke`). The focus ring is 2 (`--ring-width`), and so is the ring of the one place or film that held files are over. The casing under an outline on film is 3.5 (`--mark-casing-stroke`), and the casing under a name's letters is 3 (`--mark-name-casing-stroke`). On a bending film's small tile in Find, an outline and its casing are 0.6 of those (`--mark-small`): 0.9 and 2.1. The scanner's line is 1 (`--scan-stroke`). A pin, while a vertebra lands, is a dot of radius 2 (`--mark-pin`) over a dark dot of radius 3 (`--mark-pin-casing`).
+The dock and bar corners use their resting heights. A 44 high primary has an 8.8 corner. A 36 high quiet control has a 7.2 corner. Full circles are reserved for dots, position markers and the two blurred lights.
+Lines: a hairline is 1 (`--hairline`). An outline on film, and the ring of a place under held files, are 1.5 (`--mark-stroke`). The focus ring is 2 (`--ring-width`), and so is the ring of the one place or film that held files are over. The casing under an outline on film is 3.5 (`--mark-casing-stroke`), and the casing under a name's letters is 3 (`--mark-name-casing-stroke`).
 
 ### Depth
 
 | Layer | What is on it | Surface | Shadow |
 |---|---|---|---|
-| **1 Page** | The page, the glow, empty places, words set on the page | `--page-wash`: white, easing to `--page-soft` over the lower half | None |
-| **2 Objects** | Film tiles, the spine and placement | `--film`; `--bone` | `--shadow-film`: `0 1px 2px` black 6%, `0 18px 40px -14px` black 26%. Inside every tile a 1 lit edge, `--film-edge`. Under the spine one soft round shadow |
-| **3 Glass** | Bar, dock and its Place review, trust note, name chip, part chip, measurements panel and sheet, Place sheet | See Glass | `--glass-shadow` |
+| **1 Page** | Page, light, empty places and words | `--page-wash` | None |
+| **2 Objects** | Films, spine and placement | `--film`, `--bone` | `--shadow-film` on films, a soft ground shadow below the spine |
+| **3 Glass** | Bar, dock, popovers, chips, panels and sheets | See Glass | `--glass-shadow` |
 
-A dial has no shadow: its marker is a flat bar of pink.
+The marker under a chosen option is a flat blue line.
 
 | Token | Value | What |
 |---|---|---|
@@ -222,28 +201,23 @@ Recorded exceptions to principle 3: the measurements panel and sheet, and the Pl
 
 | Part of the recipe | Value | Token |
 |---|---|---|
-| Fill | White at 66%, 72%, 80% or 88% | `--glass-thin`, `--glass-regular`, `--glass-thick`, `--glass-dense` |
-| Blur | `blur(24px) saturate(180%)` | `--glass-blur` |
-| Edge | 1 solid, white 70% | `--glass-border` |
-| Shadow | Outer hairline ink 6%; top highlight inside, white 90%; lift `0 6px 18px -6px` black 10%. Short and close, so glass sits low on the page | `--glass-shadow` |
+| Fill | White at 90%, 94%, 96% or 98% | `--glass-thin`, `--glass-regular`, `--glass-thick`, `--glass-dense` |
+| Blur | `blur(16px)` | `--glass-blur` |
+| Edge | A hairline in `--line` | `--glass-border` |
+| Shadow | Cool contact edge and short diffuse lift | `--glass-shadow` |
 
-| Thickness | Used by | `--ink-2` text on it, over white | Over a black film | It passes 4.5 when what is behind is no darker than |
-|---|---|---|---|---|
-| Thin, 66% | Bar, dock and its Place review, part chip | 6.6 | 2.8. Fail | `#858585` |
-| Regular, 72% | Measurements panel | 6.6 | 3.3. Fail | `#6b6b6b` |
-| Thick, 80% | Name chip | 6.6 | 4.1. Fail (`--ink` text, as the chip uses: 12.1) | `#2f2f2f` |
-| Dense, 88% | Trust note, measurements sheet, Place sheet | 6.6 | 5.0. Pass | Anything |
+| Thickness | Use | Contrast of `--ink-2` over black |
+|---|---|---|
+| Thin, 90% | Bar, dock and part chip | 5.7 |
+| Regular, 94% | Measurements | 6.2 |
+| Thick, 96% | Name chip | 6.5 |
+| Dense, 98% | Trust note and sheets | 6.8 |
 
-| | Over the page | Over the spine | Over a film |
-|---|---|---|---|
-| Thin, regular, thick | Yes | Yes. Bone is light: the darkest bone drawn is about `#686868`, and the blur mixes it with the lighter bone around it | No |
-| Dense | Yes | Yes | Yes |
-
-Never glass on glass. If text on glass is hard to read, make the glass thicker. Never outline text on glass. Only a name on film has a casing.
+Keep adjacent floating surfaces separate. Reserve enough room above the dock for film names and attribution at every width.
 
 | Setting | Glass becomes |
 |---|---|
-| Reduced transparency | `--glass-solid` `#fbfbfc`, no blur. Edge and shadow stay. `--ink-2` on it: 6.4 |
+| Reduced transparency | `--glass-solid` `#fbfbfc` with no blur. Edge and shadow stay. Contrast with `--ink-2` is 6.9 |
 | More contrast | White, no blur, a 1 edge of `--line-strong` |
 
 Class: `.glass`. A part chooses its thickness by setting its own `background`.
@@ -262,7 +236,6 @@ Other curves: `--ease-fade` (`ease`, plain fades), `--ease-meter` (`ease-out`, t
 
 | Token | ms | What it times |
 |---|---|---|
-| `--dur-edge` | 80 | An edge of a landing vertebra snapping in between its two pins |
 | `--dur-say-out` | 120 | The dock's sentence leaving |
 | `--dur-fade` | 160 | Films fading out and in when movement is turned off |
 | `--dur-say-in` | 240 | The dock's sentence arriving; everything fading on "Start over" |
@@ -270,19 +243,20 @@ Other curves: `--ease-fade` (`ease`, plain fades), `--ease-meter` (`ease-out`, t
 | `--dur-rise` | 420 | The stage on first paint; the spine fading up |
 | `--dur-land` | 520 | A film landing; the primary button becoming ready |
 | `--dur-view` | 600 | The camera moving to another view |
-| `--dur-draw` | 620 | An outline drawing itself when it is shown without landing as a detection |
 | `--dur-push` | 800 | A film pushing in or easing back inside its tile |
 | `--dur-slow` | 900 | The glow changing; a landing film easing back to size |
-| `--dur-pulse` | 1400 | The pulse of outlines that need a look. It peaks 35% of the way through |
-| `--dur-scan` | 1600 | One sweep of the scanner down a film while it is searched, linear, again and again |
-| `--dur-light-lead`, `--dur-light` | 240, 2000 | After the answer lands, the wait before the first vertebra; the run of the vertebrae landing, top to bottom |
-| `--dur-hold` | 560 | After the last vertebra; after "Looks right" |
+| `--dur-pulse` | 1400 | A waiting meter outside Find |
+| `--dur-locate` | 500 | Initial view of a completed response |
+| `--dur-crop` | 600 | Detail appears this long before its outline |
+| `--dur-corners` | 210 | Final sample points before the outline |
+| `--dur-refine` | 2960 | Window for the grouped outline replay |
+| 2 × `--dur-fade` | 320 | Hold after the last group |
+| `--dur-hold` | 560 | After “Looks right” in a level review |
 | `--dur-saved` | 1800 | Kept in the token file; unused by any built moment |
 | `--stagger`, `--stagger-land` | 40, 60 | Between things that travel together; between films as they start to land |
 | `--delay-land`, `--hold-land` | 80, 360 | Unused group-landing delay and hold. The hold starts 60 after the last film starts, not after it lands. The built intake uses neither |
 | `--hold-leave` | 260 | "Start over": how long the scene fades before it is reset |
 | `--delay-in`, `--delay-turn` | 100, 120 | Ordinary dock and spine entry delay; the earlier turn delay. Building and the selected formation use neither |
-| `--delay-scan`, `--stagger-scan` | 200, 230 | How long a search waits before its scanner shows; between the films' scanners, so they do not sweep in step |
 | `--delay-display`, `--delay-caption` | 160, 200 | The start sentence returning; a film's name returning, and the wait before outline widths follow a scene change |
 | `--delay-name`, `--delay-late`, `--delay-marks` | 220, 260, 320 | A vertebra's name, and the panel; an outline's fill, and the first row; the outlines returning |
 
@@ -294,9 +268,9 @@ Other curves: `--ease-fade` (`ease`, plain fades), `--ease-meter` (`ease-out`, t
 | `--zoom-find`, `--zoom-find-small`, `--zoom-review` | 1.3, 1.15, 2 | How far a film is pushed in, as a multiple of the film shown whole. The first two are the most: Front and Side in Find, the bending films. The third is exact: during review |
 | `--dim` | 0.3 | The other outlines during review |
 
-Rules. Things arrive with a fade and a rise of 8, and leave faster than they arrive. Ordinary grouped arrivals are 40 apart; a scene timeline gives its own stagger. Nothing bounces, loops, or moves while the user is idle. Three named work states may loop while the person waits: the meter's waiting light during a running search, the scanner sweeping each film while the engine searches it, and the ring on a busy Save case button. Under reduced motion the meter has a still wash, there is no scanner, and the button ring stands still.
+Rules. Things arrive with a fade and a rise of 8, and leave faster than they arrive. Ordinary grouped arrivals are 40 apart; a scene timeline gives its own stagger. Nothing bounces, loops, or moves while the user is idle. Two named work states may loop while the person waits: the meter's waiting light during a running search, and the ring on a busy Save case button. Under reduced motion the meter has a still wash and the button ring stands still.
 
-Reduced motion: fades only. `tokens.css` sets every rise, drop and press scale to nothing. `components.css` stops the rest: films fade out (160), jump and fade in; outlines fade in, with no pins and no edges; the scanner is hidden; a dial's marker does not slide. The camera jumps to its view.
+Reduced motion uses short fades. Images move between positions while hidden. Find presents the outlines together and 3D presents the completed fit. Meters step directly to their values. Measurements fade together and the primary action is available without an entry animation. Keyboard focus and the reported result are the same.
 
 The app has its own setting for less motion, `data-motion="reduced"` on its root. It gets the same answers. `tokens.css` and `components.css` each repeat their reduced block for it. Keep each pair equal.
 
@@ -306,33 +280,32 @@ The app has its own setting for less motion, `data-motion="reduced"` on its root
 
 | Icon | Size | Drawn as | Where |
 |---|---|---|---|
-| Product mark | 20 (`--icon-medium`) | Three rounded bars, 9 by 3.5 with corners of 1.25, the middle one set 1.5 to the left. The two in line are an outline in the colour of the words. The middle one, out of line, is filled and stroked in `--pink`, so it has the same outer size as its neighbours | The bar |
-| Favicon | As the browser draws it | The product mark on its white rounded square, as three filled bars. The two in line are `#0d0d0d`. The middle one, set to the left, is filled `#ff3d8f`, the value of `--pink` written again, because a favicon cannot read the app's tokens | The browser's tab |
+| Product mark | 20 (`--icon-medium`) | Four solid rounded bars in ink. Each measures 62 by 16 in a 110-unit square. The second shifts right and the third shifts left | The bar |
+| Favicon | As the browser draws it | The same four bars in `#111927` on a white rounded square | The browser's tab |
 | Lock | 18 (`--icon-small`) | A body 10.5 by 7 with corners of 2, and a shackle | The trust badge |
 | Place drawing, one for each film | 52 by 95 (`--place-drawing-w`, `--place-drawing-h`) | Seven blocks along the curve that film will show | Empty places |
 
 Line 1.5 (`--icon-stroke`), round ends and joins, no fill, the colour of the words beside it. Drawn inline as SVG. No icon in a tinted circle. A new icon needs a reason.
 
-Named exception: the product mark's offset bar is filled, in pink. Its paint is `--pink`, set in `components.css`; the mark does not write the value again.
+The ModeL4 wordmark uses Geist at 18 / 24, weight 600, with `--track-brand` at −0.05em. Keep the capital L beside the 4.
 
 ## 5. Layout
 
-One column runs down the middle: bar, stage, dock, notice. The bar and the dock share one width, so their edges line up. Named exception: the Place dock widens for a primary outside review or the load stop control, as recorded in principle 7; the bar keeps its width.
+One column runs down the middle: bar, stage, dock. The bar and the dock share one width, so their edges line up. Named exception: the Place dock widens for a primary outside review or the load stop control, as recorded in principle 7; the bar keeps its width.
 
 | Part | Size | Place | Tokens |
 |---|---|---|---|
 | Frame. **Settled** | No wider than 1280. No taller than 1076, so that no film is shown taller than 820 | Centred in the window, with at least 48 clear at each side, or 16 in a window 900 wide or less. Extra window is margin | `--frame-max-w`, `--frame-margin`, `--tile-max-h`, `--frame-w`, `--frame-h` |
-| Bar | 720 by 48, or the frame's width if less | 16 from the top | `--col-max`, `--bar-h`, `--bar-top` |
+| Bar | 800 by 48, or the frame's width if less | 16 from the top | `--col-max`, `--bar-h`, `--bar-top` |
 | Trust note. **Settled** | A popover 312 wide | 72 from the top: 8 under the bar. Its right edge on the bar's right edge | `--note-w`, `--note-top` |
 | Stage | The frame less 88 at the top and 140 at the bottom | | `--stage-top`, `--stage-bottom` |
-| Dock | 720 by 72 by default. Named Place exception: with a primary outside review or the load stop control, width is the smaller of the window less 32 and `--col-max` plus `--panel-w` plus twice `--space-40`. Height can grow for review, and by `--dock-rows` for the rows of 3D and Place 900 wide or less | 44 from the bottom; the wider Place dock stays centred | `--dock-h`, `--dock-bottom`, `--dock-rows` |
-| Notice | One line | 14 from the bottom | `--notice-bottom` |
+| Dock | 800 by 72 by default. Named Place exception: with a primary outside review or the load stop control, width is the smaller of the window less 32 and `--col-max` plus `--panel-w` plus twice `--space-40`. Height can grow for Place’s rows and review | 44 from the bottom; the wider Place dock stays centred | `--dock-h`, `--dock-bottom` |
 | Film rail | Present films, each up to 66 by 132, 12 apart | Left edge of the stage, centred top to bottom | `--rail-h`, `--rail-gap` |
 | Measurements panel | 320 wide | Right edge of the stage, centred top to bottom | `--panel-w` |
 | 3D canvas | Spans the stage width; from 48 below the frame top to 112 above its bottom | Behind the stage at rest; above it during formation, with no pointer events | `--spine-top`, `--spine-trim` |
 | Words in bar and dock | Start 24 from the left edge | | `--inset` |
 
-The frame is built. The canvas keeps its full width during formation and at rest. Resting named views reserve the same room on both sides: half `--rail-h` plus `--tile-gap` in a window 900 wide or less, `--panel-w` plus `--tile-gap` when wider. The spine stays on the frame's centre line; 900 wide or less it also stands above the dock's rows, `--dock-rows`, and the rail is centred in the stage less them. `app/src/bench/three/ThreeStage.tsx` sets this framing; `app/src/bench/three/ThreeStage.css` places its host.
+The frame is built. The canvas keeps its full width during formation and at rest. Resting named views reserve the same room on both sides: half `--rail-h` plus `--tile-gap` in a window 900 wide or less, `--panel-w` plus `--tile-gap` when wider. The spine stays on the frame's centre line. `app/src/bench/three/ThreeStage.tsx` sets this framing; `app/src/bench/three/ThreeStage.css` places its host.
 
 How a film tile gets its size. A tile is always twice as tall as it is wide (`--tile-aspect`). The film inside is shown whole: see Film tile in section 6.
 
@@ -363,10 +336,10 @@ Find's row. **Settled.**
 ```
 1 FILMS                                              window 1440 x 900
 +----------------------------------------------------------------------+
-|             bar 720 x 48           x 360..1080   y 16..64            |
+|             bar 800 x 48           x 320..1120   y 16..64            |
 | stage 1280 x 672                   x 80..1360    y 88..760           |
 |                                                                      |
-|      Turn four X-rays into a spine you can measure.   y 154..202     |
+|      Build a 3D spine from X-rays.                  y 154..202     |
 |                           (48)                                       |
 |         +-------+  +-------+  +-------+  +-------+                   |
 |         |  208  |24|  208  |24|  208  |24|  208  |    y 250..666     |
@@ -374,8 +347,7 @@ Find's row. **Settled.**
 |         +-------+  +-------+  +-------+  +-------+                   |
 |           Front      Side     Bending    Bending      y 676..692     |
 |                                 left      right                      |
-|             dock 720 x 72          x 360..1080   y 784..856          |
-|                      notice                      y 870..886          |
+|             dock 800 x 72          x 320..1120   y 784..856          |
 +----------------------------------------------------------------------+
 
 2 FIND
@@ -409,26 +381,28 @@ The stage at this size is 1280 wide, from x 80 to 1360. The rail starts at 80 an
 | 1240 wide or less, or 800 tall or less | The panel tightens: 312 wide, padding 20, rows 12 apart. Tokens are overridden in `tokens.css` |
 | 1100 by 760 | Stage 1004 by 532. Find: Front and Side 252 by 504, bending films 116 by 232. With four films in 3D: rail films 62 by 124, filling the stage's height; panel at x 740 to 1052. Bar and dock still 720 |
 | Under about 1000 wide | The start sentence takes two lines |
-| Under 800 wide | Bar and dock are 720 wide down to a window 752 wide, and narrow below that, keeping 16 at each side |
-| 900 wide or less. **Settled** | Nothing overlaps and nothing runs off. The frame's margin is 16. The dock's sentence is set in Body, medium: 15 / 22, 500, tracking 0; the helper, the buttons and the dock's size stay. Find's row is fitted to the stage's width. A sentence ends in an ellipsis before it can touch a button; a helper takes two lines, then ends in one, including the long Front-only 3D helper |
+| Under 832 wide | The bar and dock narrow with the frame. Below 830 the save action becomes an icon, below 720 the trust control does too. Both retain spoken names |
+| 900 wide or less. **Settled** | Nothing overlaps and nothing runs off. The frame's margin is 16. The dock's sentence is set in Body, medium: 15 / 22, 500, tracking 0; the helper, the buttons and the dock's size stay. Find's row is fitted to the stage's width. A line ends in an ellipsis before it can touch a button, including the long Front-only 3D helper |
 | 700 by 900. **Settled** | Stage 668 by 672. Films: tiles 149 by 298 under a start sentence of two lines. Find, all four: Front and Side 252 by 504, bending films 116 by 232; the row is 668 wide, edge to edge of the stage. Find, Front alone: 322 by 644. Bar and dock 668 |
-| 640 by 800. **Settled** | The smallest window designed for. Stage 608 by 572. Films: tiles 134 by 268. Find, all four: 228 by 456 and 104 by 208. Find, Front alone: 272 by 544. Bar and dock 608. The trust note is at x 312 to 624 |
+| 640 by 800. **Settled** | Stage 608 by 572. Films: tiles 134 by 268. Find, all four: 228 by 456 and 104 by 208. Find, Front alone: 272 by 544. Bar and dock 608. The trust note is at x 312 to 624 |
 | 600 wide or less. **Settled** | The bar shows the product mark without the product's name, and the step control sits in the middle of what is left. Under about 573 wide the bar's three parts no longer fit |
-| 900 wide or less, in 3D. **Settled** | The measurements wait behind a quiet "Measurements" button in the dock and open as a sheet at the bottom of the stage, above the dock. The rail, every tile in it and whatever a tile shows are hidden, and the spine is inert, while the sheet is open |
-| 900 wide or less, 3D dock. **Settled** | The 3D dock takes Place's fixed rows: the words, the view control at full width, then "Measurements" at the left and the primary at the right. It grows by `--dock-rows` and keeps its block corner. The rail is centred in the stage less those rows, the resting spine and the glow sit above them, and the sheet stands on them. From the start of the move the credit and Find's film names step out at once, and the credit returns with the view control |
+| 900 wide or less, in 3D. **Settled** | The measurements wait behind a quiet "Measurements" button in the dock and open as a sheet at the bottom of the stage, above the dock. The rail is hidden and the spine is inert while the sheet is open |
+| Portrait phones | Under 520 of stage width, use two rows when there is room for two usable pairs. Standing views stay together. In Find the smaller bending views move below them. Keep the captions and film credit between the files and the dock |
+| Short phones | Keep one row when a second would shrink the films. Keep the glyphs centred inside the available height |
+| Landscape phones | From 510 through 900 wide and below 520 tall, place the controls beside the stage. Reserve the area below the image for the credit or sizing note. Keep the model and its projections in that same area above the caption |
 
-The shared widths at which things change are named in `tokens.css`: `--break-compact-w` (1240), `--break-compact-h` (800), `--break-narrow-w` (900) and `--break-small-w` (600). CSS cannot read a token in a media query, so their numbers are written out there. Place’s below-1100 and below-900 rules live in `app/src/bench/place/place.css`, alongside its 900-and-below dock rows; 3D's dock rows live in `app/src/bench/three/ThreeStage.css`, and how much taller the rows make the dock is `--dock-rows`. `app/src/bench/place/PlaceDrawing.tsx` also tests below 1100 for the clearance fit, and 900 and below to keep the rows' room in it. `components.css` holds no window width.
+The shared widths at which things change are named in `tokens.css`: `--break-compact-w` (1240), `--break-compact-h` (800), `--break-narrow-w` (900) and `--break-small-w` (600). CSS cannot read a token in a media query, so their numbers are written out there. Place’s below-1100 and below-900 rules live in `app/src/bench/place/place.css`, alongside its 900-and-below dock rows. `app/src/bench/place/PlaceDrawing.tsx` also tests below 1100 for the clearance fit. `components.css` holds no window width.
 
 ### Place on the resting stage. Settled
 
 | Part | Place |
 |---|---|
-| Spine and glow | The existing 3D spine stays mounted on the same canvas, with the glow and resting frame. A new placement turns it towards the back without changing its entry scale. A refusal or failure keeps the full-strength spine and prior view |
+| Spine and glow | The existing 3D spine stays mounted on the same canvas, with the wide glow and resting frame. A new placement turns it towards the back without changing its entry scale. A refusal or failure keeps the full-strength spine and prior view |
 | Film rail | The same present films at the left, with linked marks. In Place they are pictures with no button role, tab stop or comparison action. There is no start sentence or film caption, measurements panel or old name chip |
-| Resting framing | `app/src/bench/three/resting-view.ts` reserves the rail's room symmetrically when narrow and the panel's room when wide; 900 wide and below, 3D also keeps the spine above the dock's rows (`--dock-rows`). Place keeps its angles and relative zoom on ordinary resize. Below 1100 it also fits above the actual dock and caption, in Placed and Loaded; this clearance fit uses the resting scale. 900 wide and below it reserves the rows from the start, so the spine does not grow while the placement is worked out and shrink when it arrives |
-| Stage caption | The sizing sentence is centred in Small and `--ink-2`, 12 above the actual dock. It follows the dock's measured height, including review. It appears after a placement arrives and stays during review; not during placement work, refusal or failure |
+| Resting framing | `app/src/bench/three/resting-view.ts` reserves the rail's room symmetrically when narrow and the panel's room when wide. Place keeps its angles and relative zoom on ordinary resize. Below 1100 it also fits above the actual dock and caption, in Placed and Loaded; this clearance fit uses the resting scale |
+| Stage caption | Centre the sizing sentence above the dock or, in short landscape windows, beneath the model. Its measured height keeps the camera clear of the text |
 | Above 900 wide | The placed dock keeps its 72 height and one control row. Its helper can use two lines. Loaded grows to fit its words and stop control; below 1100 those words take a full row. Review grows upwards and scrolls when tall |
-| At 900 wide and below | Fixed rows: words, then any view or stop control at full width, then quiet actions at the left and the primary at the right. The dock grows to its rows and keeps the dock's block corner, 25.9. The caption follows the dock. Below 900 the rail, end text and load labels hide; the pointed part’s chip remains |
+| At 900 wide and below | Words, then the view or stop control, then actions. In short landscape windows the rows wrap within the right column |
 | Sheet, at every width | More opens the Place sheet. It uses the stage width limit of the existing sheet, leaves 24 below its scroll area and is no taller than the stage less that gap |
 
 ## 6. Components
@@ -440,12 +414,12 @@ Shared parts are in `components.css`; the tables name the files that add behavio
 | | |
 |---|---|
 | For | The quiet room everything sits in. The glow gives the glass something to pick up |
-| Page | `--page-wash`: white for the top 52%, then easing through `--page-wash-1` at 72% and `--page-wash-2` at 86% to `--page-soft` at the foot. It never scrolls |
-| Glow | One blurred oval of `--glow`, sized from the frame, not the window. It sits on the frame's centre line, midway between the bar and the dock (`--glow-y`). `--glow-room-x` runs from the centre line to the panel's inner edge, or to the rail's in a window 900 wide or less; `--glow-room-y` from the centre to the bar and to the dock. The blur is a quarter of `--glow-room-x`. The oval stops twice its blur short of the panel or rail and one and a half short of the bar and the dock, so it has faded to the page before any of them: within 1 level a channel at the panel and rail, 2 at the bar and dock. At 1440 by 900 it is 320 by 480, blurred 80, centred 424 down. In Place at 900 wide or less it rises and shortens with the dock's extra rows |
-| States | Films and Find show none: a pool behind a row of films shows only in the gaps between them, as slivers. 3D and Place show it. It fades in and out over 900 (`--dur-slow`). `::before` is the empty layer it cross-fades from, and `::after` the glow |
-| Classes | `body.app`, `.glow` in `components.css`; the narrow Place rule in `app/src/bench/place/place.css` |
+| Page | A continuous 148° wash through `--page-wash-1`, `--page-wash-2` at 60% and `--page-soft`. It covers the viewport |
+| Glow | A radial wash spans the viewport. Behind films the ellipse reaches 70% of the width and 65% of the height from the centre. Behind the spine it reaches 45% and 67% from a centre 48% down the screen |
+| States | Films and Find show the quiet glow. 3D and Place show the wide one. They cross-fade in 900 |
+| Classes | `body.app`, `.glow` |
 | Do | Keep it so soft that no edge can be found |
-| Do not | Add a second glow, give it more colour, or draw it as a gradient |
+| Do not | Clip the wash to the work area or give the light a visible edge |
 
 ### Start sentence
 
@@ -464,9 +438,9 @@ Shared parts are in `components.css`; the tables name the files that add behavio
 |---|---|
 | For | The product's name, where you are, saving the case and the promise that nothing leaves the computer |
 | Parts | `.brand` (the mark and `.brand-name`), `.seg.steps`, then `.bar-actions` holding Save case before `.badge`. The three columns remain left, centre, right (`--bar-cols`) |
-| Size | 720 by 48, block corner 17.3, thin glass. Padding 23 at the left; 7 at the right, so the badge is as far from the end as from the top and bottom. 7 from the product mark to the name (`--brand-gap`); the mark is pulled 4 to the left |
-| States | Save case is shown once a film that is still present has found vertebrae. While Save is present, at every width, the brand shows its mark without its name and the columns are `auto 1fr auto`. Without Save, the same compact pattern begins at 600 wide or less through `--bar-cols` and `--brand-name-display` |
-| Classes | `.bar.glass`, `.brand`, `.brand-name` in `components.css`. The mark's offset bar wears `.brand-mark-offset`, filled and stroked by `.brand .brand-mark-offset`, so a mark is drawn inside `.brand`. `.bar-actions` and `.bar-save` in `app/src/app-shell/TopBar.tsx` and `app/src/app-shell/TopBar.css` group the right-side controls |
+| Size | 800 by 48, block corner 9.6, thin glass. Padding 23 at the left; 7 at the right, so the badge is as far from the end as from the top and bottom. 4 from the product mark to the name (`--brand-gap`) |
+| States | Save case is shown once a film that is still present has found vertebrae. The name stays beside the mark above 600 wide, including when Save is present. At 600 wide or less, the mark stands alone and the columns become `auto 1fr auto` through `--bar-cols` and `--brand-name-display` |
+| Classes | `.bar.glass`, `.brand`, `.brand-name` in `components.css`. The four bars of `.brand-mark` inherit the colour of the name. `.bar-actions` and `.bar-save` in `app/src/app-shell/TopBar.tsx` and `app/src/app-shell/TopBar.css` group the right-side controls |
 | Do | Keep it the same width as the dock outside the named Place exception in principle 7. The bar keeps its width while that dock widens |
 | Do not | Add another action beyond Save case and the trust badge |
 
@@ -493,11 +467,11 @@ Shared parts are in `components.css`; the tables name the files that add behavio
 | | |
 |---|---|
 | For | Where you are in the flow, and the way back |
-| Parts | A dial: four options as words, Films, Find, 3D, Place, on a hairline, with a small pink marker that slides along the line to the chosen word. No fill, no thumb, no shadow |
-| Size | Each option 60 by 28, block corner 10.1. Words 13 / 18, 500. 2 padding all round. The hairline is 1 (`--hairline`) of `--line`, along the bottom edge of the control, its full width. The marker is 16 by 3 (`--marker-w`, `--marker-h`), corner 2 (`--r-hair`), which at 3 tall draws its ends fully round, filled with solid `--pink`. It is centred under the chosen option, and its bottom edge lies on the hairline's, so it covers the line where it sits. The control is as wide as its options only inside a column sized to its content, which the bar gives it. Shown alone, give it such a column |
+| Parts | A dial: four options as words, Films, Find, 3D, Place, on a hairline, with a small blue marker that slides along the line to the chosen word. No fill, no thumb, no shadow |
+| Size | Each option 60 by 28, block corner 5.6. Words 13 / 18, 500. 2 padding all round. The hairline is 1 (`--hairline`) of `--line`, along the bottom edge of the control, its full width. The marker is 16 by 3 (`--marker-w`, `--marker-h`), corner 2 (`--r-hair`), which at 3 tall draws its ends fully round, filled with solid `--brand`. It is centred under the chosen option, and its bottom edge lies on the hairline's, so it covers the line where it sits. The control is as wide as its options only inside a column sized to its content, which the bar gives it. Shown alone, give it such a column |
 | States | Rest: `--ink-2`. Hover: `--ink`. Pressed: scale 0.95. Current: `--ink`, the marker under it, `aria-current="true"`. Disabled: `--ink-faint`. All four steps are drawn. Earlier steps can be pressed. A later step opens only when it and the steps before it are complete; 3D needs a current fit. Place needs that fit with the arrival finished. Reading films blocks later steps. Focus: the ring |
 | Motion | The marker slides in 280 |
-| Classes | `.seg.steps`; `--at` says which option the marker is under. `.seg::before` draws the marker. Its box is as wide as one option and reaches down through the bottom padding to the control's edge. The box is filled with `--pink` and clipped to the marker at its bottom centre, so a rule that moves the box by `--at` still carries it |
+| Classes | `.seg.steps`; `--at` says which option the marker is under. `.seg::before` draws the marker. Its box is as wide as one option and reaches down through the bottom padding to the control's edge. The box is filled with `--brand` and clipped to the marker at its bottom centre, so a rule that moves the box by `--at` still carries it |
 | Do | Let a step already reached be a way back |
 | Do not | Number the steps or colour their words. Mark more than one option |
 
@@ -507,7 +481,7 @@ Shared parts are in `components.css`; the tables name the files that add behavio
 |---|---|
 | For | Saying, at every moment, that the films stay on this computer; and showing the proof |
 | Parts | Badge: lock and "On this device only". Note: the first line, a sentence about the saved file, the request count, then the credit under a hairline. Refused attempts sit under the count only when there are any |
-| Size | Badge: 32 tall, block corner 11.5, padding 10 left and 14 right, 6 between lock and words. Note: a compact popover under its badge, 312 wide (`--note-w`), its right edge on the bar's right edge, 72 from the top. Corner 28, dense glass, padding 16 top and bottom and 24 at the sides, 12 above the hairline and 12 below it. Its height follows the words, including the saved-file sentence and any refused-attempt line |
+| Size | Badge: 32 tall, block corner 6.4, padding 10 left and 14 right, 6 between lock and words. Note: a compact popover under its badge, 312 wide (`--note-w`), its right edge on the bar's right edge, 72 from the top. Corner 28, dense glass, padding 16 top and bottom and 24 at the sides, 12 above the hairline and 12 below it. Its height follows the words, including the saved-file sentence and any refused-attempt line |
 | Badge states | Rest: `--ink-2`, no fill. Hover, and while the note is open: `--fill`, `--ink`. Pressed: `--line`, scale 0.98. Focus: the ring. `aria-expanded` follows the note |
 | Note states | Closed: hidden, 6 higher, scale 0.985. Open: `.open`. Opens in 280, closes in 140, from its top right corner: the corner under the badge. Refused attempts: "The browser blocked 1 attempt to reach outside the app. Nothing was sent." in Caption, `--ink-2`, 8 below the count, shown only when the browser has refused an attempt to reach outside |
 | Focus | Focus moves onto the note when it opens, so that its name is read aloud, and back to the badge when it closes. The note is not a control and wears no ring |
@@ -523,14 +497,13 @@ Shared parts are in `components.css`; the tables name the files that add behavio
 |---|---|
 | For | The moment’s sentence and at most one primary action |
 | Parts | One `.scene` for each state, all in the same place; only `.scene.on` shows. In a scene: `.say` (the sentence and a helper line), a quiet action, then a view or load stop control and primary action when present. Place also has More and can put its review card inside `.say` |
-| Size | 720 by 72, block corner 25.9, thin glass. Place's dock keeps this corner at every width and in review, also when it grows taller: to its rows in a window 900 wide or less, or upwards round the review card. Padding 23 at the left; 13 at the right, so the button is as far from the end as from the top and bottom. 6 between things. Sentence 18 / 24, 600; 15 / 22, 500 in a window 900 wide or less (`--type-say`). Helper 13 / 18, `--ink-2`, two lines at most: the sentence and two helper lines, 58, still sit in the middle of the 72. The amber dot is 7 across, 8 before the words. With a Place primary or stop control, width can grow to `--col-max` plus `--panel-w` plus twice `--space-40`, capped 16 from each window edge, and is never narrower than the bar |
+| Size | 800 by 72, block corner 14.4, thin glass. Place's dock keeps this corner at every width and in review, also when it grows taller: to its rows in a window 900 wide or less, or upwards round the review card. Padding 23 at the left; 13 at the right, so the button is as far from the end as from the top and bottom. 6 between things. Sentence 18 / 24, 600; 15 / 22, 500 in a window 900 wide or less (`--type-say`). Helper 13 / 18, `--ink-2`. The amber dot is 7 across, 8 before the words. With a Place primary or stop control, width can grow to `--col-max` plus `--panel-w` plus twice `--space-40`, capped 16 from each window edge |
 | States | Thirteen scenes: add, reading, ready, finding, found, review, failed, engine, building, build-failed, three, compare, place. All stay in the page and one is on. Inactive scenes are inert and hidden from a screen reader. Many states share a scene and change their words in place |
-| Motion | The old scene fades out in 120. The new one fades in over 240 after 100, and its sentence rises 4. Words that change inside a scene fade in over 280. Building and three hand over before paint with no delay, fade gap or word animation; the outgoing scene leaves at the same time. 900 wide or less, a leaving 3D scene's controls go at once, so its words fade whole |
-| Held controls | A scene can hold its controls (`held` in `app/src/guide/dock-spec.ts`): they take their room from the moment the scene comes on, so the words are placed once and do not rewrap, but they are unseen and cannot be pressed until they arrive. 3D holds the view control, the primary and, 900 wide or less, "Measurements" through the move |
+| Motion | The old scene fades out in 120. The new one fades in over 240 after 100, and its sentence rises 4. Words that change inside a scene fade in over 280. Building and three hand over before paint with no delay, fade gap or word animation; the outgoing scene leaves at the same time |
 | Read aloud | `.spoken-only`, with `role="status"`, holds the whole sentence and helper of the scene that is on. The count and bar are left out. Words cut short on screen remain whole here. The line lives in `app/src/guide/Dock.tsx`; its clip is in `app/src/look-and-feel/base.css` |
 | Classes | `.dock.glass`, `.scene`, `.say`, `.dot`, `.meter` in `components.css`. `[data-fresh]` marks changed words. `.meter.waiting` and the building handoff rules live in `app/src/guide/Dock.css`; scenes live in `app/src/guide/Dock.tsx` |
-| Do | One sentence and one helper. The helper wraps to two lines at every moment; Loaded allows wrapping words and a tag below them. Review uses its own scrollable content |
-| Do not | Let words touch a button. A sentence that would wrap, or a helper's third line, ends in an ellipsis, except Loaded's words and review. Show two primary buttons. Draw a button for a step that does not exist |
+| Do | One sentence and one helper line. Placed allows two helper lines; Loaded allows wrapping words and a tag below them. Review uses its own scrollable content |
+| Do not | Let words touch a button. Outside Place’s helper, loaded words and review, a long line ends in an ellipsis. Show two primary buttons. Draw a button for a step that does not exist |
 
 #### Reading. Settled
 
@@ -549,7 +522,7 @@ Shared parts are in `components.css`; the tables name the files that add behavio
 |---|---|
 | For | Letting a person go on with the films they have. A film often comes alone |
 | Dock | Front alone: "The Front film is in." Two or three, Front among them: "Two films are in.", "Three films are in." Helper: "You can find the spine now, or add the others." Side without Front: "The Side film is in." A searchable Side uses the ordinary can-find helper. Otherwise the helper names its exclusion. With only bending films: "The Front film is still to add." over "The search starts from the Front film." |
-| Buttons | "Start over", then "Find the spine". Find is available with a searchable Front or Side film. Side first needs its facing and finder; a 3D build still needs Front |
+| Buttons | "Start over" and "Find the spine". Find becomes available with a searchable Front or Side. New upright files use the default orientation. Reopened films retain saved geometry |
 | States | Scene: ready. "All four films are in." still follows the fourth film |
 | Do | Let the search start from the Front film alone |
 | Do not | Ask for the other three |
@@ -558,10 +531,10 @@ Shared parts are in `components.css`; the tables name the files that add behavio
 
 | | |
 |---|---|
-| For | Trying the app on one film where the computer holds sample films of its own |
+| For | Trying the published pair or a local case |
 | Dock | "Sample film 2 of 6 is in." over "Drop your own films at any time." With one sample film: "The sample film is in." |
-| Buttons | When a case is kept on this machine, the first offer is "Use the real sample case". Then "Use a sample film" and "Next sample film" through the numbered front films; then round again to the first real offer. The made-up case is never among them: "Use the sample case" is offered only where the computer holds no real films. With one real sample, once it is in, the quiet action is "Start over". Find the spine stays the primary |
-| States | Scene: ready. A numbered sample goes in Front; a real sample case opens its named places together, with Front required. Its optional side-facing answer stays visible and can be changed. While reading: "Getting the real sample case ready…". Once in: the ordinary films-in sentence over "Real films of one patient, kept on this machine." It uses the ordinary finders and fit. Samples leave when a person’s own film arrives. "Use the sample case" keeps the made-up case’s words, "Four made-up films, drawn by the app.". With no local case the control is unchanged |
+| Buttons | “Load sample X-rays” opens the published front and side pair credited on the stage. In development, a configured local case and numbered front films take precedence. The generated fixture is reserved for the stand-in. |
+| States | Each view goes into its named slot and uses the ordinary finder and fit. The side view remains available for reference when the build lacks the side finder. |
 | Do | Keep it to one control |
 | Do not | Show a name from a file. Show anything but made-up films in a picture of the product |
 
@@ -581,10 +554,9 @@ Shared parts are in `components.css`; the tables name the files that add behavio
 | | |
 |---|---|
 | For | Showing that the search is alive before there is anything to count |
-| Dock | "Finding the spine…" over the bar, then "Searching the Front film.", "Searching the Side film." or "Searching 3 films." No count. The made-up case's hand-built search adds "About 15 seconds." when searching several films; the trained search does not |
-| States | Scene: finding. The bar follows the search's own progress. A wait unchanged for 1500 gains the waiting form described under Progress count. When the answer lands a new, empty bar takes over with the count, so a bar never runs backwards |
-| Do | Let the films travel to their Find places at once, shown whole. Once the wait passes 200, sweep each film being searched with its scanner, while the engine is really searching it |
-| Do not | Show an outline or a count before the answer has landed. Dim or tint a film under its scanner |
+| Dock | “Finding the spine…” above the current worker stage. Between messages keep that stage visible |
+| States | During analysis there is no clock-based progress. Once the answer arrives the helper describes what is being drawn. The count advances in groups of outlines |
+| Do | Keep the images registered to their own cameras and wait for real results before showing any coordinates |
 
 #### Found. Settled
 
@@ -625,8 +597,8 @@ Shared parts are in `components.css`; the tables name the files that add behavio
 | | |
 |---|---|
 | For | The one next step |
-| Size | 44 tall, block corner 15.8, 22 each side. Words 15 / 22, 500 |
-| States | Rest: `--ink`, white words. Hover: `--ink-hover`. Pressed: `--ink-pressed`, scale 0.97. Focus: the ring. Disabled: `--fill`, words `--ink-3`; it is shown before its time so the next step can be read. Becoming ready: fades in and grows from 0.94 over 520, after 100 |
+| Size | 44 tall, block corner 8.8, 22 each side. Words 15 / 22, 500 |
+| States | Rest: `--brand`, white words. Hover: `--brand-hover`. Pressed: `--brand-pressed`, scale 0.97. Focus: the ring. Disabled: `--fill`, words `--ink-3`; it is shown before its time so the next step can be read. Becoming ready: fades in and grows from 0.94 over 520, after 100 |
 | Availability | "Build the 3D spine" is drawn during Find because its destination is built. It is disabled until Find is found and Front has vertebrae, two of them unless Side has two of its own. No button stands in for an unbuilt step |
 | Keyboard | Enter presses it from anywhere that is not another control, when it is drawn and not disabled |
 | Classes | `.primary` |
@@ -637,10 +609,10 @@ Shared parts are in `components.css`; the tables name the files that add behavio
 
 | | |
 |---|---|
-| For | A way out that is not the next step. "Done" in the comparison and "Looks right" in the Side film review |
+| For | A secondary action in a scene with a primary, such as “Done” in the comparison |
 | Size | The same as the primary button |
 | States | Rest: white, a 1 inner edge of `--line`. Hover: `--page-soft`. Pressed: `--soft-2`, scale 0.97. Focus: the ring. Disabled: as the primary button |
-| Smaller size | Settled. 36 tall, block corner 13.0, 14 each side, Small, medium: `data-size="regular"`. As tall as a quiet button, for a card on the page: "Looks right" on the Side review card uses it |
+| Smaller size | Settled. 36 tall, block corner 7.2, 14 each side, Small, medium: `data-size="regular"`. For parts that are not on the page; no part on the page uses it |
 | Classes | `.secondary`, `.secondary[data-size="regular"]` |
 | Do | Use it alone |
 | Do not | Put it beside a primary button as an equal choice |
@@ -650,7 +622,7 @@ Shared parts are in `components.css`; the tables name the files that add behavio
 | | |
 |---|---|
 | For | Everything a person can do that is not the next step |
-| Size | 36 tall, block corner 13.0, 14 each side. Words 13 / 18, 500, `--ink-2` |
+| Size | 36 tall, block corner 7.2, 14 each side. Words 13 / 18, 500, `--ink-2` |
 | States | Rest: no fill. Hover: `--fill`, `--ink`. Pressed: `--line`, scale 0.97. Focus: the ring. If it cannot be used it is not shown. One disabled all the same keeps its rest look. "Measurements" keeps the hover look while its sheet is open (`aria-expanded="true"`) |
 | Classes | `.quiet` |
 | Do | Start with a verb, apart from the named button-wording exceptions in section 8 |
@@ -661,12 +633,12 @@ Shared parts are in `components.css`; the tables name the files that add behavio
 | | |
 |---|---|
 | For | Saying that a file was saved, sent to downloads or opened, or that an operation was refused |
-| Place | One under the bar, centred on the frame, 72 from its top (`--note-top`), where the trust note opens, at the popover layer (40). The foot of the frame is the dock's and the notice's, and the notice is never covered. At most the frame less 16 at each side wide. A new line replaces the previous one. It does not move focus |
-| Look | Built like the trust badge, on dense glass: at least 32 tall (`--badge-h`), block corner 11.5, padding 6 above and below, 10 before the mark and 14 after the words, 6 between them. Words Small, 13 / 18, in `--ink`. An action is a small quiet button inside it, 24 tall, Small, medium, `--ink-2`, with its own block corner, 8 after the words; the slip then keeps 4 at its end |
-| Mark | Check for a completed action; Info for a note. Both 18 across (`--icon-small`), with `--icon-stroke`, in the colour of the words. The words carry the meaning |
-| States | Hidden. Shown with `data-shown`. Replaced by a newer line. Fading out. Save and reopen toasts have no action. The common part can hold one action and returns focus if that action disappears while focused. The action has the quiet button's hover and press and the one focus ring |
-| Motion | As the trust note: it comes down 6 (`--drop-note`) and fades in over 280 (`--appear`), and leaves faster, in 140 (`--quick`). Reduced motion keeps the fades and drops nothing. It stays for 4600 (`--t-toast-stay`), paused while hovered or focused inside; reduced motion does not shorten the stay |
-| Read aloud | `.toasts-spoken.spoken-only`, with `role="status"`, speaks the current line. The drawn line and its mark are hidden from a screen reader |
+| Place | One at the foot of the frame, centred, 18 above its bottom, at layer 14. A new line replaces the previous one. It does not move focus |
+| Look | A white slip with a dark hairline, corner 3, no shadow. At least 40 tall, with padding 5 above and below, 12 left and 16 right. Words 13 / 18, weight 400. This look predates the current system and still reads the earlier tokens in `app/src/look-and-feel/earlier-tokens.css`; it has not been restyled as glass |
+| Mark | Check for a completed action; Info for a note. Both 16 across, with `--icon-stroke`. The completed mark uses the earlier `--sure`; a note uses `--ink-3`. The words carry the meaning too |
+| States | Hidden. Shown with `data-shown`. Replaced by a newer line. Fading out. Save and reopen toasts have no action. The common part can hold one action and returns focus if that action disappears while focused |
+| Motion | Fades and rises 16 over 240 (`--t-base`, `--ease-out`). The same transition hides it. Reduced motion shortens that transition to 1; the fixed rise remains. It stays for 4600 (`--t-toast-stay`), paused while hovered or focused inside; reduced motion does not shorten the stay |
+| Read aloud | `.toasts-spoken`, with `role="status"`, speaks the current line. The drawn line and its mark are hidden from a screen reader |
 | Classes | `.toasts`, `.toasts-spoken`, `.toast`, `.toast-mark`, `.toast-line`, `.toast-clock`, `.toast-action` in `app/src/building-blocks/toast/Toast.css`. `app/src/building-blocks/toast/Toasts.tsx` keeps the current line; `app/src/building-blocks/toast/Toast.tsx` draws it. `app/src/app-shell/AppFrame.tsx` mounts it once |
 | Do | Use "Case saved." only for a finished write |
 | Do not | Use a download handoff to claim the file was written |
@@ -736,12 +708,12 @@ Shared parts are in `components.css`; the tables name the files that add behavio
 | | |
 |---|---|
 | For | A film. The same four tiles carry through the whole flow |
-| Parts | `.tile` holding `.film`, which holds the picture, the scanner (`svg.light` in the film viewer's SVG layer) and the outlines (`.marks` in the film viewer's SVG layer). A name, `.caption`, 10 under it |
-| Size | Films: 208 by 416, corner 20. Find, Front and Side: 322 by 644, corner 20, pushed in up to 1.3. Find, bending: 151 by 302, corner 14, pushed in up to 1.15. Rail: 66 by 132, corner 10, no name. All at 1440 by 900 |
+| Parts | The tile holds the film viewer, the temporary pixel layer during Find and the accepted outlines. Its name sits beneath it in a separate caption |
+| Size | At 1440 by 900 the resting film places are up to 210 by 420, corner 13. The standing views use the available height in Find. Bending films use corner 9 beside them and rail films use corner 6. Reserve the measured credit height in `--stage-caption-room` when present |
 | Look | Black, `--shadow-film`, a 1 lit inner edge. Name: caption type, `--ink-2`, centred |
 | The film in its tile | A film is always shown whole: the largest size that fits its tile, centred on the tile's black. It is never cropped or stretched to fill. A film is not always 1 by 2, and cutting part of it off would hide what was searched. As first drawn the film filled its tile |
 | Pushed in | Settled. In Find a film is pushed in from the whole film until the box round its outlines has 24 clear in its tile, with room for the names at its right where names show (`--name-room`). It goes no further than `--zoom-find` for Front and Side, or `--zoom-find-small` for a bending film. The push-in comes when the search's answer lands, because where the spine is, is not known before. On the made-up films of the sample case this gives 1.3 and a nudge of 24, as drawn |
-| Film pixels | `--name-room`, `--light-h` and `--light-edge` are written for a film 1300 tall (`--film-h`), as the made-up films of the sample case are. On a film of another height each is scaled by that film's own height over `--film-h`. Settled |
+| Film pixels | The viewer places the image, response field and outlines in original pixels. The scan samples at three scales and uses the same screen transform as the image |
 | At rest | A tile at rest is at its real size: `--bw` and `--bh` are its own width and height, and `--s` is 1. For a change of moment, script writes where the tile was into `--x`, `--y` and `--s`, then where it rests, and the tile's own transition carries it. Why: a film viewer measures itself by its box, and a box scaled at rest would put every outline and every press in the wrong place. As first drawn every tile was one size, scaled down |
 | States | Not landed: hidden. Landed: `.in`. On the Films moment a tile takes no pointer: a press or a drop on a film reaches the place under it. In the rail: a hand cursor; hover lights the edge to 1.5 of `--film-edge-hover`; a press opens Comparison view, with Enter and Space as well as a pointer |
 | Classes | `.tiles`, `.tile`, `.film`, `.caption` in `components.css`. `app/src/bench/FilmTile.tsx` mounts them; `app/src/bench/FilmTile.css` fits the viewer inside. Script sets the tile's numbers. `.caption[data-away]` hides the name of a film absent from Find |
@@ -752,14 +724,11 @@ Shared parts are in `components.css`; the tables name the files that add behavio
 
 | | |
 |---|---|
-| For | Choosing facing before a trained Side search, then checking its names without covering its outlines |
-| Parts | A section attached inside the Side tile. The film and controls take separate grid rows; the film shrinks within the same tile. The film is turned upright without mirroring |
-| Look | White page fill, ink words, a hairline in `--line`, corner `--r-large`, padding 12 and gaps 8. Words Small; legend Small, medium. Native radios use `--ink` and take no margin of their own, so they line up with the legend above them |
-| Facing | A native fieldset with two radio choices and no default. Legend: "Which way does the patient face?" The full labels name the left and right of the picture. A choice confirms facing and clears the old search and fit |
-| Other states | An attached line says that the finder is waiting, absent or unavailable for this opening. The film stays. Review replaces the facing question when trained Side outlines have been found |
-| Classes | `.side-controls` in `app/src/bench/SideFacing.css`, mounted by `app/src/bench/SideFacing.tsx` and `app/src/bench/Bench.tsx`. Side review uses the same section; see Review card |
-| Do | Keep controls beside the film in its own box |
-| Do not | Choose a facing for the person, or cover a mark with a control |
+| For | Checking side labels while keeping the entire image in view |
+| Parts | “Review side” opens the original labels and the two possible corrections in the dock |
+| Facing | Accept upright, correctly oriented input. Use stored facing when available. Otherwise the side finder assumes the patient faces left without modifying the original case. |
+| States | When the side finder is unavailable, explain why in the Films dock and identify the image as “Side · Reference” in Find |
+| Classes | The original orientation form stays unmounted. Side review uses `.side-names` in the dock |
 
 #### One, two or three films on the Films moment. Settled
 
@@ -788,7 +757,7 @@ Shared parts are in `components.css`; the tables name the files that add behavio
 | | |
 |---|---|
 | For | A film the search found no spine on, or could not search |
-| Look | The film is plain and shown whole in its Find place. No outline and no push-in; its scanner fades when the answer lands |
+| Look | The film is plain and shown whole in its Find place. No outline, no light, no push-in |
 | States | The dock says what happened and offers the way on: see Dock, The search failed |
 | Do | Leave the film in sight |
 | Do not | Mark the film itself as failed |
@@ -798,15 +767,15 @@ Shared parts are in `components.css`; the tables name the files that add behavio
 | | |
 |---|---|
 | For | Showing what was found, exactly where |
-| Parts | Every outline is drawn twice. First its casing: the same path, wider and dark. Then the line. The faint fill inside lies under both. While it lands, each pass also holds four edges and four pins, one at each corner |
-| Size | A 1.5 line over a 3.5 casing, whatever size the film is shown at. 1 of casing shows at each side of the line. On a bending film's small tile in Find: a 0.9 line over a 2.1 casing (`--mark-small`, 0.6), no fill and no pins, so seventeen small outlines still read one by one. A pin is a dot of radius 2 in the line's colour over a dark dot of radius 3. `--k` is the screen pixels one film pixel covers; script writes it on the tile. Where a film viewer of the app's own draws the film, the viewer supplies it |
-| States | Not found: nothing. Landing (`.found.landing`), while a find's answer is shown: four pins, then four edges, then the outline closes, its fill and name come in 140 and the pins fade in 280. The steps are under The find itself. Found (`.found`) otherwise: line `--mark`, fill `--mark-fill`; the line draws itself in 620 and the fill follows. Once landed, the outline is the same as any found outline. Needs a look (`.look`): line `--look`, fill `--look-fill`; pulses once when the find ends; turns white when checked. Selected (`.on`): line `--accent`, fill `--accent-fill`, on every film at once. In review: the one looked at (`.focus`) stays full, the rest drop to 30%. The casing draws, fades and dims with its line. The ordinary layer hides after leaving Find; formation, linked rail marks and comparison have their own visible states. A hidden layer is out of reach |
+| Parts | Every outline is drawn twice. First its casing: the same path, wider and dark. Then the line. The faint fill inside lies under both |
+| Size | A 1.5 line over a 3.5 casing, whatever size the film is shown at. 1 of casing shows at each side of the line. `--k` is the screen pixels one film pixel covers; script writes it on the tile. Where a film viewer of the app's own draws the film, the viewer supplies it |
+| States | A complete blue line and fill appear together. At the end of the pass, found uses `--mark` and `--mark-fill`, review uses `--look` and `--look-fill`, and hover uses `--accent` and `--accent-fill`. The same level responds across films |
 | Read aloud | A film's outlines: "Outlines on the Front film". One outline: "T3", or "T3, needs a look". An outline not yet found, and every casing, is left out. Amber alone must not carry "needs a look" |
 | Casing | Black at 45% under the white line (`--mark-casing`), 65% under the amber line (`--mark-casing-look`), 80% under the blue line (`--mark-casing-on`). The darker the line, the darker its casing has to be. Each value keeps its line 3 to 1 or more against the casing beside it, even over white bone. Section 9 has the measured numbers |
 | Paint order | On each film: every fill and casing first, then every line and name. No casing may darken a neighbour's line, and no fill may lighten a casing |
-| Classes | Inside `.marks` in the film viewer's SVG layer: first one `g.mark.under` for each vertebra, holding a `polygon` that is the fill and the casing. Then one `g.mark` for each vertebra, holding a `polygon` that is the line, and the name. The two groups of a vertebra take the same state classes. While landing, each `polygon` waits in a `g.closing`, and each group adds four `line.edge` and four `circle.pin`, each pin inside one or two `g.guess`. Script writes on these only their seeded `animation-delay` and each guess's offset; the stylesheet does the rest |
+| Classes | Inside `.marks` in the film viewer's SVG layer: first one `g.mark.under` for each vertebra, holding a `polygon` that is the fill and the casing. Then one `g.mark` for each vertebra, holding a `polygon` that is the line, and the name. The two groups of a vertebra take the same state classes |
 | Do | Keep it thin and let the bone show through. If a line is ever hard to see, make its casing darker before making it wider |
-| Do not | Add drop shadows, heavy boxes or handles. Dim or tint the film: the casing is the only help a line gets. Ease, bounce or overshoot a pin: it jumps |
+| Do not | Add drop shadows, heavy boxes or handles. Dim or tint the film: the casing is the only help a line gets |
 
 ### Vertebra name on film. Settled
 
@@ -815,7 +784,7 @@ Shared parts are in `components.css`; the tables name the files that add behavio
 | For | Naming each vertebra: T1 to T12, then L1 to L5 |
 | Size | Mono 500, 11 on screen whatever size the film is shown at. 8 right of the outline's right edge, 4 below its centre |
 | Look | Letters in `--mark-name`, white at 92%. Under the letters lies their casing: a stroke 3 wide in `--mark-name-casing`, black at 55%, with round joins, painted before the letters (`paint-order: stroke`). Half of it, 1.5, shows around each letter. The same in every state. Before the casing: white at 80%, nothing under the letters |
-| States | Hidden until its vertebra is found; then fades in 280 after 220. While its vertebra lands, it comes in 140 as the outline closes. Shown on Front and Side during Find (`data-names="on"`), and on the compared film in 3D |
+| States | In Find, bring the names 4 pixels out from their outlines as the scan finishes. In 3D, show the names on the compared film. Reserve space at the current zoom across all levels, including ones still to appear. Two names less than 14 screen pixels apart vertically need at least 24 horizontally. The hovered or reviewed label takes priority, followed by the ends of the chain and levels needing review. Every label stays available to screen readers |
 | Classes | The `text` inside each `g.mark` |
 | Do | Leave room for it: the view is nudged right by 24 film pixels (`--name-room`, on a film 1300 tall) |
 | Do not | Put it in a pill or a box, or give it a drop shadow. Dim or tint the film behind it: the casing is the only help a name gets |
@@ -831,30 +800,22 @@ Shared parts are in `components.css`; the tables name the files that add behavio
 | Do | Say it every time it is true |
 | Do not | Colour or mark the names themselves |
 
-### The travelling light: the scanner. Settled
+### Finding landmarks
 
-| | |
-|---|---|
-| For | Showing that the engine is searching, and which films, while it really is |
-| Look | A crisp line 1 wide on screen (`--scan-stroke`), white at 85% (`--scan-line`), with a short faint trail above it: clear to white at 12% (`--find-light`) over 56 film pixels (`--light-h`, for a film 1300 tall, scaled to the film). Both fade out at the film's sides (`--find-light-mask`). It never dims or tints the film |
-| Drawn as | Settled. An SVG viewport in the film's own layer, exactly over the picture, so it is clipped to the picture and follows the film through a push-in; on a film shown whole it never lights the tile's black beside the film. Inside it a group holding the trail (a rectangle) and the line, under a mask with the side fade, and no blend |
-| States | Searching: once the wait passes 200 (`--delay-scan`) it fades in and sweeps from the film's top to its bottom in 1600 (`--dur-scan`), linear, again and again; each film's place in film order adds 230 (`--stagger-scan`) to that wait, so they do not sweep in step. Stopped (`.stopped`): when the answer lands, or the search fails, it fades in 140 and is then hidden (`display: none`). It shows on each film being searched, whether or not the film had outlines before |
-| Classes | `svg.light` holding `g.scanner`, `g.scan`, `rect.scan-trail` and `line.scan-line`. Script writes only `.stopped`, and `display` once it has faded; the stylesheet moves it |
-| Do | Run it only while the engine is searching. Keep it one thin line |
-| Do not | Show it before 200 of waiting, colour it, widen it into a band, or run a second, pretend scan after the answer has landed |
+A temporary pixel layer follows each film’s camera. The first samples come from the open film at three resolutions. When a trained finder reports a response map the layer draws its coordinates at their original film positions. Front uses centre scores. Side shows the relative strength of the local corner responses. These are display intensities, without a probability or confidence scale.
+
+Each cluster resolves through local patches and four corner samples into the accepted outlines. Areas away from the patches hold their previous image between updates. The original film stays underneath and is the only image left at review. With reduced motion the sampling layer is absent.
 
 ### Progress count
 
-| | |
+| Part | Behaviour |
 |---|---|
-| For | How far the find has come |
-| Parts | A count, "9 of 17", then a thin bar |
-| Size | Count: mono 13, `--ink`. 10, then the bar: 72 by 3, corner 2, track `--line`, fill `--accent` |
-| States | "0 of 17", empty. Part way. "17 of 17", full. Each step eases in 320. A bar may stand before words, with no count. In the wait before the find's answer there is nothing to count: the bar, 10, then "Searching the Front film." A new, empty bar takes over when the count starts, so a bar never runs backwards. The same count and bar say how many films have been read: "2 of 4" |
-| Waiting | Only a wait, never a count: after 1500 without progress, `.meter.waiting` keeps its fill at 40% opacity. A light 40% of the track wide crosses every 1400 (`--dur-pulse`, `--ease-pulse`). Progress removes it. Reduced motion hides the moving light and uses a still `--accent-fill` track |
-| Classes | `.num`, `.meter` (`--p` from 0 to 1) in `components.css`; `.meter.waiting` in `app/src/guide/Dock.css`, timed by `app/src/guide/Dock.tsx` |
-| Do | Count whole vertebrae |
-| Do not | Show a percentage or a spinner |
+| Meaning | Number of visible outlines on the lead image. A slot is a level in anatomical order |
+| Waiting | Report the last analysis stage until the answer is ready |
+| Replay | The count and blue slots change together. Ties and nearby responses can appear in a single update |
+| Size | Slots are 6 by 16 with a gap of 4. Below 640 wide they are 4 by 12 with a gap of 2 |
+| Accessible name | The current replay stage. The value is a count such as “9 of 17” |
+| Classes | `.level-count`, `.level-slots` and `.num` in the finding scene |
 
 ### Review card
 
@@ -874,21 +835,19 @@ Shared parts are in `components.css`; the tables name the files that add behavio
 
 | | |
 |---|---|
-| For | Checking all five trained Side outlines and their names as one set |
-| Parts | The attached `.side-controls` section, named "Review the side film". It says "Names are estimates. Check where L1 is." |
-| Buttons | "Looks right" is secondary, at its smaller size (`data-size="regular"`), as tall as the quiet buttons beside it. "The names are one too high", "The names are one too low" and "Leave the side film out" are quiet buttons |
-| States | Waiting for a look. Checked for this marks revision. Renamed. Left out. Renaming starts from the original answer and changes names, not outline positions. Leaving out removes the Side film and clears the fit; without Front marks it returns to Films |
-| Front review | All Side outlines remain visible while Front's review walks its levels. The trained Side is reviewed separately |
-| Classes | `.side-controls`, `.secondary`, `.quiet`. `app/src/review/SideReview.tsx` mounts the section; `app/src/review/side-review.ts` changes names. Its look lives in `app/src/bench/SideFacing.css` |
-| Do | Keep the whole Side answer in view |
-| Do not | Move an outline to its neighbour when only its name changes |
+| For | Checking the trained Side labels and outlines with the whole image visible |
+| Entry | “Review side” beside the Front review opens a dock below the films |
+| Choices | “As found”, “One too high” and “One too low” always start from the original labels. An adjustment can remove a boundary level. The pixels and the remaining outlines stay in place |
+| Exit | “Looks right” records that revision. “Back” or Escape closes the review. “Leave side out” removes the Side image from the case |
+| Front review | Side stays in view while the Front review visits its levels |
+| Files | `app/src/steps/2-find/side-review-dock.ts`, `app/src/review/side-review.ts`, `app/src/guide/Dock.css` |
 
 ### Film rail
 
 | | |
 |---|---|
 | For | Keeping the films that are in beside the spine in 3D and Place |
-| Size | Only the films that are in, in the order Front, Side, Bending left, Bending right. Tiles up to 66 by 132, 12 apart, corner 10. The group is centred vertically; a short stage reduces their height. No names |
+| Size | Only the films that are in, in the order Front, Side, Bending left, Bending right. Tiles up to 66 by 132, 12 apart, corner 6. The group is centred vertically; a short stage reduces their height. No names |
 | States | In 3D: rest, hover with a lit edge; press, Enter or Space opens comparison. Pointing at a bone shows its blue outline on rail films. While a film is beside the spine, its rail box stays as a faint empty place: `--soft-1`, `--r-small`, no glyph. Pressing it returns the film; the rail does not reflow. In Place: pictures and linked outlines, without button roles, tab stops or press actions |
 | Classes | `.tile` under `[data-moment="three"]` in `components.css`; `.compare-slot` in `app/src/bench/three/ThreeStage.css`. `app/src/bench/Stage.tsx` keeps the empty rail box; `app/src/bench/FilmTile.tsx` gives 3D rail films their button role, focus and spoken state only when a press action is supplied |
 | Do | Keep the order |
@@ -902,7 +861,7 @@ Shared parts are in `components.css`; the tables name the files that add behavio
 | Bone | `--bone`, matte (roughness 0.72, no metal). The vertebra pointed at is tinted 70% of the way to `--accent`. A soft shade is baked into the bones' hollows, on top of the matte bone: deepest share 0.5, warm tint `#cfc6b8`. |
 | Light | Soft light from above, white over warm grey `#d8d2c8`, strength 0.9. Key: white, 1.9, from the upper front left. Fill: cool white `#f2f5ff`, 0.55, from the right. Rim: white, 1.1, from behind. The lights ride with the camera, so the spine is lit the same from every side |
 | Shadow | One soft round shadow under the spine: `--spine-shadow` at its centre fading to nothing, shown at 55%, 1.1 times as wide as the spine's footprint. It sits 8 mm under the lowest bone, turns with the camera and tips toward a level viewer. Strength 0.55 at the centre, 0.22 at 45% of its radius, nothing at the edge. |
-| Page glow | The glow. See Page and glow |
+| Page glow | The wide glow. See Page and glow |
 | Line version. Settled | A see-through cage with cells of about 8 mm. Formation adds plain dots at its points and lines 0.75 wide. Lines are `--ink-2` at 55% over the page, white at 60% over film; the ground is chosen pixel by pixel. Dots are ink at 78% or white at 90%, 2.6 across at full scale, with first points 1.3 times larger. Dots shrink with the view's scale over 1.2, clamped from 0.7 to 1. Threads share the 0.75 width, at 45% over the page or white at 50% over film. The far side is at 32% strength |
 | Fill. Settled | In the chosen move, each bone fills from its first points outward and from its lines inward, in the fixed scattered order in section 7. Outward growth takes 60% of the fill; closing faces takes the rest, with softness 0.3 of half a cell and reach 1.35. The older height fill remains available in code with edge 0.14 of a bone's height |
 | Reveal | The reusable bone reveal fades in and rises 8 mm in the spine's own space. The selected formation sets that rise to zero and grows points, lines and faces instead |
@@ -919,7 +878,7 @@ Shared parts are in `components.css`; the tables name the files that add behavio
 | | |
 |---|---|
 | For | Seeing the spine as a film sees it |
-| Size | The step control, larger: each option 64 by 36, block corner 13.0. The same dial: the hairline along its bottom edge and the same 16 by 3 marker under the chosen option. In 3D it sits beside the Place action. Place adds Back as a fourth option |
+| Size | The step control, larger: each option 64 by 36, block corner 7.2. The same dial: the hairline along its bottom edge and the same 16 by 3 marker under the chosen option. In 3D it sits beside the Place action. Place adds Back as a fourth option |
 | States | 3D opens with none chosen (`data-none`, marker hidden); Place always opens with Back chosen, including a return to a cached placement. A hand turn or zoom clears the choice. One chosen. Hover, pressed and focus as the step control. Hidden during formation, comparison, Place review and loading; after loading the stop control takes its place. It has no disabled look; in 3D its choices do nothing while the measurements sheet is open |
 | Motion | The camera moves in 600 |
 | Classes | `.seg.views` in `components.css`, mounted by `app/src/guide/Dock.tsx`. `app/src/steps/3-three/ThreeScreen.tsx` supplies Front, Side and Top; `app/src/bench/three/ThreeStage.tsx` moves the 3D view; `app/src/bench/place/PlaceDrawing.tsx` handles Place's four choices |
@@ -933,24 +892,13 @@ Shared parts are in `components.css`; the tables name the files that add behavio
 | For | A short list of measurements, each with its band |
 | Parts | Title. Measured rows. One quiet line for each reason something is not measured. A hairline, range notes for the rows shown and small print. One quiet "Start over" button |
 | Row | Name at the left (13 / 20, 500). Value at the right (mono 16 / 20, `--ink`) with its band 6 after it (mono 13, `--ink-2`). Under both, the levels, view and direction (caption, `--ink-2`). Front curves come in the engine's order, largest first, then T5 to T12 kyphosis, lordosis, then twist at the largest curve's apex when measured. The screen applies no curve threshold |
-| Size | 320 wide, corner 28, regular glass. Padding 24 at the top and sides, 10 at the bottom. Title to first row 18. Rows 16 apart. Then 20, the hairline, 14, the small print, 6, the buttons. The buttons' words line up with the rows. Taller than the stage, it scrolls inside, and its words fade out over 24 at an edge with more beyond it, so no line ends in a hard cut. The fade is a mask on each block of words, not on the glass, and does not clip a ring; without scroll-driven animation nothing fades |
+| Size | 320 wide, corner 16, regular glass. Padding 24 at the top and sides, 10 at the bottom. Title to first row 18. Rows 16 apart. Then 20, the hairline, 14, the small print, 6, the buttons. The buttons' words line up with the rows |
 | States | Loading: "Reading the spine…". Failed: "The measurements could not be read." with "Try again". Ready: measured rows and distinct reasons. Hidden during comparison. The formation clock brings in the panel and rows as section 7 says; otherwise the panel arrives in 280 after 220 and rows follow 40 apart. Pointer or keyboard focus on a row tints its fitted levels; leaving clears the tint. A focused row has a 2 blue ring, 4 out, with corner 4 |
 | Not measured | Never a number, including a typical value. The reason lines in section 8 appear once each. No bending-film line is shown. A not-fitted result fails the readings rather than becoming a row |
 | Under the numbers | The range notes in section 8 appear in this order: the main-curve line when any front curve row is shown, then the smaller-curves line when more than one is shown; the kyphosis and lordosis line when either row is shown; the twist line when a twist row is shown; the noisy-marks line when any front curve row is shown; and the made-up-spines line once, last, whenever the main-curve or kyphosis and lordosis line appears. The bone-shape note always follows. When Side was used, the same-spine note follows it. Assumed facing adds its note. Estimated Front names add "Names are estimates. Check where T1 is." The narrow sheet has the same notes |
 | Classes | `.panel.glass.measurements`, `.measures`, `.m-name`, `.m-value`, `.m-band`, `.m-about`, `.panel-note`, `.panel-acts` in `components.css` and `app/src/bench/three/measurements.css`. `app/src/bench/three/Measurements.tsx` mounts them; `app/src/bench/three/readings-view.ts` supplies rows and reasons |
 | Do | Name, value with band, and what it was measured across |
 | Do not | Show a number without its band |
-
-### Notice
-
-| | |
-|---|---|
-| For | Saying what this is not |
-| Size | Caption type, `--ink-2`, centred, 14 from the bottom, under the dock |
-| States | None. It is on screen at every moment and every window size |
-| Classes | `.notice` |
-| Do | Keep it word for word |
-| Do not | Shorten it, hide it behind a button, or cover it with a sheet |
 
 ### Focus ring
 
@@ -967,7 +915,7 @@ Shared parts are in `components.css`; the tables name the files that add behavio
 | | |
 |---|---|
 | For | Naming the vertebra pointed at or tapped on the spine |
-| Size | 26 tall, block corner 9.4, thick glass, mono 12 in `--ink`, 10 each side. It sits 14 right of the pointer and 16 below (`--chip-dx`, `--chip-dy`), clamped inside the window |
+| Size | 26 tall, block corner 5.2, thick glass, mono 12 in `--ink`, 10 each side. It sits 14 right of the pointer and 16 below (`--chip-dx`, `--chip-dy`), clamped inside the window |
 | States | Hidden. Shown: fades in 140 while a vertebra is pointed at or tapped. Hidden during formation and while the sheet is open. The chip itself is hidden from a screen reader |
 | Links | The same level lights on the films in the rail and on the compared film. A focused measurement tints its levels on the spine |
 | Classes | `.chip.glass.num`, `.show` in `components.css`; `app/src/bench/three/name-chip.css` keeps one line. `app/src/bench/three/NameChip.tsx` places it on the page. `[data-links]` shows the linked film marks |
@@ -995,11 +943,11 @@ Shared parts are in `components.css`; the tables name the files that add behavio
 |---|---|
 | For | Reading measurements in a window 900 wide or less |
 | Parts | A quiet "Measurements" button in the dock, with `aria-expanded` and `aria-controls`. The same panel opens as a sheet |
-| Look | Dense glass, corner 28, centred at the bottom of the stage above the dock. Width is the smaller of the dock's width and the stage's full width. Height follows content up to the stage height, with scrolling inside and the panel's fade at an edge with more |
+| Look | Dense glass, corner 16, centred at the bottom of the stage above the dock. Width is the smaller of the dock's width and the stage's full width. Height follows content up to the stage height, with scrolling inside |
 | States | Closed and inert. Open: the heading takes focus, the rail hides, and the spine is inert. Escape, an outside press, opening the trust note, comparison, or leaving 3D closes it. The button toggles it. A wider window closes it too |
 | Focus | Keys below the sheet's rank are stopped. If focus is still inside when it closes, it returns to the Measurements button. The sheet does not trap Tab |
 | Classes | `.panel.glass.measurements.sheet`, `.quiet`, `[data-hidden]`, `.tiles[data-sheet]`. `components.css` places the sheet; `app/src/bench/three/measurements.css` limits its height and sets its layer. `app/src/bench/three/Measurements.tsx` handles focus and dismissal |
-| Do | Keep the notice in sight and use the panel's own rows and notes |
+| Do | Use the panel's own rows and notes |
 | Do not | Add another set of measurements for the narrow view |
 
 ### Place: the first placement. Settled
@@ -1117,7 +1065,7 @@ Shared parts are in `components.css`; the tables name the files that add behavio
 | Content | What needs a look, with proportional review labels and only the vertebra name in mono. After loading, All estimates for the chosen stop. What these films cannot tell, one line per returned code. Other published diameters when supplied, to one decimal. About these numbers: table, population, bone, fit and naming limits with the placement; mechanical limits only after a completed load. Front-only and no-scale limits are conditional. The comparison limit stays out of the single-placement sheet. Comparison columns carry their own paired reading. Daily-load limits stay out because daily stops are not shown as stops. The assumed-facing note is conditional; sizing and not-saved lines stay in the note |
 | Empty answer | The heading is What these films cannot tell. No reason line is invented when the engine supplied none |
 | States | More opens it; M opens it when a placement has arrived. Pressing an end or Enter on it opens Why here at the top: each readable rule for that end, its most frequent level and its count out of all versions; unread rules are named as unread. Ties lengthen the span. When a selective test holds in at least a fifth of versions, only the first pair’s rule names show and drag counts are withheld. Start again from the first placement appears after a hand change. Its heading takes focus, Tab stays inside and the stage is inert. Done, Escape, M or an outside press closes it and clears Why here, so the next opening starts in its ordinary section. Focus returns to the opening element when it remains present. Choosing a look closes the sheet and opens that review item |
-| Look | The dense existing panel sheet, with internal scrolling and the panel's fade at an edge with more. Its own visible rule leaves 24 below it and caps it at the stage height less that gap. It does not borrow the 3D-only measurements visibility rule |
+| Look | The dense existing panel sheet, with internal scrolling. Its own visible rule leaves 24 below it and caps it at the stage height less that gap. It does not borrow the 3D-only measurements visibility rule |
 | Classes and files | `.panel.glass.measurements.sheet.place-sheet`, `.place-sheet-list`, `.place-review-label`, `.panel-note`, `.panel-acts` in `app/src/bench/place/place.css`. `app/src/bench/place/PlaceSheet.tsx` mounts the dialog and manages keys and focus |
 
 #### Stage caption
@@ -1125,9 +1073,9 @@ Shared parts are in `components.css`; the tables name the files that add behavio
 | | |
 |---|---|
 | For | Keeping the sizing limit or a local case’s film credit visible without crowding the dock’s helper |
-| Look | Centred Small type in `--ink-2`, 12 above the real dock. In 3D, where the stage keeps its resting frame, the credit sits in the middle of the 24 between the stage and the dock, 3 above the dock, clear of the panel, the rail and the spine's shadow (`--stage-caption-gap`). Place shows "Sized from published tables, not from this spine's bone.". Films, Find and 3D show "Films: {credit}" when the local case supplies a credit, unchanged. A long credit may wrap |
+| Look | Centred Small type in `--ink-2`, 12 above the real dock. Place shows "Sized from published tables, not from this spine's bone.". Films, Find and 3D show "Films: {credit}" when the local case supplies a credit, unchanged. A long credit may wrap |
 | States | Place’s sizing appears once the placement arrives, including review and comparison; not during placement work, no-placement, placement refusal or failure. Loading, a load fault and Loaded keep it. The film credit follows those films through Films, Find and 3D; in Place it moves to the sheet’s notes because sizing owns the caption. Credit leaves on replacement or Start over. Both captions follow dock height and window changes. Films and Find reserve the credit’s measured height and the usual gap below their film names |
-| Classes and files | `.stage-caption` in `app/src/bench/StageCaption.css`; `StageCaption.tsx` measures the actual dock. `FilmCredit.tsx` reads the credit; `place/PlacementCaption.tsx` keeps the placement’s sizing caption |
+| Classes and files | `.stage-caption` in `app/src/bench/StageCaption.css`. `StageCaption.tsx` measures the dock and surface. `FilmCredit.tsx` reads the credit. `place/PlacementCaption.tsx` supplies the sizing note |
 
 #### Placement under load. Settled
 
@@ -1147,7 +1095,7 @@ Shared parts are in `components.css`; the tables name the files that add behavio
 | | |
 |---|---|
 | For | Choosing Before or Rods in on the current placement |
-| Look | The existing dial: words on a hairline, the pink marker under the chosen stop. Wide cells are 112 by 40. Below 900 their base width is 84; at 900 and below the control fills its own dock row with equal cells |
+| Look | The existing dial: words on a hairline, the blue marker under the chosen stop. Wide cells are 112 by 40. Below 900 their base width is 84; at 900 and below the control fills its own dock row with equal cells |
 | States | Rods in is chosen on completion. Before removes load numbers and ghosts and restores ordinary part ink. A chosen stop has `aria-current="true"`. Choosing clears a pointed or kept chip. No primary remains after loading |
 | Presentation | Before and Rods in stay as the two choices. Standing, bending forward and walking give nearly the same load readings, so the control does not present them as separate analyses |
 | Classes and files | `.seg.load-stops` in `app/src/bench/place/place.css`; `app/src/building-blocks/Segmented.tsx` mounts its buttons, `app/src/guide/Dock.tsx` reads the shown list in `app/src/words/place.ts` |
@@ -1159,7 +1107,7 @@ Shared parts are in `components.css`; the tables name the files that add behavio
 | For | Showing a returned Rods in drawing without changing the fit or its measurements |
 | Drawing | Use the supplied middle poses and seated rods when present. Otherwise use the settled version whose Rods in main curve is nearest the supplied middle, ties by version order. With no main-curve value to be nearest to, use the first settled version instead. Its rods follow the riding heads. Only when none settled, keep the fitted spine. The sheet distinguishes nearest-middle, first-settled and fitted fallbacks |
 | Ghosts | Only while ranges may be shown. Up to two returned Rods in pose sets, in flat ink at 12%, with no shadow or pointer hits. They reuse the fitted bone shapes. Hidden at Before; they appear after the pose move |
-| Load ink | Only while ranges may be shown. Each anchor or rod span uses its supplied share’s middle directly, clamped from zero to one. Strength is 25% plus 75% of that share; there is no scaling within a stop. Empty places retain 80% ink |
+| Load ink | Use the returned median relative load for the corresponding part family. The scale runs through blue, cyan, teal, amber and red. Keep it fixed between stops. The three highest loaded anchors are ranked on the model and in the key. Each button selects the matching anchor. Collapse crowded markers to dots and keep the labelled list accessible. The share describes relative hardware load, without a pressure unit or safety threshold |
 | Classes and files | No separate DOM class. `app/src/bench/place/load-drawing.ts` moves drawing poses and adds flat spines; `app/src/bench/place/draw-placement.ts` draws rods and changes ink. `app/src/spine-3d/README.md` records the shared flat-spine contract |
 
 #### Load range label and bar. Settled
@@ -1226,33 +1174,25 @@ The old group-landing delay, stagger and hold tokens are not used. Each film lan
 
 | At | What happens |
 |---|---|
-| 0 | The step marker moves to Find in 280. The start sentence fades out in 140 and lifts 8 over 280. The dock says "Finding the spine…", with a progress bar before its helper. "Build the 3D spine" is disabled |
-| 0, 40, 80, 120 by film place | Each present film starts travelling to its Find place, 640 each. The delay is 40 per place in film order: Front 0, Side 40, Bending left 80, Bending right 120, whichever films are present. They are shown whole, with no push-in or outline before the answer |
-| 200, 430, 660, 890 by film place | Each searched film's scanner fades in over 140 and sweeps it top to bottom every 1600, linear, while the engine searches. The delay is 230 per place in film order, so the films are not in step. A search that answers sooner shows none |
-| The answer has landed and the films have settled | The scanners fade out in 140. The reveal clock starts. The films push in over 800. A new, empty bar and count replace the wait's bar |
-
-A wait whose progress has not changed for 1500 takes the meter's waiting form. It ends when progress changes. Only the made-up case's hand-built search adds "About 15 seconds." to its helper, when it searches several films.
+| 0 | The marker moves to Find, the start sentence fades and the dock reports “Finding the spine…” with the active worker stage |
+| 0, 40, 80, 120 by film place | Each present film starts travelling to its Find place, 640 each. The delay is 40 per place in film order: Front 0, Side 40, Bending left 80, Bending right 120, whichever films are present. They are shown whole, with no push-in, light or outline before the answer |
+| Both result and settled films are ready | Begin the outline replay. Show the level slots with the real number of targets |
 
 ### The find itself
 
-This clock starts after the answer and the film travel. There is no second scan: the vertebrae land straight away, top to bottom. The answer sets the levels and their heights; times for individual vertebrae vary with it.
+The worker can finish different views at different times. When a second reading is needed the whole-film response precedes the registered crop. Hold the view stable during computation. A completed early film can show its provisional corners while another worker continues.
 
-| At | What happens |
-|---|---|
-| 240 | The run of the vertebrae landing starts. It goes from 60 film pixels above the highest outline to 60 below the lowest (`--light-edge`, scaled to the film) over 2000: about 110 a level for seventeen levels. Each level lands up to 30% of the gap to its nearer neighbour early or late, about 35, by a seed of its own name, so the cadence is not even |
-| When the run reaches a level on Front, or Side if Front has no outlines | That level lands on the films that have it, and the count advances. Its four pins appear within 110, each at its own moment, 2 to 5 screen pixels off its corner, and jump onto the corner in one step or two, each 60 to 80 after the last; about one pin in four takes two |
-| As both pins of an edge settle | That edge draws straight from pin to pin in 80, linear: the upper endplate, the lower endplate, then the two sides, each at least 40 after the one before |
-| The last edge has drawn | The outline closes and is the same outline as any found one. Its fill and its name come in 140; the pins fade over 280. A vertebra takes about 260 to 420 from landing to closing, 340 in the middle |
-| Through the pass | Outlines that need a look land the same way in amber. A bending film's small tile has no pins: its thin outlines close with their edges |
-| 2240 | The run has ended |
+The first two dot sizes pool cells in groups of 3 by 3 and 2 by 2. Each sample keeps the strongest model response in the group. The fine grid waits for evidence. The film stays registered as the sampling size changes.
 
-Every pin, guess and edge time is seeded by the film, the level and the corner. A find shown twice lands the same way twice.
+After the initial 500, each image uses its own grouped reveal over a window of 2960. Levels needing review follow the stronger groups. At 600 and 405 before a group, show two sizes of blue pixels in each patch. At 210 before the outline, open the underlying film at viewer resolution with the final corner points. The display clock spaces out a finished answer. It has no effect on the result or on the speed of the worker. Reduced motion shows the answer together with short fades.
 
 ### End of the find
 
 | When | What happens |
 |---|---|
-| 560 after the last outline starts landing, when it has closed | The find has ended. Outlines that need a look pulse once over 1400, peaking at 35%. The dock says what was found and how many need a look. "Build the 3D spine" becomes ready when Front has vertebrae and the films give at least two |
+| Each film reaches its last set of corners | Clear the remaining grid from the spine out to the film edges in eleven uneven groups of whole cells. Keep each remaining dot at full strength |
+| All groups visible | Hold the film still for the last few groups of pixels. Keep the outlines blue and hold back the names |
+| 320 later | Bring in the names. Switch from blue to white and mark review levels in amber. Show the result and the available reviews. Enable “Build the 3D spine” when the fit has enough data |
 
 Pointing at an outline then lights the same level on the films. Estimated names keep their note after review.
 
@@ -1271,22 +1211,19 @@ The trained Side's attached review changes names or removes that film in place. 
 
 "Build the 3D spine" first changes the dock to "Building the 3D spine…". There is no spinner or meter. A fit still running after 300 marks the stage busy. Only a usable finished fit begins the move.
 
-The selected points timeline lasts 4360. Its constants are in `app/src/bench/three/move/points-timeline.ts`; `app/src/bench/three/move/points-move.ts` sets the film room and `app/src/bench/three/move/film-flight.ts` carries the walls to the rail. `app/src/bench/three/move/move.ts` runs the clock.
+The selected points timeline lasts 4020. Its constants are in `app/src/bench/three/move/points-timeline.ts`; `app/src/bench/three/move/points-move.ts` sets the film room and `app/src/bench/three/move/film-flight.ts` carries the walls to the rail. `app/src/bench/three/move/move.ts` runs the clock.
 
-The Side review card lies over the foot of the Side tile, so the tile's box never changes: the film is framed in the room above the card and eases there over `--dur-push` while the card arrives with `--appear`, a fade and a rise. "Build the 3D spine" sends the card away with `--quick`, and the vertebra names and a review's dimming leave with it. The bending films' outlines leave with them too, at the thin weight they had in Find, so those films travel to the rail clean and stay so through the move, as the rail is at rest. The Side film keeps its framing above the card's room; beneath it the page ground fades to the film's black.
-
-The move waits until the page's films are still: no card, no film easing or gliding, and no fade running on Front or Side. It waits 1000 at most. It is then held at zero through its first painted frame, with Find's real film, crop and outlines in place. The following frame hands the picture to the canvas. At that frame each wall covers its tile's rectangle exactly, with the tile's crop and rounding, so nothing on the page moves. Walls have no shadow or lit edge, so Front and Side let theirs go with `--quick` from "Build the 3D spine", and have them back, unseen, once the walls have taken over. The walls carry the outlines Find showed, without names, at the page's widths, casing and colours, so the hand-over is not seen. From the hand-over the tiles show no outlines, and take their 3D ones then, unseen, not as the move ends. A tile given its rail box draws its film for that box in the same frame. Time may advance only after that, and only on a frame that comes within 34: the first frames upload the films and build the shaders and run long, so the opening frame stays on screen until one comes in time, or for 1000 at most. The step marker moves to 3D as the fit is taken, but until the clock starts the dock still says "Building the 3D spine…"; the building and 3D dock words then change before paint, without an empty fade or a word-arrival delay. Reduced motion starts at once. The canvas is fully visible above the stage, with pointer events off.
+Before that clock starts, the move is held at zero through its first painted frame. Find's real film, crop, outlines and names remain in place during that paint. The following frame hands the picture to the canvas; the vertebra names leave with the page's films at this hand-over frame. The walls carry outlines, without names. Only then may time advance. The canvas is fully visible above the stage, with pointer events off. The building and 3D dock words change before paint, without an empty fade or a word-arrival delay.
 
 | At | What happens |
 |---|---|
-| 0 | The dock says "The spine in 3D." with the helper for the films actually used. The view control and the primary are held: their room is kept, so the words do not move when they arrive, but they wait unseen until the move ends |
-| 0 to 220 | Every film caption fades, the bending films' with the others. The vertebra names, and the bending films' outlines, left on "Build the 3D spine". Front's and Side's outlines remain on their walls and travel with them |
-| 0 to 640 | Side swings on its inner edge to stand at a right angle to Front. Its frame keeps its height on the page, its top and bottom level with Front's. Over the same 640, eased alike, its picture glides from the tile's crop to Side's own rows at Front's top and bottom heights, with the same middle across: an even zoom and pan, never a stretch. Past the film's own pixels the wall is black. Over the same 640 both walls' corners ease from the tile's rounding to 1.5 mm |
-| 0 to 760 | The view gains depth: 42° towards the readable Side wall, elevation 12°, scale 0.95 and perspective 0.6. The fold stays in place, with a drop of 4 |
+| 0 | The step marker moves to 3D. The dock says "The spine in 3D." with the helper for the films actually used. The view control waits until the move ends |
+| 0 to 220 | Front and Side captions fade. The vertebra names have left at the hand-over frame. Outlines remain on the film walls and travel with them |
+| 0 to 760 | With two fitted views, the front and side films open to the left and right from their actual rectangles. Both face the reader. The view turns 26°, with 9° elevation and 0.7 perspective. A single Front uses 36°, 12° elevation and 0.6 perspective |
 | 0 to 640; 30 to 670 | Bending left, then Bending right, travel to their rail places |
-| 0 to 3600 | The view drifts 6° towards Front, carried in from nothing by the stand |
-| 660 + 66 × i | Vertebra i begins in the fixed order below. Its outlines lift together and threads start from the projections of its first points on each film |
-| A vertebra's own 0 to 200 | Threads grow square to the films towards the two first points on the fitted bone's surface |
+| 760 to 3140 | Hold the camera still during assembly. Centre the projected point cloud and leave clearance on both sides of its widest span. Reduce the scale only where needed to fit the curve between the films |
+| 660 + 66 × i | Vertebra i begins in the order below. On a paired view the upper and lower endplate midpoints on each film anchor the two threads for that level. A film with no outline at that level contributes no thread |
+| A vertebra’s own 0 to 200 | Paired threads reach the first points of the corresponding fitted bone |
 | Its own 185 | The two first points appear. Each point fades in over 110 and settles from 1.7 times size over 260 |
 | Its own 230 to 520 | Remaining points spread along the bone from the nearer first point, with fixed timing variation up to 26 either way |
 | Its own 300 to 520 | Threads fade away |
@@ -1294,30 +1231,29 @@ The move waits until the page's films are still: no card, no film easing or glid
 | Its own 600 to 1120 | Front alone: the bone, formed flat on its outline, rises square out of the film to where the fit stands it. See below |
 | 2520 + 24 × i | Each bone begins its faces in the same order, taking 440. Faces grow out from the first points and close inward from the lines |
 | A bone's fill start + 100 to + 360 | Its points and lines fade as the faces arrive |
-| 2900 to 4000 | The page glow fades in |
+| 2900 to 4000 | The page glow widens |
 | 3140 to 4000 | The view settles to the resting three-quarter view |
-| 3200 and 3260 | Front, then Side, travel to their rail boxes over 720 each, sinking 380 mm back behind the spine. Their crops ease to the rail's whole-film crop, and their corners to the rail film's rounding, 10, so the rail film takes over with the same corners. The outline lift eases away from 3200 to 3520 |
-| 3360 to 3500 | Every bone has its faces, so the walls' outlines have told their part (outlines, then points, then bones) and leave over a leave's 140. The walls land clean |
+| 3200 and 3260 | Front, then Side, travel to their rail boxes over 720 each, sinking 380 mm back behind the spine. Their crops ease to the rail's whole-film crop. The outline lift eases away from 3200 to 3520 |
 | 3440 to 3960 | The shadow arrives last of the spine's effects |
-| 3580 to 3860, then 60 apart | The panel, heading and first row start together. Remaining rows, notes and action follow 60 apart, each over 280; none starts later than 4060, so every arrival has finished by 4340 |
-| 3980 to 4120 | Both walls have landed in their rail boxes. The normal rail viewers take over from them, in place, with no outlines, as at rest. Nothing is taken away when the move ends |
-| 4360 | The move ends. Temporary walls and formation drawing clear, and the ordinary panel styles take over unchanged. The held view control arrives in its kept room with `--appear`, a fade and a small rise, and the spine can be turned |
+| 3580 to 3860, then 60 apart | The panel, heading and first row start together. Remaining rows, notes and action are scheduled 60 apart. Each is scheduled for 280, but later arrivals are cut short when the move ends at 4020 |
+| 3870 to 4010 | The normal rail viewers take over from the travelling walls, in place |
+| 4020 | The move ends. Temporary walls and formation drawing clear. Any unfinished panel arrivals are cut short: their inline fade and rise clear, and the ordinary panel styles take over. The view control appears and the spine can be turned |
 
 The order, with i starting at zero: T9, T3, L2, T6, T12, T1, L4, T8, T4, L1, T10, L5, T2, T7, L3, T5, T11. A missing fitted bone is not invented. Points and lines change from white over a film to ink over the page, pixel by pixel.
 
-Front alone uses the same clock, without a Side wall. The wall stands 30 mm behind the fitted bounds. The view turns 36°, with its pivot 0.42 of the way from the wall towards the spine; elevation, scale, depth and drift stay the same. With no second film to fix its depth, each bone forms where it was found: its points and lines start pressed flat onto the wall, over its outline, so the turned view shows them on the film's own vertebra. From its own 600 the bone rises square out of the film over 520, eased in and out, to where the fit stands it, and has arrived before its faces begin. Its threads run from the outline to the two first points as it rises, so they are whole from the start of the rise and grow only with it; they fade over 220 once it has arrived.
+Front alone uses the same clock. A side image excluded from the fit goes straight to the rail as a reference. The Front wall stands 30 mm behind the fitted bounds. The view turns 36° about a pivot 0.42 of the way from the film towards the spine, then holds still. Each bone forms flat on its outline. From its own 600 the bone rises from the film over 520 and reaches its fitted position before its faces arrive.
 
 An earlier mesh-first timeline remains selectable through `MOVE_TIMELINE` in `app/src/bench/three/move/move.ts`.
 
 Enter that no control owns, or a pointer press away from the step control, finishes the move at once. The pointer press is consumed. Step controls keep their ordinary action. A resize or a changed motion preference finishes the move too.
 
-Reduced motion uses two `--dur-fade` halves of 160 each. The films fade out during the first half as Find left them, in their boxes and with Find's outlines at Find's weight; the spine stays hidden. At the half-way point the films jump to their rail boxes and the spine is whole in its resting view. The films, spine and panel fade in over the second half. There are no standing walls, threads, growing points, lines or faces.
+Reduced motion uses two `--dur-fade` halves of 160 each. The films fade out during the first half; the spine stays hidden. At the half-way point the films jump to their rail boxes and the spine is whole in its resting view. The films, spine and panel fade in over the second half. There are no standing walls, threads, growing points, lines or faces.
 
 ### Back to Find, and back to Films
 
 | When | What happens |
 |---|---|
-| Leaving 3D | The spine and panel fade out in 140. The films fade out in 160, take their destination boxes, then fade in over 160. The glow fades out |
+| Leaving 3D | The spine and panel fade out in 140. The films fade out in 160, take their destination boxes, then fade in over 160. The glow narrows |
 | Films and Find change between one another | Present films travel in 640, delayed 40 per place in film order: Front 0, Side 40, Bending left 80, Bending right 120. Missing films keep their place in that stagger. Find restores the found framing over 800 |
 | Back to Find | Names return after 200 and outlines after 320. The dock returns to found |
 | Back to Films | The outlines fade out in 140 and the start sentence returns after 160. A running find stops at once; its drawing clears after 140, once the layer has faded |
@@ -1327,7 +1263,7 @@ Reduced motion uses two `--dur-fade` halves of 160 each. The films fade out duri
 | At | What happens |
 |---|---|
 | 0 | The trust note closes. Films, spine and panel fade out over 240 |
-| 260 | The case resets without movement. The empty places return. The dock says "Add the four films." |
+| 260 | The case resets without movement. The empty places return. The dock says "Add your X-rays." |
 
 ### The comparison. Settled
 
@@ -1385,7 +1321,7 @@ The way in is "Place screws and rods" after the 3D arrival has ended. The same s
 | Words change inside a scene of the dock | The new words fade in over 280, except the immediate building and three handoff |
 | The trust note opens | It drops 6 and grows from 0.985 over 280, from its top right corner. It closes over 140 |
 | Save case is busy | Its ring turns once per 1100 until saving ends; reduced motion leaves it still |
-| A toast shows or hides | Comes down 6 and fades in over 280; leaves in 140. Reduced motion keeps the fades and drops nothing. It stays for 4600, paused under the pointer or focus |
+| A toast shows or hides | Fades and moves 16 over 240; reduced motion makes the transition 1. It stays for 4600, paused under the pointer or focus |
 
 ### Comparing placements
 
@@ -1403,7 +1339,7 @@ The way in is "Place screws and rods" after the 3D arrival has ended. The same s
 |---|---|
 | Plain | Everyday words. Use the same verbs as the buttons |
 | Calm | Say what is true. No praise, no alarm |
-| Short | One sentence and one helper line. A button usually has two to four words and starts with a verb. View names, load stops and Back, More and Next name their view or action. All estimates names the sheet section; Stop ends the run. Named exceptions: "Done", "Measurements", "Back to the films", "Back to 3D" and "Back to the placement" name a destination; "Looks right" confirms a check. "The names are one too high", "The names are one too low" and "Leave the side film out" spell out the Side review choice, even when longer |
+| Short | One sentence and one helper line where possible. A button names its action or destination. A direction choice gives the amount by which the original names are off |
 | Sentence case | Capitals only where a sentence or a name needs one |
 | Never | Exclamation marks, emoji, marketing lines, "please", "oops" |
 
@@ -1415,7 +1351,7 @@ The tables cover Films, Find, 3D, the first placement and its load calculation. 
 
 | Where | String |
 |---|---|
-| Browser tab and bar | Spine Workbench |
+| Browser tab and bar | ModeL4 |
 | Steps | Films |
 | Steps | Find |
 | Steps | 3D |
@@ -1426,7 +1362,6 @@ The tables cover Films, Find, 3D, the first placement and its load calculation. 
 | Trust note credit | Bone shapes: BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International. |
 | Trust note, one blocked attempt | The browser blocked 1 attempt to reach outside the app. Nothing was sent. |
 | Trust note, several blocked attempts | The browser blocked 2 attempts to reach outside the app. Nothing was sent. |
-| Notice at every moment | A preview with error bands, not a prediction. Not a medical device. |
 | Engine failed, helper | Reload the page to try again. |
 | Engine failed, in the dock: the failing fault's title with a full stop; one example | The engine could not start. |
 | Bar, quiet action | Save case |
@@ -1441,16 +1376,16 @@ The tables cover Films, Find, 3D, the first placement and its load calculation. 
 
 | Moment | Where | String |
 |---|---|---|
-| Films | Start sentence | Turn four X-rays into a spine you can measure. |
+| Films | Start sentence | Build a 3D spine from X-rays. |
 | Films | Film name | Front |
 | Films | Film name | Side |
 | Films | Film name | Bending left |
 | Films | Film name | Bending right |
-| Films | Empty, dock sentence | Add the four films. |
+| Films | Empty, dock sentence | Add your X-rays. |
 | Films | Quiet action | Use the sample case |
-| Films | Quiet action, local case | Use the real sample case |
-| Films | Local case, dock sentence | Getting the real sample case ready… |
-| Films | Local case, helper | Real films of one patient, kept on this machine. |
+| Films | Quiet action, local case | Load sample X-rays |
+| Films | Local case, dock sentence | Opening sample X-rays… |
+| Films | Local case, helper | Matched views from one patient. |
 | Films, Find, 3D; Place sheet notes | Local film credit | Films: {credit} |
 | Films | Quiet action | Use a sample film |
 | Films | Quiet action | Next sample film |
@@ -1493,6 +1428,7 @@ The tables cover Films, Find, 3D, the first placement and its load calculation. 
 |---|---|---|
 | Find | Step | Find |
 | Find | Running, dock sentence | Finding the spine… |
+| Find | Refinement | Locating vertebral corners |
 | Find | Primary action | Build the 3D spine |
 | Find | Found, helper | All of them look right. |
 | Find | Review, helper | Check its outline on both films. |
@@ -1545,18 +1481,38 @@ The tables cover Films, Find, 3D, the first placement and its load calculation. 
 | Films and Find | Capability waiting, helper | Checking whether the side finder is available… |
 | Films and Find | Capability failed, helper | The side film is kept, but it cannot be searched here. |
 | Films and Find | Opening unavailable, helper | Add this film again before searching it. |
-| Films and Find | Found, check sentence | Five outlines on the side film. Check all five and their names. |
+| Films and Find | Side only | 5 outlines on the side film. |
+| Films and Find | Side only, singular | 1 outline on the side film. |
+| Films and Find | Review | Check the side outlines and their names. |
 | Films and Find | Review, names note | Names are estimates. Check where L1 is. |
 | Films and Find | Side alone, helper | A 3D spine needs a front film. |
 | Films and Find | Side in, dock sentence | The Side film is in. |
 | Films and Find | Side search wait, helper | Searching the Side film. |
 | Films and Find | Search failed, sentence | No spine was found on the Side film. |
 | Films and Find | Search failed, sentence | The Side film could not be searched. |
-| Films and Find | Review, secondary action | Looks right |
-| Films and Find | Review, quiet action | The names are one too high |
-| Films and Find | Review, quiet action | The names are one too low |
-| Films and Find | Review, quiet action | Leave the side film out |
-| Films and Find | Review section, spoken name | Review the side film |
+| Films and Find | Side excluded from search | Side · Reference |
+| Films and Find | Open review | Review side |
+| Films and Find | Review heading | Check the side film. |
+| Films and Find | Review helper | Check the outlines and the position of L1. |
+| Films and Find | Both views | Names are estimates. Check T1 and the side outlines. |
+| Films and Find | Review control | Side label correction |
+| Films and Find | Reset labels | As found |
+| Films and Find | Correction | One too high |
+| Films and Find | Correction | One too low |
+| Films and Find | Close | Back |
+| Films and Find | Remove a view | Leave side out |
+| Films and Find | Approval | Looks right |
+| Find | Evidence | Reading image detail |
+| Find | Curve | Tracing the spine |
+| Find | Strip | Following the curve |
+| Find | Chain | Matching vertebral endplates |
+| Find | Naming | Identifying levels |
+| Find | Confidence | Checking the outlines |
+| Find | Replay, count | Showing vertebral outlines |
+| Place | Legend | Relative load |
+| Place | Load scale | Median load relative to the peak for each type of part. |
+| Place | Ranked list | Most loaded anchors |
+| Place | Side label | Side on front film |
 
 **3D and comparison**
 
@@ -2078,7 +2034,7 @@ The examples below use engine-supplied counts, population and sample text.
 | Subject | Rule | Where it stands |
 |---|---|---|
 | Contrast | Reading text is 4.5 to 1 or more. Rings, lines and marks that carry meaning are 3 to 1 or more | Text on the page and on glass passes: the weakest is `--ink-2` on the glow, 5.7. A dial's words have no track under them: `--ink-2` on thin glass over the glow is 6.3. The focus ring is 3.9 on white and 3.4 on the glow. Without a casing, names and outlines on film fail on the sample films. With their built casings, they pass on the measured sample films: see Marks on film, below |
-| Colour alone | A state is never shown by colour alone | Needs a look: amber, and the dock names the vertebrae. Each such outline also says "needs a look" when read aloud. Pointed at: blue, with its name beside it on the large films and in the chip on the spine. Current step or view: the darker word, `--ink`, and `aria-current`, with the pink marker under it. Pink is never the only sign. Disabled: faint, and the `disabled` attribute |
+| Colour alone | Give every state a second cue | Outlines include a spoken review state. A marker identifies the current step. The load key has ranked levels, sides and percentages. Progress is both a count and a set of positions |
 | Keyboard order | Follow the mounted parts | Steps that can be pressed, Save case when shown, trust badge, then the stage and dock. Films has four place buttons in film order. Side radios and review buttons take native focus. In 3D the measurement rows and Start over precede rail-film buttons and dock views; that stage takes no focus. In Place the stage takes focus before the dock; rail films are pictures and hide during placement comparison. An open Place sheet keeps Tab inside |
 | Saving focus | Keep the button while its press is carried out | Busy uses `aria-busy` and `aria-disabled`, without native `disabled`, so Save case keeps its focus and size and ignores further presses. Its ring stands still under reduced motion |
 | Toast announcements | Say what changed without taking focus | A separate status line speaks the current toast. Save and reopen confirmations have no focusable action |
@@ -2087,7 +2043,7 @@ The examples below use engine-supplied counts, population and sample text.
 | Focus | Visible for keyboard focus | The default ring is 2 of `--accent`, 2 out. Measurement rows use a 4 offset and corner 4; the Place stage uses a 4 inward offset. Keyboard focus only. The trust note takes focus when it opens, so that its name is read aloud; it is not a control and wears no ring |
 | Read aloud. Settled | Each state is spoken once | A line in the dock that is not shown holds the sentence and the helper of the scene that is on. The count and the bar are left out of it: a count that changes seventeen times is not read seventeen times. A line cut short on screen by an ellipsis is still read whole |
 | Out of sight, out of reach. Settled | What cannot be seen does not answer the pointer or a screen reader | Outside Find the ordinary outline layer hides after its fade; formation, linked rail marks and comparison make their own visible marks available. An outline not yet found, and every casing, is left out |
-| Reduced motion | Fades only | The find keeps its reveal clock, without a scanner, pins, jitter or drawing strokes: each outline fades in. Formation uses two 160 fades and the resting spine. Named views jump and a hand release never glides. A waiting meter uses a still wash and the busy Save ring stands still. The earlier toast transition shortens to 1 while its 4600 stay remains. Place’s arrival is one fade; a changed load drawing fades out, changes at the middle and fades back in. System and app preferences get the same answers |
+| Reduced motion | Fades only | Find omits the sampling canvas, reveals all outlines together and keeps its stage announcements. Formation fades between films and the completed spine |
 | 3D keyboard | The built controls work without a pointer | Rail films answer Enter and Space. Measurements rows take focus and tint their levels; Front, Side and Top are buttons. Escape closes comparison and the narrow sheet. The canvas itself has no keyboard turning, zooming or bone selection |
 | 3D sheet focus | The heading takes focus on open | The spine is inert and the rail hidden behind it. Escape and an outside press close it. Focus returns to Measurements if it was still in the sheet. Tab is not trapped |
 | Place stage | One focused stage walks the returned parts | Its blue focus outline has a 4 inward offset. Up and Down walk parts, keeping the same side between anchors; Left and Right cross to the other anchor at that level or the other rod. Enter keeps a pedicle or rod open with its controls; on an end it opens Why here. Shift with Up or Down moves a selected end by one fitted level. With no selection Enter opens the upper end’s Why here. Keyboard selection stays until actual pointer movement. Escape while an end is held cancels its preview and sends no rebuild on release. Otherwise Escape clears a chip first, then selection and review when the stage owns the key |
@@ -2132,24 +2088,24 @@ Comparison uses the same single stage stop and native dock measure control. Colu
 
 ## 10. What would make it look cheap
 
-- A second black button on screen, or any coloured button.
+- More than one primary action competing for attention.
 - A disabled button standing in for a step that does not exist.
 - Glass on a film, glass on glass, or a glass card in the middle of the stage.
-- A glow whose edge can be seen, or any gradient with colour in it.
-- A fourth colour. Blue or amber used because it looks nice. Pink anywhere but the mark's offset bar and a dial's marker.
+- An abrupt colour boundary in the background.
+- Decorative scan lines, drifting markers or a percentage that guesses how much work remains.
 - Lines on film thicker than 1.5, with drop shadows, or as filled boxes. Names in pills or boxes. A casing darker or wider than its line needs.
 - A film dimmed, tinted or otherwise changed so that the marks on it read better.
 - A film cropped or stretched to fill its tile. Light on the black beside a film.
 - A number without its band.
 - A film or a spine that appears from nowhere. A scene that cross-fades where it could travel.
 - Bounce or overshoot. A spinner or idle movement outside the named work states in section 4.
-- The bar and the dock at different widths, or their words starting at different places, outside the named Place exception in principle 7.
+- A dock that shifts sideways as its helper changes. Side review and Place may use extra width for their controls.
 - A corner that is not in the Shape table. A pressable part whose corner is not its block, or that is a full pill.
 - Weight 700. All-capitals labels. Text under 11.
-- A shadow on anything but a film, glass, or the ground under the spine. A shadow under glass darker than 10%.
+- A heavy shadow or conspicuous rim competing with the image.
 - A grid, axes, a floor or a box around the spine.
 - Icons in tinted circles, or an icon where a word would do.
-- A third line of helper text, or a sentence that wraps in the dock. A helper may take two lines at every moment, still in the middle of the dock; Place also allows wrapping loaded words and scrollable review text, and its narrow dock has fixed rows.
+- Two lines of helper text, or a sentence that wraps in the dock, outside Place. Place allows two helper lines, wrapping loaded words and scrollable review text; its narrow dock has fixed rows.
 
 ## 11. Keeping this current
 
@@ -2179,20 +2135,11 @@ grep -nE '#[0-9a-fA-F]{3,8}\b|rgba?\(|[0-9.]+(px|ms|em|rem|vw|vh)\b' app/src/loo
 
 ## 12. Decisions log
 
-- **3 December 2026 — Outlines leave the move into 3D at their own weight, and never all at once.** On "Build the 3D spine" the bending films' thin outlines turned thick and filled, rode to the rail and vanished as the move ended; for one frame each of those films was drawn small in its new box; and Front's and Side's outlines were taken from the rail in the move's last frame. The bending outlines now leave with the names, quickly and thin, and those films reach the rail clean. A film given a new box is drawn at that size in the same frame. The walls keep their outlines while the points and bones form, and let them go over 140 from 3360, before they land, so the rail films that take over carry none. The tiles take their 3D outlines at the hand-over, unseen, not in the move's last frame. Under reduced motion the films were put in their rail boxes, scaled up, as the fade began, so their outlines thickened, and the tiles' own fade trailed the move's and caught up at the half; they now fade out as Find left them, and change boxes at the half.
-- **3 December 2026 — The dock keeps a held control's room.** At the end of the move into 3D the view control and the primary arrived and the helper rewrapped under them. A scene can now hold its controls: laid out from the start, unseen and inert until they arrive, so the words are placed once.
-- **3 December 2026 — 900 wide or less, the 3D dock takes Place's rows.** In one row the words, the view control, "Measurements" and the primary crowded each other. The dock now stacks them as Place does and grows by `--dock-rows`; the rail, the sheet, the resting spine and the glow keep clear of the rows, and Place's clearance fit reserves them from the start, so the spine no longer grows while a placement is worked out and shrinks when it lands.
-- **3 December 2026 — The walls land with the rail's corners and the page's outlines.** At the hand-back the walls kept 1.5 mm corners and drew their outlines their own way, so the swap to the rail films showed. Flying, a wall's corner now eases to the rail film's 10, and its outlines take the page's widths, casing and colours.
-- **3 December 2026 — The move into 3D starts its clock on a frame that comes in time.** Its first frames upload the films and build the shaders, and ran 250 to 300 just after the words changed, so the move began with a jump. The opening frame now stays, under "Building the 3D spine…", until a frame comes within 34 or 1000 have passed; then the words change and the clock starts. No frame of the move itself is longer than 17.
-- **3 December 2026 — "Looks right" on the Side review card is the smaller secondary.** At full size it stood taller than the quiet buttons beside it. The Side facing card's radios also lose their own margin, so they line up with the question.
-- **3 December 2026 — Films to 3D hands over without a jump.** At the hand-over the Side film dropped and, for a moment, showed twice: its wall stood at the fitted film's heights while Find framed Side on its own, and the page films came back before the walls had landed. The Side wall now starts on its tile's rectangle with the tile's crop and rounding, the tiles having let their shadows go, and only its picture re-registers to Front's heights while it swings. The Side review card lies over the tile's foot, arrives with a fade and rise, and leaves quickly on "Build the 3D spine" with the names and a review's dimming; the move waits for the page's films to be still. The walls take the outlines as Find showed them, since Find's own stop showing once it is left. The rail films take over only after both walls land, every panel arrival finishes, and the move lasts 4360 rather than 4020.
-- **3 December 2026 — The glow is sized from the frame, and only 3D and Place have it.** It was sized from the window, so in 3D the panel cut it 12 to 20 levels above the page, and in Films and Find the quiet glow showed only in the gaps between films, as slivers 14 to 17 levels darker than the page beside them. Now one oval sits midway between the bar and the dock and is sized from the room to the panel (or the rail, 900 wide or less), the bar and the dock, with a blur a quarter of that room, so it is within 1 level of the page at the panel and rail and 2 at the bar and dock at every size. A broad pool round the films could not stay even across them and still fade before the window's edge at 700 wide, so Films and Find have none. `--glow-quiet` and the six quiet and wide sizes are gone; `--glow-room-x`, `--glow-room-y`, `--glow-blur`, `--glow-w` and `--glow-h` are new.
-- **3 December 2026 — A dock's helper may take two lines at every moment.** One line cut most helpers short in a narrow window. Two lines still sit in the middle of the 72 dock, so the dock keeps its size; a third line ends in an ellipsis.
-- **3 December 2026 — A panel or sheet that scrolls fades its words at an edge with more.** A line cut in half by the panel's edge read as a fault. Each block of words is masked, not the glass, driven by the scroll, so nothing fades when nothing scrolls, and nothing fades in a browser without scroll-driven animation.
-- **3 December 2026 — The toast is glass, under the bar.** It was the last part on the earlier tokens, and at the foot of the frame it sat under the dock and covered the notice. It is now built like the trust badge on dense glass, opens where the trust note does, and moves as the note does.
-- **3 December 2026 — In 3D the film credit sits between the stage and the dock.** At 12 above the dock it reached 6 into the resting stage, under the panel's corner in a window 1100 wide and against the last rail film at 640. It now sits in the middle of the 24 below the stage.
-- **3 December 2026 — The placed dock is never narrower than the bar.** Its widening rule kept 16 inside a frame that already keeps 16, so in a window under 784 wide it was up to 32 narrower than the bar and the notice.
-- **3 December 2026 — The search is shown while it happens; its answer lands as pins, then lines.** The find used to wait for the answer, then send a soft band down each film over 4400 and draw each outline smoothly as the band passed: a second, pretend scan that looked put on. Now a thin white scanner sweeps each film only while the engine is really searching it, a third named work state, and is gone when the answer lands. The vertebrae then land at once, top to bottom, about 110 a level with a seeded wobble: each as four pins that appear a few pixels off and jump onto their corners, then four edges snapped in from pin to pin, then the outline closes and is named. It is quick and a little uneven on purpose, the way a detection reads. Every time is seeded, so a find lands the same way twice. From "Find the spine" to the found sentence went from about 8.3 seconds to about 5.8 with all four films. The bending films' small outlines are thinner (`--mark-small`) and unfilled, so they read one by one. `--light-in` and `--light-out` are gone; `--dur-scan`, `--delay-scan`, `--stagger-scan`, `--dur-edge`, `--scan-line`, `--scan-stroke`, `--mark-pin`, `--mark-pin-casing` and `--mark-small` are new.
+- **19 December 2026 — The dock closes the page.** Remove the standing preview sentence beneath it to keep the lower edge clear. The engine version remains available to screen readers.
+
+- **19 December 2026 — ModeL4.** Four solid rounded bars replace the three outlined and blue bars. The count echoes the 4 in the name, and the two middle bars shift in opposite directions to suggest a double curve. Ink keeps the mark distinct from the blue controls. The compact header and browser tab carry the same symbol.
+
+- **19 December 2026 — Show where each reading came from.** A continuous progress bar implied a speed the finder cannot know. Show its real stage and response cells, then reveal local film detail in groups and count the visible levels. Side review lives below the films to keep the lowest levels visible. Hold the 3D camera during assembly and connect only marked levels. Blue identifies the active control and provisional marks. Wait for the last group to show names and amber review marks together. Keep the seven simple blocks on each empty film. Rank relative load at the matching anchors so colour is only one way to read it.
 - **15 November 2026 — The room goes back to cool blue, and the product's own colour is hot pink.** This undoes part of the Melon line below: the warm glow and the warmed greys are set aside, because the cool blue room is the identity and reads as calmer. The glow, the page, the soft greys and `--glass-solid` are as they were before 14 November. Melon goes, and one solid hot pink, `--pink` `#ff3d8f`, takes its two small places: a dial's marker, named melon in the lines below, and the mark's offset bar, with the favicon's bar. `--melon-1`, `--melon-2`, `--melon`, `--glow-1` and `--glow-2` are gone. Pink is never a glow or a background, and never a signal. Coloured gradients are ruled out again with no exception, so the mark no longer carries a gradient of its own. Principle 6 now names pink, and the rule that melon and amber never share a shape or a place goes, because pink and amber are not alike. The dial, the block and lower glass stand.
 - **15 November 2026 — Building waits for two vertebrae.** The fit needs two levels, so a Find that kept one vertebra offered a build that could only fail, and a "Try again" that failed the same way. The button now waits, and the helper says why. With fewer than all seventeen, each bone the fit stands is still the found vertebra's own: checked on three real front films with only some levels kept, every bone's body landed on its own outline within 5 film pixels and never on a neighbour's.
 - **14 November 2026 — On Front alone, a bone forms on its outline and then rises.** Formed where the fit stands it, in front of a wall 30 mm behind the spine and seen from 36° round, every bone came out well to one side of the vertebra it was found from, on a real film often by more than a vertebra's width. Formed flat on the film and then lifted square out of it, each bone is seen on its own vertebra first, and its threads show where it went. With Side as well a bone cannot lie on both films, so it still forms where their threads cross.

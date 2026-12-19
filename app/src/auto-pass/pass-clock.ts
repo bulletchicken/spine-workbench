@@ -9,9 +9,8 @@
 // there too. Skip goes as far as the data allows, and keeps going as more
 // arrives, until it reaches the end.
 //
-// Under reduced motion there is no travelling light: playing steps
-// through the end of each beat, then the end of the pass, 750 ms apart,
-// whatever the speed.
+// With reduced motion, show the end of each beat and then the end of
+// the pass, 750 ms apart, whatever the speed.
 //
 // A time, a step or a count that is not a finite number moves nothing.
 

@@ -1,4 +1,4 @@
-/* Spine Workbench: tokens.
+/* ModeL4: tokens.
    Every value the interface uses, by name. components.css uses these names and nothing else.
    DESIGN.md at the root of the repository says what each value is for.
    Change a value here, then follow "Keeping this current" in DESIGN.md. */
@@ -8,28 +8,26 @@
   /* ---------- Colour: the page ---------- */
 
   --page: #fff;                                  /* the page */
-  --page-soft: #f6f7f9;                          /* the foot of the page */
-  --page-wash-1: #fcfcfd;                        /* two steps between them, so the wash starts without a line */
-  --page-wash-2: #f9fafb;
-  --page-wash: linear-gradient(var(--page) 52%, var(--page-wash-1) 72%, var(--page-wash-2) 86%, var(--page-soft));
-  --glow: #e9f0f9;                               /* the one soft glow behind the spine */
+  --page-soft: #edf0f5;                          /* the foot of the page */
+  --page-wash-1: #fafbfc;                        /* two steps between them, so the wash starts without a line */
+  --page-wash-2: #f3f5f8;
+  --page-wash: linear-gradient(148deg, var(--page-wash-1), var(--page-wash-2) 60%, var(--page-soft));
+  --glow: #e1e8f3;                               /* the one soft glow behind the spine */
+  --glow-quiet: rgba(225, 232, 243, 0.4);        /* the same glow, quieter, behind the films */
 
   /* ---------- Colour: ink ---------- */
 
-  --ink: #0d0d0d;                                /* main text, the primary button */
-  --ink-2: #5d5d5d;                              /* second text: helpers, names, quiet buttons */
-  --ink-3: #8f8f8f;                              /* words on a disabled primary button. Not for reading text */
-  --ink-faint: rgba(13, 13, 13, 0.3);            /* a step not yet reached; the drawing in an empty place */
-  --ink-faint-hover: rgba(13, 13, 13, 0.44);     /* that drawing when pointed at, and while its film is being read */
-  --ink-hover: #2e2e2e;                          /* the primary button when pointed at */
-  --ink-pressed: #000;                           /* the primary button when pressed */
-  --on-ink: #fff;                                /* words on the primary button */
+  --ink: #111927;                                /* main text */
+  --ink-2: #4d596b;                              /* second text: helpers, names, quiet buttons */
+  --ink-3: #798397;                              /* words on a disabled primary button. Not for reading text */
+  --ink-faint: rgba(17, 25, 39, 0.38);            /* a step not yet reached; the drawing in an empty place */
+  --ink-faint-hover: rgba(17, 25, 39, 0.6);     /* that drawing when pointed at, and while its film is being read */
 
-  --line: rgba(13, 13, 13, 0.08);                /* hairlines; the pressed fill of quiet controls */
-  --line-strong: rgba(13, 13, 13, 0.4);          /* the edge of glass when more contrast is asked for */
-  --fill: rgba(13, 13, 13, 0.04);                /* the hover fill of quiet controls; a disabled primary button */
-  --track: rgba(13, 13, 13, 0.05);               /* a chosen choice in Place's lists; the field of its age list */
-  --underline: rgba(13, 13, 13, 0.28);           /* under a text link at rest */
+  --line: rgba(25, 44, 75, 0.12);                /* hairlines; the pressed fill of quiet controls */
+  --line-strong: rgba(25, 44, 75, 0.42);          /* the edge of glass when more contrast is asked for */
+  --fill: rgba(25, 44, 75, 0.05);                /* the hover fill of quiet controls; a disabled primary button */
+  --track: rgba(25, 44, 75, 0.06);               /* a chosen choice in Place's lists; the field of its age list */
+  --underline: rgba(25, 44, 75, 0.32);           /* under a text link at rest */
   --underline-gap: 3px;                          /* from the words to that line */
 
   --soft-1: #f3f4f7;                             /* an empty film place */
@@ -46,13 +44,16 @@
 
   --look: #f5a524;                               /* "needs a look" */
   --look-fill: rgba(245, 165, 36, 0.14);         /* inside an outline that needs a look */
-  --look-pulse: rgba(245, 165, 36, 0.5);         /* the top of its one pulse when the find ends */
 
   /* ---------- Colour: the product's own ---------- */
 
-  /* A hot pink. It says where the app is, and nothing else: it is never a signal. Never words: it
-     does not read as text on white. Never a glow or a background. */
-  --pink: #ff3d8f;                               /* the marker under the chosen option of a dial, the offset bar of the product mark */
+  --brand: #1841e8;                              /* primary action and active step */
+  --brand-hover: #1136c7;
+  --brand-pressed: #0c299e;
+  --on-brand: #fff;
+  --brand-wash: #edf2ff;
+  --scan-point: #75caff;                         /* peaks and provisional coordinates on film */
+  --scan-line: #489aff;                          /* grouped outlines while the film is resolving */
 
   /* ---------- Colour: on film and in 3D ---------- */
 
@@ -61,7 +62,7 @@
   --film-edge-hover: rgba(255, 255, 255, 0.6);   /* that edge on a film in the rail when pointed at */
   --mark: rgba(255, 255, 255, 0.9);              /* the outline of a vertebra */
   --mark-fill: rgba(255, 255, 255, 0.06);        /* inside it */
-  --mark-name: rgba(255, 255, 255, 0.92);        /* its name. As built it is 0.8, with no casing */
+  --mark-name: rgba(255, 255, 255, 0.92);        /* its name, over the letter casing */
   /* The casings. Decided, being built. A casing is a mark's own shape drawn again beneath it,
      wider and dark, so the mark reads on any film. The film itself is never changed to help.
      The darker the line, the darker its casing: each keeps its line 3 to 1 even over white bone. */
@@ -69,16 +70,8 @@
   --mark-casing-look: rgba(0, 0, 0, 0.65);       /* under an amber outline */
   --mark-casing-on: rgba(0, 0, 0, 0.8);          /* under a blue outline */
   --mark-name-casing: rgba(0, 0, 0, 0.55);       /* under a name's letters */
-  /* The scanner of the find: its line, the faint trail down to the line, and the fade of both at
-     the film's two sides. The scanner is drawn in SVG in the film's own layer. An SVG paint cannot
-     read a CSS gradient, so the same stops are written out again where it is drawn. Keep them equal
-     to these two. */
-  --scan-line: rgba(255, 255, 255, 0.85);
-  --find-light: linear-gradient(rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.12));
-  --find-light-mask: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
-
   --bone: #ece7df;                               /* bone. The 3D spine keeps its own copy; keep the two equal */
-  --spine-shadow: rgba(20, 24, 32, 0.55);        /* the centre of the soft round shadow under the spine */
+  --spine-shadow: rgba(20, 32, 50, 0.38);        /* the centre of the soft round shadow under the spine */
 
   /* ---------- Type ---------- */
 
@@ -91,10 +84,11 @@
 
   --size-display: 44px;   --line-display: 48px;   --track-display: -0.025em;   /* the start sentence */
   --size-heading: 18px;   --line-heading: 24px;   --track-heading: -0.01em;    /* the dock's sentence, a panel's title */
-  --size-body: 15px;      --line-body: 22px;                                   /* body, the primary button, the product name */
+  --track-brand: -0.05em;                                                      /* ModeL4 wordmark */
+  --size-body: 15px;      --line-body: 22px;                                   /* body and the primary button */
   --size-small: 13px;     --line-small: 18px;                                  /* helpers, quiet controls */
   --line-row: 20px;                                                            /* a measurement's name: 13 on 20 */
-  --size-caption: 12px;   --line-caption: 16px;   --track-caption: 0.01em;     /* film names, the notice, small print */
+  --size-caption: 12px;   --line-caption: 16px;   --track-caption: 0.01em;     /* film names and small print */
   --size-value: 16px;     --line-value: 20px;                                  /* a measurement's value, mono */
   --line-chip: 24px;                                                           /* the name chip: 12 on 24, mono */
   --size-mark: 11px;                                                           /* a vertebra's name on film. The smallest text */
@@ -116,7 +110,7 @@
   /* ---------- Space ---------- */
 
   /* The scale: steps of 4. Every distance that places a part on the page is one of these,
-     except the two noted under Layout (the notice and the name chip). */
+     except the name chip noted under Layout. */
   --space-4: 4px;
   --space-8: 8px;
   --space-12: 12px;
@@ -136,23 +130,23 @@
   /* Named distances that are on neither. */
   --primary-pad: 22px;                           /* each side of the primary button's words */
   --panel-list-top: 18px;                        /* between the panel's title and its first row */
-  --brand-gap: 7px;                              /* from the product mark's box to the product's name */
+  --brand-gap: 4px;                              /* from the product mark's box to the product's name */
 
   /* ---------- Shape ---------- */
 
   --r-hair: 2px;                                 /* the progress bar, a dial's marker */
   --r-text: 4px;                                 /* the focus ring's corner on a text link */
-  --r-small: 10px;                               /* a film in the rail */
-  --r-medium: 14px;                              /* the two bending films while they are tucked beside the others */
-  --r-large: 20px;                               /* a film tile, an empty place */
-  --r-xlarge: 28px;                              /* the measurements panel, the trust note, sheets */
-  --block: 0.36;                                 /* a pressable part's corner, as a share of its height: every button, each option of a dial, the badge, the chip, the bar, the dock. It is a bar of the product mark: 1.25 on 3.5 */
+  --r-small: 6px;                               /* a film in the rail */
+  --r-medium: 9px;                              /* the two bending films while they are tucked beside the others */
+  --r-large: 13px;                               /* a film tile, an empty place */
+  --r-xlarge: 16px;                              /* the measurements panel, the trust note, sheets */
+  --block: 0.2;                                 /* a pressable part's corner, as a share of its height: every button, each option of a dial, the badge, the chip, the bar, the dock. */
 
   --hairline: 1px;                               /* every hairline, the edge of glass, the lit edge inside a tile */
 
   /* ---------- Depth ---------- */
 
-  --shadow-film: 0 1px 2px rgba(0, 0, 0, 0.06), 0 18px 40px -14px rgba(0, 0, 0, 0.26);     /* layer 2: a film tile */
+  --shadow-film: 0 1px 3px rgba(18, 27, 44, 0.1), 0 12px 24px -14px rgba(18, 27, 44, 0.25);     /* layer 2: a film tile */
   /* The shadow of layer 3 is part of the glass recipe below. */
 
   /* Layers, back to front. */
@@ -165,13 +159,13 @@
   /* ---------- Glass ---------- */
 
   /* One recipe, four thicknesses. Thicker when it carries more text or may sit over a film. */
-  --glass-thin: rgba(255, 255, 255, 0.66);       /* the bar, the dock */
-  --glass-regular: rgba(255, 255, 255, 0.72);    /* the measurements panel */
-  --glass-thick: rgba(255, 255, 255, 0.8);       /* the name chip */
-  --glass-dense: rgba(255, 255, 255, 0.88);      /* the trust note, which may open over a film */
-  --glass-blur: blur(24px) saturate(180%);
-  --glass-border: var(--hairline) solid rgba(255, 255, 255, 0.7);
-  --glass-shadow: 0 0 0 1px rgba(13, 13, 13, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 6px 18px -6px rgba(0, 0, 0, 0.1);   /* close under it, so glass sits low on the page */
+  --glass-thin: rgba(255, 255, 255, 0.9);       /* the bar, the dock */
+  --glass-regular: rgba(255, 255, 255, 0.94);    /* the measurements panel */
+  --glass-thick: rgba(255, 255, 255, 0.96);       /* the name chip */
+  --glass-dense: rgba(255, 255, 255, 0.98);      /* the trust note, which may open over a film */
+  --glass-blur: blur(16px);
+  --glass-border: var(--hairline) solid var(--line);
+  --glass-shadow: 0 1px 2px rgba(25, 44, 75, 0.035), 0 5px 14px -8px rgba(25, 44, 75, 0.12);   /* close under it, so glass sits low on the page */
   --glass-solid: #fbfbfc;                        /* what glass becomes when transparency is reduced */
 
   /* ---------- Focus ---------- */
@@ -187,17 +181,13 @@
   --mark-stroke: 1.5px;                          /* outlines on film; the ring of a place while files are held */
   --mark-casing-stroke: 3.5px;                   /* Decided, being built: the casing beneath an outline. 1 shows at each side of the line */
   --mark-name-casing-stroke: 3px;                /* Decided, being built: the casing under a name. Half of it, 1.5, shows around each letter */
-  --mark-small: 0.6;                             /* outlines and casings on a bending film's small tile, as a share of the two above */
-  --mark-pin: 2px;                               /* the radius of a pin while a vertebra lands */
-  --mark-pin-casing: 3px;                        /* and of the dark dot under it: 1 shows all round */
-  --scan-stroke: 1px;                            /* the scanner's line */
 
   /* ---------- Sizes of parts ---------- */
 
   --chip-h: 26px;
   --step-w: 60px;        --step-h: 28px;         /* one option of the step control */
   --view-w: 64px;        --view-h: 36px;         /* one option of the view control */
-  --marker-w: 16px;      --marker-h: 3px;        /* the pink marker under the chosen option of a dial */
+  --marker-w: 24px;      --marker-h: 2px;        /* the blue marker under the chosen option of a dial */
   --badge-h: 32px;
   --quiet-h: 36px;
   --primary-h: 44px;                             /* also the secondary button */
@@ -217,7 +207,7 @@
 
   /* ---------- Layout ---------- */
 
-  --col-max: 720px;                              /* the bar and the dock share one width */
+  --col-max: 800px;                              /* the bar and the dock share one width */
   --inset: 24px;                                 /* where their words start */
   --bar-top: 16px;
   --bar-cols: 1fr auto 1fr;                      /* the bar's three columns: name, steps, badge. The side ones are equal, so the steps sit in the middle */
@@ -225,22 +215,16 @@
   --note-top: 72px;                              /* the trust note: 8 under the bar */
   --note-w: 312px;                               /* the trust note, as a popover under its badge */
   --stage-top: 88px;
+  --stage-caption-room: 0px;                     /* measured only when the sample has a credit */
   --stage-bottom: 140px;
   --dock-bottom: 44px;
-  --dock-rows: calc(var(--line-body) + 2 * var(--line-small) + var(--view-h) + 2 * var(--space-2) + var(--primary-h) + 2 * var(--space-6) + 2 * (var(--space-12) + var(--hairline)) - var(--dock-h));   /* how much taller the dock stands when it stacks its rows, 900 wide or less: the words, the view control, the buttons. The rail, the sheet, the spine and the glow keep clear of them */
-  --notice-bottom: 14px;                         /* a half step: one of two placing distances off the scale */
   --spine-top: 48px;                             /* the 3D canvas starts behind the bar */
   --spine-trim: 160px;                           /* and is this much shorter than the frame: it ends just under the dock's top edge */
-  /* The glow is sized from the frame, not the window: it sits on the frame's centre line, midway
-     between the bar and the dock, and has faded to the page before the panel's inner edge, the bar
-     and the dock. The oval stops twice its blur short of the panel and one and a half short of the
-     bar and the dock. */
-  --glow-y: calc(50% + (var(--bar-top) + var(--bar-h) - var(--dock-bottom) - var(--dock-h)) / 2);   /* its centre, from the top of the window */
-  --glow-room-x: calc(var(--frame-w) / 2 - var(--panel-w));   /* from the centre line to the panel. To the rail in a window 900 wide or less: see Smaller windows */
-  --glow-room-y: calc((var(--frame-h) - var(--bar-top) - var(--bar-h) - var(--dock-bottom) - var(--dock-h)) / 2);   /* from its centre to the bar, and to the dock */
-  --glow-blur: calc(var(--glow-room-x) / 4);
-  --glow-w: calc(2 * var(--glow-room-x) - 4 * var(--glow-blur));
-  --glow-h: calc(2 * var(--glow-room-y) - 3 * var(--glow-blur));
+  --glow-y: 46%;                                 /* the glow's centre, from the top of the window */
+  --glow-w-quiet: 40%;   --glow-h-quiet: 42%;    /* the quiet glow behind the films: an oval this share of the window */
+  --glow-blur-quiet: 80px;
+  --glow-w-wide: 50%;    --glow-h-wide: 56%;     /* the wider glow behind the spine */
+  --glow-blur-wide: 100px;
 
   /* The rest of this group is read by script, which works out where each film sits. */
   --films: 4;                                    /* how many films there are. The first tile sits above the next */
@@ -255,10 +239,8 @@
   --tuck-gap: 12px;                              /* between the two tucked bending films */
   --rail-h: 132px;                               /* a film in the rail */
   --rail-gap: 12px;
-  --film-h: 1300;                                /* film pixels: how tall the film is that --name-room, --light-h and --light-edge are written for */
+  --film-h: 1300;                                /* film pixels: the height used to scale --name-room */
   --name-room: 24;                               /* film pixels: the view is nudged right to leave room for the names */
-  --light-h: 56;                                 /* film pixels: how long the scanner's trail is */
-  --light-edge: 60;                              /* film pixels: the run of the vertebrae landing starts this far above T1 and ends this far below L5 */
   /* A film pixel is not one size across films. On a film of another height, script scales each of
      the three by that film's own height over --film-h. */
   --chip-dx: 14px;                               /* the name chip, from the pointer. 14 is a half step: the other placing distance off the scale */
@@ -289,7 +271,7 @@
   --ease-quick: cubic-bezier(0.2, 0, 0, 1);      /* hover and press */
   --ease-fade: ease;                             /* plain fades */
   --ease-meter: ease-out;                        /* the progress bar */
-  --ease-pulse: ease-in-out;                     /* the one pulse of an outline that needs a look */
+  --ease-pulse: ease-in-out;                     /* long waits for non-finder work */
 
   --dur-quick: 140ms;                            /* hover, press, anything leaving */
   --dur-appear: 280ms;                           /* anything arriving; a dial's marker sliding */
@@ -308,16 +290,13 @@
   --dur-rise: 420ms;                             /* the stage on first paint; the spine fading up */
   --dur-land: 520ms;                             /* a film landing; the primary button becoming ready */
   --dur-view: 600ms;                             /* the camera moving to another view */
-  --dur-draw: 620ms;                             /* an outline drawing itself */
   --dur-push: 800ms;                             /* a film pushing in, or easing back, inside its tile */
   --dur-slow: 900ms;                             /* the glow changing; a landing film easing back to size */
-  --dur-pulse: 1400ms;                           /* the pulse of the outlines that need a look. It peaks 35% of the way through */
-  --dur-scan: 1600ms;                            /* one sweep of the scanner down a film while it is searched */
-  --delay-scan: 200ms;                           /* a search waits this long before its scanner shows */
-  --stagger-scan: 230ms;                         /* between the films' scanners, so they do not sweep in step */
-  --dur-light-lead: 240ms;                       /* after the answer lands, before the first vertebra's run starts */
-  --dur-light: 2000ms;                           /* the run of the vertebrae landing, top to bottom */
-  --dur-edge: 80ms;                              /* an edge snapping in between two pins */
+  --dur-pulse: 1400ms;                           /* waiting on a meter without new readings */
+  --dur-locate: 500ms;                           /* first look at the response map */
+  --dur-crop: 600ms;                             /* open film detail before each group appears */
+  --dur-corners: 210ms;                          /* final corner points before their outline */
+  --dur-refine: 2960ms;                          /* maximum span for reading the batches of outlines */
   --dur-hold: 560ms;                             /* after the last vertebra, and after "Looks right" */
   --dur-saved: 1800ms;                           /* how long "Saved on this device" stays */
 
@@ -354,20 +333,15 @@
   --dim: 0.3;                                    /* the other outlines during review */
 }
 
-/* Script reads the dock's rows as a length, to keep the 3D rail and the resting spine clear of them. */
-@property --dock-rows { syntax: "<length>"; inherits: true; initial-value: 0px; }
-
 /* ---------- Smaller windows ---------- */
 
 /* 900 wide or less: the frame keeps less margin, so the films, the bar and the dock have the room,
-   and the dock's sentence steps down to body, medium, so every scene fits on one line. The
-   measurements wait behind a button, so the glow reaches across to the rail. */
+   and the dock's sentence steps down to body, medium, so every scene fits on one line. */
 @media (max-width: 900px) {
   :root {
     --frame-margin: 16px;
     --type-say: var(--type-body-medium);
     --track-say: 0;
-    --glow-room-x: calc(var(--frame-w) / 2 - var(--rail-h) * var(--tile-aspect));
   }
 }
 
@@ -420,7 +394,7 @@
 }
 
 /* Less motion: fades only. Nothing rises, drops, grows or shrinks. components.css turns off the
-   rest: travelling films, outlines that draw themselves, the light, the sliding marker. */
+   rest: travelling films and the sliding marker. */
 @media (prefers-reduced-motion: reduce) {
   :root {
     --rise: 0px;

@@ -5,7 +5,7 @@ import type { AcceptedSpine } from '@/view-state/spine-build';
 import { currentStep } from '@/view-state/current-step';
 import { threeState } from '@/view-state/three-state';
 import { Spine3D, type Spine3DHandle } from '@/spine-3d/view/Spine3D';
-import { restingView as fittedRestingView } from './resting-view';
+import { followViewport, restingView as fittedRestingView } from './resting-view';
 import type { ViewName } from '@/spine-3d/looking/named-views';
 import { useKey } from '@/building-blocks/keyboard/use-key';
 import { usePageState } from '@/look-and-feel/page-state';
@@ -62,7 +62,7 @@ function Drawing({ accepted, filmDriver, placing = false }: { accepted: Accepted
   const restingView = (name: ViewName = 'three-quarter') => {
     const stage = handle.current?.stage(), part = root.current;
     if (stage == null || part === null) return null;
-    return fittedRestingView(stage, part, name, true);
+    return fittedRestingView(stage, part, name);
   };
   const latestRest = useRef(restingView);
   useLayoutEffect(() => { latestRest.current = restingView; });
@@ -81,7 +81,7 @@ function Drawing({ accepted, filmDriver, placing = false }: { accepted: Accepted
     if (!accepted.movePending || filmDriver == null || filmDriver.moment !== 'three' || stage == null || spine == null || canvas == null || host == null || stageElement == null) return;
     threeState.getState().move(true);
     const glow = host.closest('.app-frame')?.querySelector<HTMLElement>('.glow');
-    const made = createMove({ stage, spine, films: filmDriver, canvas, host, stageElement, restView: () => latestRest.current() ?? stage.namedView('three-quarter'), ...(glow == null ? {} : { glow }), arrivalParts: () => [...stageElement.querySelectorAll<HTMLElement>('.panel, .panel h2, .panel .measures li, .panel > .m-about, .panel-note, .panel-acts')], started: () => { threeState.getState().warmed(); }, done: () => { accepted.movePending = false; threeState.getState().move(false); } });
+    const made = createMove({ stage, spine, films: filmDriver, canvas, host, stageElement, restView: () => latestRest.current() ?? stage.namedView('three-quarter'), ...(glow == null ? {} : { glow }), arrivalParts: () => [...stageElement.querySelectorAll<HTMLElement>('.panel, .panel h2, .panel .measures li, .panel-note, .panel-acts')], done: () => { accepted.movePending = false; threeState.getState().move(false); } });
     move.current = made; made.play();
     return () => { if (currentStep.getState().slug !== 'three') accepted.movePending = false; made.dispose(); move.current = null; threeState.getState().move(false); };
   }, [accepted, filmDriver]);
@@ -97,6 +97,11 @@ function Drawing({ accepted, filmDriver, placing = false }: { accepted: Accepted
     origin.current = document.querySelector<HTMLElement>(`.tile[data-place="${compared}"]`);
     return compareFilm(filmDriver, on, canvas);
   }, [accepted, compared, filmDriver, moving, placing]);
+  useLayoutEffect(() => {
+    const on = handle.current, stage = on?.stage(), surface = root.current;
+    if (placing || moving || compared !== null || on === null || stage == null || surface === null) return;
+    return followViewport(on, stage, surface, chosen ?? 'three-quarter');
+  }, [accepted, chosen, compared, moving, placing]);
   useEffect(() => { if (!placing && chosen !== null) handle.current?.lookFrom(latestRest.current(chosen) ?? chosen); }, [chosen, placing]);
   return <div ref={root} className="three-stage" tabIndex={placing ? 0 : undefined} aria-label={placing ? PLACE_WORDS.stage : undefined} data-place={placing || undefined} data-testid="three-stage" data-state={moving ? 'moving' : 'settled'} data-compared={compared ?? undefined} inert={sheet || placing && placeSheet} onPointerMove={(event) => {
       if(placing){if(placeState.getState().keyboard)placeState.setState({keyboard:false});return;}

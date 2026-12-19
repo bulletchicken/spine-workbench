@@ -1,12 +1,10 @@
 // The frame's own words: the top bar, the case's saved state, undo and
-// redo, the Save case button and the status line. The standing claim in
-// the status line is not here: it is the approved notice in
-// preview-notice.ts, used word for word.
+// redo, the Save case button and the status line.
 
 import type { ActionRecord } from '@/case-state/action-record';
 
 export const SHELL_WORDS = {
-  appName: 'Spine Workbench',
+  appName: 'ModeL4',
 
   // What each region of the frame is called when it is spoken.
   stepsLabel: 'Steps',

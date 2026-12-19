@@ -11,7 +11,7 @@ async function expectedStory(): Promise<StandInStory> {
 
 describe('picking the engine in development', () => {
   it.each(['', '?slow', '?engine=stand-in'])('hands the stand-in over for %j', async (address) => {
-    const engine = await pickEngine(address);
+    const engine = await pickEngine(address, false);
     try {
       expect((await engine.info()).engineVersion).toBe('stand-in');
     } finally {
@@ -21,7 +21,7 @@ describe('picking the engine in development', () => {
 
   it('tells the sample case’s story when there is one, and its own until then', async () => {
     const story = await expectedStory();
-    const engine = await pickEngine('');
+    const engine = await pickEngine('?engine=stand-in');
     try {
       const opened = await engine.openFilm('front', story.films.front.file, null);
       expect(opened.facts).toEqual(story.films.front.facts);

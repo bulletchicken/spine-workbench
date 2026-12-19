@@ -16,11 +16,11 @@ import { useCaseSheetOpen } from '@/view-state/case-sheet-open';
 import { useCurrentStep } from '@/view-state/current-step';
 import { useDockNow } from '@/view-state/dock-now';
 import { usePreferences } from '@/view-state/preferences';
+import { PREVIEW_NOTICE } from '@/words/preview-notice';
 import { faultWords } from '@/words/faults';
 import { SHELL_WORDS } from '@/words/shell';
 import './AppFrame.css';
 import { SpineHost } from './spine-host';
-import { PreviewNotice } from './PreviewNotice';
 import { stepOnScreen } from './rail-steps';
 import { findRoomParts, type RoomParts } from './room-parts';
 import { stepAttribute } from './step-attribute';
@@ -62,7 +62,7 @@ interface AppFrameProps {
   parts?: RoomParts;
 }
 
-/** The one stage, with a fixed bar, dock and notice inside the centred frame. */
+/** The one stage, with a fixed bar and dock inside the centred frame. */
 export function AppFrame({ steps = FOUND_STEPS, parts = FOUND_PARTS }: AppFrameProps) {
   const { slug } = useCurrentStep();
   const onScreen = stepOnScreen(steps, slug);
@@ -92,7 +92,12 @@ export function AppFrame({ steps = FOUND_STEPS, parts = FOUND_PARTS }: AppFrameP
           {OpeningCase === null ? screen : <OpeningCase>{screen}</OpeningCase>}
           <LiveDock engine={engine} />
         </LitStandsDown>
-        <PreviewNotice engine={engine} />
+        <p className="notice" title={PREVIEW_NOTICE.full}>{PREVIEW_NOTICE.short}</p>
+        <span className="spoken-only" data-testid="engine-status" data-status={engine.status}>
+          {engine.status === 'ready' && (
+            <>{SHELL_WORDS.engineVersion} <span data-testid="engine-version">{engine.info.engineVersion}</span></>
+          )}
+        </span>
         <Toasts marks={{ done: <Check strokeWidth="var(--icon-stroke)" />, note: <Info strokeWidth="var(--icon-stroke)" /> }} />
         </SpineHost>
       </div>

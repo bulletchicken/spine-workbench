@@ -243,14 +243,14 @@ export function faultWords(code: ErrorCode): FaultWords {
       );
     case 'case-wrong-format':
       return words(
-        'This is not a Spine Workbench case',
+        'This is not a ModeL4 case',
         'The file is a zip, but not one this app saved.',
         'Choose a .spinecase file saved by this app.',
       );
     case 'case-newer-version':
       return words(
         'Made by a newer version',
-        'This case was saved by a newer version of Spine Workbench than this one.',
+        'This case was saved by a newer version of ModeL4 than this one.',
         'Open it in the newer version.',
       );
     case 'case-unknown-field':

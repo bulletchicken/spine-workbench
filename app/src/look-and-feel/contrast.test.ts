@@ -108,7 +108,7 @@ describe('on the page', () => {
   });
 
   it('sets the words on the primary button at 7:1 or more, under the pointer and pressed too', () => {
-    for (const face of ['--ink', '--ink-hover', '--ink-pressed']) expect(contrast(solid('--on-ink'), solid(face)), face).toBeGreaterThanOrEqual(7);
+    for (const face of ['--brand', '--brand-hover', '--brand-pressed']) expect(contrast(solid('--on-brand'), solid(face)), face).toBeGreaterThanOrEqual(7);
   });
 
   it('draws the accent at 3:1 or more on the page, for the ring and the meter, and 4.5:1 on a film', () => {
@@ -116,9 +116,9 @@ describe('on the page', () => {
     expect(contrast(solid('--accent'), FILM)).toBeGreaterThanOrEqual(4.5);
   });
 
-  it('draws pink at 3:1 or more as a mark: on white, and on the thin glass over the glow its marks sit on', () => {
-    expect(contrast(solid('--pink'), PAGE)).toBeGreaterThanOrEqual(3);
-    expect(contrast(solid('--pink'), solid('--glass-thin', '--glow'))).toBeGreaterThanOrEqual(3);
+  it('draws blue at 3:1 or more as a mark: on white, and on the thin glass over the glow its marks sit on', () => {
+    expect(contrast(solid('--brand'), PAGE)).toBeGreaterThanOrEqual(3);
+    expect(contrast(solid('--brand'), solid('--glass-thin', '--glow'))).toBeGreaterThanOrEqual(3);
   });
 });
 

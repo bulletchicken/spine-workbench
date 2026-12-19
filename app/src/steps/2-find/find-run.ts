@@ -7,7 +7,7 @@ import { caseStore } from '@/case-state/case-store';
 import { filmPixels } from '@/case-state/film-pixels';
 import { FILM_KINDS, marksOf } from '@/case-state/selectors';
 import { motionMode, SYSTEM_ASKS_FOR_REDUCED } from '@/choreography/reduced-motion';
-import { durationOnPage, numberOnPage } from '@/choreography/timing';
+import { durationOnPage } from '@/choreography/timing';
 import { EngineFailure, type EngineClient } from '@/engine-room/engine-client';
 import { compareLevels, type CaseFileV1, type FilmKind } from '@/shapes';
 import { currentStep } from '@/view-state/current-step';
@@ -15,6 +15,7 @@ import { findState } from '@/view-state/find-state';
 import { fitSources } from '@/view-state/fit-sources';
 import { preferences } from '@/view-state/preferences';
 import { selection } from '@/view-state/selection';
+import { liveScan } from '@/auto-pass/live-scan';
 import { searchShare } from './search-progress';
 
 interface Run { controller: AbortController; leaveStep(): void; leaveClock(): void }
@@ -43,6 +44,7 @@ function cancelClear() {
 
 function stop(afterFade = false) {
   cancelClear();
+  liveScan.clear();
   const was = active;
   active = null;
   was?.leaveStep();
@@ -108,7 +110,8 @@ async function search(engine: EngineClient, run: Run, only?: readonly FilmKind[]
       sideFinder,
     }, {
       signal: run.controller.signal,
-      onProgress: (progress) => { if (active === run) findState.getState().progress(searchShare(progress, films.length === 1 && films[0]?.kind === 'front')); },
+      ...(!reduced && { onFrame: (frame) => { if (active === run) liveScan.receive(frame); } }),
+      onProgress: (progress) => { if (active === run) findState.getState().progress(searchShare(progress, films.length === 1 && films[0]?.kind === 'front'), progress.stage); },
     });
     if (active !== run) return;
     const currentMarks = result.marks.filter((marks) => films.some((film) => film.kind === marks.film) && openings[marks.film] === filmPixels.getState().openings[marks.film]);
@@ -119,8 +122,7 @@ async function search(engine: EngineClient, run: Run, only?: readonly FilmKind[]
     if (!kept.some((marks) => (marks.film === 'front' || marks.film === 'side') && marks.vertebrae.length > 0)) { showWhatIsFound(); return; }
     const sideResult = kept.find((m) => m.film === 'side');
     if (sideResult !== undefined) findState.getState().sideResult(sideResult);
-    const sizes = Object.fromEntries(caseStore.getState().case.films.map((film) => [film.kind, { width: film.image.width, height: film.image.height }]));
-    const plan = revealPlan(kept, sizes, { height: numberOnPage('--light-h'), edge: numberOnPage('--light-edge'), filmHeight: numberOnPage('--film-h') });
+    const plan = revealPlan(kept);
     if (plan === null) {
       findState.getState().failed('pass-no-spine-found');
       return;
@@ -128,11 +130,16 @@ async function search(engine: EngineClient, run: Run, only?: readonly FilmKind[]
     await wait(Math.max(0, flight - (performance.now() - began)), run.controller.signal);
     if (active !== run) return;
     findState.getState().replaying();
-    findReplay.getState().start(plan, { lead: durationOnPage('--dur-light-lead'), travel: durationOnPage('--dur-light'), hold: durationOnPage('--dur-hold') });
+    const fade = durationOnPage('--dur-fade');
+    findReplay.getState().start(plan, reduced
+      ? { lead: fade, travel: 0, hold: fade }
+      : { lead: durationOnPage('--dur-locate'), travel: durationOnPage('--dur-refine'), hold: 2 * fade });
   } catch (error) {
     if (active !== run || !(error instanceof EngineFailure) || error.error.code === 'pass-cancelled') return;
     findReplay.getState().clear();
     findState.getState().failed(error.error.code);
+  } finally {
+    if (active === run && !findReplay.getState().playing) liveScan.clear();
   }
 }
 
@@ -144,7 +151,10 @@ export const findRun = {
     active = run;
     run.leaveStep = currentStep.subscribe((state) => { if (state.slug !== 'find' && active === run) stop(true); });
     run.leaveClock = findReplay.subscribe((state, was) => {
-      if (active === run && was.playing && !state.playing && state.allShown) findState.getState().found();
+      if (active === run && was.playing && !state.playing) {
+        liveScan.clear();
+        if (state.allShown) findState.getState().found();
+      }
     });
     void search(engine, run, only);
   },

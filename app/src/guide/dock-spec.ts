@@ -12,6 +12,7 @@ export type DockHelper =
   | { kind: 'words'; words: DockWords }
   | { kind: 'look'; words: string }
   | { kind: 'meter'; share: number; words: string }
+  | { kind: 'levels'; words: string; slots: readonly boolean[]; count: string; shown: number }
   | { kind: 'count'; count: string; spoken: string; share: number; words?: string };
 
 interface DockBase {
@@ -22,8 +23,6 @@ interface DockBase {
 }
 
 export interface DockSpec extends DockBase {
-  /** The controls are laid out, so the words beside them are placed once, but have not arrived: unseen and inert. */
-  held?: boolean;
   focus?: 'primary' | 'quiet' | 'chosen-stop';
   primary?: DockAction & { disabled?: boolean };
   secondary?: DockAction;

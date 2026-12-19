@@ -32,11 +32,7 @@ mod commands {
 type Outcome = Result<(), Box<dyn Error>>;
 
 #[derive(Parser)]
-#[command(
-    name = "spine",
-    version,
-    about = "The Spine Workbench engine, natively."
-)]
+#[command(name = "spine", version, about = "The ModeL4 engine, natively.")]
 struct Cli {
     #[command(subcommand)]
     command: Command,

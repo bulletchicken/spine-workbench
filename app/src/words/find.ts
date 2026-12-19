@@ -1,8 +1,19 @@
-import type { Level } from '@/shapes';
+import type { Level, Stage } from '@/shapes';
+
+export const SCAN_WORDS: Record<Stage, string> = {
+  evidence: 'Reading image detail',
+  'centre-line': 'Tracing the spine',
+  strip: 'Following the curve',
+  chain: 'Matching vertebral endplates',
+  naming: 'Identifying levels',
+  confidence: 'Checking the outlines',
+};
 
 export const FIND_WORDS = {
   stepName: 'Find',
   finding: 'Finding the spine…',
+  locating: 'Locating vertebral corners',
+  outlining: 'Showing vertebral outlines',
   count: (shown: number, total: number) => `${String(shown)} of ${String(total)}`,
   buildTheSpine: 'Build the 3D spine',
   found: (n: number) => `${String(n)} ${n === 1 ? 'vertebra' : 'vertebrae'} found.`,

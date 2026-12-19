@@ -22,12 +22,105 @@
 [data-motion='reduced'] .meter.waiting { background: var(--accent-fill); }
 [data-motion='reduced'] .meter.waiting::after { display: none; }
 
-/* Controls that have not arrived yet (data-held) keep their room, so the words beside them are laid out
-   once and never move, but are unseen, out of reach and still. Their arrival starts when the hold ends. */
-.dock .scene.on[data-held] > :not(.say) { visibility: hidden; animation: none; }
-
 /* Building and 3D hand their sentence over before paint, without an empty fade. */
 .dock .scene.on:is([data-scene="building"], [data-scene="three"]) { transition: none; }
 .dock .scene.on:is([data-scene="building"], [data-scene="three"]) .say { transform: none; transition: none; }
 .dock .scene.on:is([data-scene="building"], [data-scene="three"]) [data-fresh] { animation: none; }
 .dock:has(.scene.on:is([data-scene="building"], [data-scene="three"])) .scene:not(.on) { transition: none; }
+
+.dock [data-scene="add"] .quiet { background: var(--brand-wash); color: var(--brand); }
+.dock [data-scene="add"] .quiet:hover { background: color-mix(in srgb, var(--brand) 12%, var(--page)); }
+.dock [data-scene="finding"] .primary:disabled { display: none; }
+.dock [data-scene="finding"] [data-fresh] { animation: none; }
+.level-count {
+  display: flex; align-items: center; gap: var(--space-16);
+  margin-inline-end: var(--space-12); font: var(--type-small-medium);
+}
+.level-count .num { min-width: 8ch; text-align: end; }
+.level-slots { display: flex; gap: var(--space-4); }
+.level-slots i { width: var(--space-6); height: var(--space-16); background: var(--line); border-radius: var(--r-hair); }
+.level-slots [data-shown] { background: var(--brand); }
+@media (width < 640px) {
+  .dock [data-scene="finding"].scene.on { flex-wrap: nowrap; }
+  .level-count { flex-direction: column; gap: var(--space-4); align-items: end; margin-inline-end: var(--space-4); }
+  .level-slots { gap: var(--space-2); }
+  .level-slots i { width: var(--space-4); height: var(--space-12); }
+}
+/* Label choices stay below the films so all five side outlines remain visible. */
+.frame > .dock:has(.scene.on .side-names) {
+  width: min(100%, calc(var(--col-max) + var(--space-60) * 4));
+}
+.seg.side-names { --w: calc(var(--view-w) + var(--space-40)); --h: var(--space-40); }
+.dock [data-scene="review"]:has(.side-names) > .side-names { order: 1; }
+.dock [data-scene="review"]:has(.side-names) > .quiet, .dock [data-scene="review"]:has(.side-names) > .primary { order: 2; }
+.dock [data-scene="found"] .say p { white-space: normal; }
+@media (width < 1020px) {
+  .frame > .dock:has(.scene.on .side-names), .frame > .dock:has([data-scene="found"].on) {
+    height: auto; min-height: var(--dock-h); padding-block: var(--space-12);
+  }
+  .dock [data-scene="review"].on:has(.side-names), .dock [data-scene="found"].on { flex-wrap: wrap; }
+  .dock [data-scene="review"].on:has(.side-names) .say, .dock [data-scene="found"].on .say { flex-basis: 100%; }
+  .dock [data-scene="review"].on:has(.side-names) .primary, .dock [data-scene="found"].on .primary { margin-left: auto; }
+}
+@media (width < 710px) {
+  .dock [data-scene="review"].on .side-names { flex-basis: 100%; --w: calc((100% - 2 * var(--space-2)) / 3); }
+  .dock [data-scene="review"].on .side-names::before { transform: translateX(calc(var(--at) * 100%)); }
+  .dock [data-scene="review"].on:has(.side-names) .say p { white-space: normal; }
+  .dock [data-scene="found"].on .quiet { padding-inline: var(--space-4); }
+}
+.frame > .dock:has([data-scene="three"].on) {
+  width: min(100%, calc(var(--col-max) + var(--panel-w)));
+  min-height: var(--dock-h); height: auto; padding-block: var(--space-12);
+}
+.dock [data-scene="three"] .say p { white-space: normal; }
+.dock .scene:not(.on) { position: absolute; inset-inline: var(--space-16); }
+@media (width <= 900px) {
+  .dock [data-scene="three"].on { flex-wrap: wrap; justify-content: space-between; }
+  .dock [data-scene="three"] .say { flex-basis: 100%; }
+}
+@media (width < 640px) {
+  .frame > .dock:has(.scene.on) { height: auto; min-height: var(--dock-h); width: 100%; padding: var(--space-12); border-radius: var(--r-large); }
+  .dock .scene.on { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-6); }
+  .dock .scene.on .say { flex-basis: 100%; padding: var(--space-4); }
+  .dock .scene.on .say :is(h2,p) { white-space: normal; max-height: none; }
+  .dock .scene.on :is(.primary, .secondary, .quiet) { padding-inline: var(--space-10); font: var(--type-small-medium); }
+  .dock [data-scene="three"].on .views { order: -1; flex-basis: 100%; --w: calc((100% - 2 * var(--space-2)) / 3); }
+  .dock [data-scene="three"].on .say { order: -2; }
+  .dock [data-scene="three"].on .views::before { transform: translateX(calc(var(--at, 0) * 100%)); }
+  .frame > .dock [data-scene="place"].scene.on { display: flex; }
+  .frame > .dock [data-scene="place"].scene.on > .seg { order: -1; }
+  .frame > .dock [data-scene="place"].scene.on .say { order: -2; }
+  .frame > .dock [data-scene="place"].scene.on > .primary { margin-left: auto; }
+  .frame > .dock [data-scene="place"].scene.on > .quiet { padding-inline: var(--space-6); }
+  .frame > .dock [data-scene="place"].scene.on:has(.comparison-measures) > .quiet { padding-inline: var(--space-4); }
+  .frame > .dock .scene.on:has(.place-review) { max-height: calc(100vh * .55); overflow: auto; }
+}
+
+@media (510px <= width <= 900px) and (height < 520px) {
+  .app-frame .frame > .dock .scene.on {
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-4);
+  }
+  .app-frame .dock .scene.on .say { flex-basis: 100%; padding: var(--space-4); order: -2; }
+  .app-frame .dock .scene.on .say :is(h2, p) { white-space: normal; max-height: none; }
+  .app-frame .dock .scene.on > :is(.primary, .secondary, .quiet) {
+    font: var(--type-small-medium); height: var(--quiet-h); padding-inline: var(--space-6);
+  }
+  .app-frame .dock .scene.on > .primary { margin-left: auto; }
+  .app-frame .dock .scene.on > .seg {
+    order: -1; flex-basis: 100%; --h: var(--quiet-h);
+    --w: calc((100% - 2 * var(--space-2)) / var(--options));
+  }
+  .app-frame .dock .scene.on > .seg::before { transform: translateX(calc(var(--at) * 100%)); }
+  .app-frame .dock .scene.on .seg button { font: var(--type-caption); }
+  .app-frame .dock .scene.on .level-count { flex-direction: column; gap: var(--space-6); align-items: start; }
+  .app-frame .dock .scene.on .level-count .num { text-align: start; }
+  .app-frame .dock .scene.on .place-review { max-height: none; }
+  .app-frame .dock .scene.on .say p { font: var(--type-caption); }
+  .app-frame .dock .scene.on .say { padding-block: 0; }
+  .app-frame .dock .scene.on .seg.side-names button { font-size: var(--size-mark); }
+}
+
+/* Keep stacked actions the same width when the sample link takes a row. */
+@media (width < 360px), (510px <= width < 760px) and (height < 520px) {
+  .app-frame .dock [data-scene="add"].on > :is(.button, .primary) { width: 100%; }
+}

@@ -74,7 +74,7 @@ describe('the words never claim', () => {
   });
 
   it('allows the approved notice word for word, and nothing near it', () => {
-    expect(claimsIn(`export const n = '${PREVIEW_NOTICE.short}';`)).toEqual([]);
+    expect(claimsIn(`export const n = '${PREVIEW_NOTICE.full}';`)).toEqual([]);
     expect(claimsIn("export const n = 'A preview, and a medical device.';")).not.toEqual([]);
   });
 });

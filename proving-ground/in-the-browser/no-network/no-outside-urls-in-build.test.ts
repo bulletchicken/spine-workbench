@@ -17,6 +17,7 @@ const citedIn = (evidence: string, addresses: readonly string[]): Record<string,
   );
 
 const REVIEWED: Record<string, string> = {
+  'https://doi.org/10.1186/s13013-018-0169-8': 'attribution for the published radiographs in sample-credits.txt, never fetched',
   'http://www.w3.org/2000/svg': 'the SVG namespace: React creates SVG elements in it; the favicon declares it',
   'http://www.w3.org/1999/xlink': 'the XLink namespace for SVG attributes, in React DOM',
   'http://www.w3.org/1998/Math/MathML': 'the MathML namespace, in React DOM',

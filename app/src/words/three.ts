@@ -6,6 +6,7 @@ export const THREE_WORDS = {
   comparison: (kind: FilmKind) => `${FILM_NAMES[kind]} film beside the spine.`,
   compareHelper: 'Point at a vertebra to see it on both.', bendHelper: 'Shown beside the standing spine.',
   stepName: '3D',
+  assumptions: 'Ranges and assumptions',
   building: 'Building the 3D spine…',
   failed: 'The 3D spine did not finish building.',
   retry: 'Try again',

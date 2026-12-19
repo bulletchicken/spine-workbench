@@ -16,11 +16,7 @@ import { startOver } from '../start-over';
 import { useSpineReadings } from './use-spine-readings';
 import './measurements.css';
 const subscribeWidth = (listen: () => void) => { window.addEventListener('resize', listen); return () => { window.removeEventListener('resize', listen); }; };
-// The breakpoint is a fixed token, read once it is there: reading it on every render restyles the page
-// there and then, as the 3D move ends.
-let narrowWidth = 0;
-const narrowBelow = () => narrowWidth || (narrowWidth = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--break-narrow-w')) || 0) || 900;
-export function useNarrowThree() { return useSyncExternalStore(subscribeWidth, () => window.innerWidth <= narrowBelow()); }
+export function useNarrowThree() { return useSyncExternalStore(subscribeWidth, () => window.innerWidth <= (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--break-narrow-w')) || 900)); }
 export function Measurements({ accepted }: { accepted: AcceptedSpine }) {
   const state = useSpineReadings(accepted);
   const engine = useEngine();
@@ -60,13 +56,13 @@ export function Measurements({ accepted }: { accepted: AcceptedSpine }) {
       onPointerEnter={() => { if (!focused.current) threeState.getState().light(row.levels); }} onPointerLeave={() => { if (!focused.current) threeState.getState().light([]); }}>
       <span className="m-name">{row.name}</span><span className="m-value num">{row.value}<span className="m-band">{row.band}</span></span><span className="m-about">{row.about}</span>
     </li>)}</ul>{state.view.reasons.map((reason) => <p className="m-about" key={reason}>{reason}</p>)}</>}
-    <div className="panel-note">
+    <details className="panel-note"><summary>{THREE_WORDS.assumptions}</summary>
       {state.phase === 'ready' && state.view.notes.map((note) => <p key={note}>{note}</p>)}
       <p>{GENERIC_BONES_NOTE}</p>
       {accepted.fit.sideFilm !== null && <p>{SAME_SPINE_NOTE}</p>}
       {(accepted.fit.frontFilm.facingAssumed || accepted.fit.sideFilm?.facingAssumed === true) && <p>{ASSUMED_FACING_NOTE}</p>}
       {accepted.input.front.marks.naming.flags.includes('estimated') && <p>{FIND_WORDS.estimated}</p>}
-    </div>
+    </details>
     <div className="panel-acts"><Button look="text" onPress={() => { void startOver(engine); }}>{FILMS_WORDS.startOver}</Button></div>
   </aside>;
 }

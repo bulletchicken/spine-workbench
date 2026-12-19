@@ -205,7 +205,7 @@ unchanged. Metadata confirmation does not turn into numerical verification.
 No citation is reconstructed from memory.
 The project-assumptions entry is not a publication and has no paper identifier.
 
-- `project-assumptions` — Spine Workbench (2026). Placement and load bench assumptions. journal not recorded. No publication identifier supplied. [own-inference; secondary]; n = not given. No measured population; explicit project choices and calculations.
+- `project-assumptions` — ModeL4 (2026). Placement and load bench assumptions. journal not recorded. No publication identifier supplied. [own-inference; secondary]; n = not given. No measured population; explicit project choices and calculations.
 
 - `tachi-2021` — Tachi H, Kato K, Abe Y, Kokabu T, Yamada K, Iwasaki N, Sudo H (2021). Surgical Outcome Prediction Using a Four-Dimensional Planning Simulation System With Finite Element Analysis Incorporating Pre-bent Rods in Adolescent Idiopathic Scoliosis: Simulation for Spatiotemporal Anatomical Correction Technique. Front Bioeng Biotechnol 9:746902. PMID 34712654; DOI 10.3389/fbioe.2021.746902; PMCID PMC8546212. [peer-reviewed; full-text]; n = 47. AIS planner comparison against postoperative CT. ([record](https://europepmc.org/abstract/MED/34712654)) Record: bibliographic record and read status.
 

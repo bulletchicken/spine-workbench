@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
 import type { GalleryPage } from '@/gallery/gallery-page';
+import { SHELL_WORDS } from '@/words/shell';
 import { BrandMark } from './BrandMark';
 import './look-and-feel.gallery.css';
 
@@ -12,7 +13,7 @@ const page: GalleryPage = {
       show: () => (
         <div className="brand">
           <BrandMark />
-          Spine Workbench
+          <span className="brand-name">{SHELL_WORDS.appName}</span>
         </div>
       ),
     },

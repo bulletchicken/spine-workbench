@@ -1,3 +1,4 @@
+import { Save } from 'lucide-react';
 import { useRef } from 'react';
 import { Button } from '@/building-blocks/Button';
 import { Popover } from '@/building-blocks/Popover';
@@ -33,7 +34,7 @@ export function TopBar({ rail, onGoToStep, requests, promiseOpen, onPromiseOpenC
         </div>
         <StepSwitch rail={rail} onGo={onGoToStep} />
         <div className="bar-actions">
-          {onSave !== undefined && <Button look="text" className="bar-save" onPress={onSave} busy={saving}>{SHELL_WORDS.saveCase}</Button>}
+          {onSave !== undefined && <Button look="text" className="bar-save" aria-label={SHELL_WORDS.saveCase} onPress={onSave} busy={saving}><Save aria-hidden="true" /><span>{SHELL_WORDS.saveCase}</span></Button>}
           <PromiseBadge ref={badge} open={promiseOpen} onOpenChange={onPromiseOpenChange} />
         </div>
       </header>

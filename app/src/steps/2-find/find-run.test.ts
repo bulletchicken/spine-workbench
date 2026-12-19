@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { liveScan } from '@/auto-pass/live-scan';
 import { findReplay } from '@/auto-pass/find-replay-clock';
 import { shownAt } from '@/auto-pass/find-replay';
 import { caseStore } from '@/case-state/case-store';
@@ -18,8 +19,7 @@ import { preferences } from '@/view-state/preferences';
 import { findRun } from './find-run';
 
 vi.mock('@/choreography/timing', () => ({
-  durationOnPage: (name: string) => ({ '--dur-scene': 640, '--stagger': 40, '--dur-fade': 160, '--dur-quick': 140, '--dur-light-lead': 700, '--dur-light': 4400, '--dur-hold': 560 })[name],
-  numberOnPage: (name: string) => ({ '--light-h': 200, '--light-edge': 60, '--film-h': 1300 })[name],
+  durationOnPage: (name: string) => ({ '--dur-scene': 640, '--stagger': 40, '--dur-fade': 160, '--dur-quick': 140, '--dur-locate': 500, '--dur-refine': 2960, '--dur-hold': 560 })[name],
 }));
 const story = smallStory();
 const engine = startStandInEngine({ story, scripts: { films: { openMs: 0, displayPixelsMs: 0, makeUpMs: 0 }, find: { ...DEFAULT_SCRIPTS.find, normalMs: 40, placePointsMs: 0 } } });
@@ -49,14 +49,14 @@ beforeEach(() => {
 afterEach(() => { findRun.stop(); vi.restoreAllMocks(); vi.unstubAllGlobals(); vi.useRealTimers(); });
 
 describe('running Find', () => {
-  it.each(['yours', 'sample-film', 'made-up-case'] as const)('routes %s and asks for no watch frames', async (from) => {
+  it.each(['yours', 'sample-film', 'made-up-case'] as const)('routes %s and listens to the finder while it works', async (from) => {
     filmIntake.getState().source(from);
     for (const film of caseStore.getState().case.films) filmOrigins.getState().opened(film.kind, from, filmPixels.getState().openings[film.kind]);
     const expected = result(); const called = answer(expected); findRun.start(engine);
     await vi.advanceTimersByTimeAsync(760);
     expect(called.mock.calls[0]?.[0].frontFinder).toBe(from === 'made-up-case' ? 'hand-built' : 'trained');
     expect(called.mock.calls[0]?.[0].sideFinder).toBe(from === 'made-up-case' ? 'hand-built' : 'trained');
-    expect(called.mock.calls[0]?.[1]).not.toHaveProperty('onFrame');
+    expect(called.mock.calls[0]?.[1]).toHaveProperty('onFrame', expect.any(Function));
     expect(called.mock.calls[0]?.[0].options).toEqual({ acquisition: 'unknown', population: 'adolescent', template: null });
     expect(findState.getState().phase).toBe('replaying');
     expect(caseStore.getState().case.marks).toEqual(expected.marks);
@@ -84,6 +84,7 @@ describe('running Find', () => {
     await vi.advanceTimersByTimeAsync(1);
     expect(findReplay.getState().playing).toBe(true);
     expect(called.mock.calls[0]?.[0].films.map((film) => film.kind)).toEqual(['front']);
+    expect(called.mock.calls[0]?.[1]).not.toHaveProperty('onFrame');
     expect(caseStore.getState().case.films).toHaveLength(4);
     expect(findState.getState().searched).toBe(1);
   });
@@ -186,12 +187,16 @@ describe('running Find', () => {
     });
     findRun.start(engine); await vi.advanceTimersByTimeAsync(0);
     expect(findState.getState().share).toBe(0.9);
+    expect(findState.getState().stage).toBe('evidence');
     await vi.advanceTimersByTimeAsync(760);
-    expect(called.mock.calls[0]?.[1]).not.toHaveProperty('onFrame');
+    expect(called.mock.calls[0]?.[1]).toHaveProperty('onFrame', expect.any(Function));
     const clock = findReplay.getState(); if (clock.plan === null) throw new Error('no replay');
     expect(shownAt(clock.plan, clock.times, 0).count).toBe(0);
-    expect(shownAt(clock.plan, clock.times, 2900).count).toBe(2);
+    expect(shownAt(clock.plan, clock.times, 1260).count).toBe(1);
+    expect(shownAt(clock.plan, clock.times, 1640).count).toBe(2);
+    expect(liveScan.read('front')?.bodies).toHaveLength(3);
     clock.advance(100000); expect(findState.getState().phase).toBe('found');
+    expect(liveScan.read('front')).toBeUndefined();
   });
   it('runs the dense hand-built sequence on the stand-in', async () => {
     filmIntake.getState().source('made-up-case');

@@ -12,7 +12,7 @@ const page: GalleryPage = {
   part: 'StatusLine',
   states: [
     {
-      name: 'First launch: the claim and the count',
+      name: 'First launch: the request count',
       show: () => (
         <div className="shell-gallery-foot">
           <StatusLine engine={READY} position={null} pixelSize={null} sent={0} />

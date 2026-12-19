@@ -1,11 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { smallStory } from '@/engine-room/stand-in/small-story';
 import { TEMPLATE_LEVELS, type FilmKind, type FilmMarks, type Level } from '@/shapes';
-import { replayEnds, revealPlan, shownAt, WOBBLE } from './find-replay';
+import { replayEnds, revealPlan, shownAt } from './find-replay';
 
-// The design's run: 240 after the answer lands, 2000 down the spine, then the hold.
-const times = { lead: 240, travel: 2000, hold: 560 };
-const light = { height: 56, edge: 60, filmHeight: 1300 };
+const times = { lead: 500, travel: 2960, hold: 320 };
 function marks(kind: FilmKind, levels: readonly Level[], height = 1300): FilmMarks {
   const base = smallStory().pass.marks.find((film) => film.film === kind);
   const v = base?.vertebrae[0];
@@ -13,66 +11,62 @@ function marks(kind: FilmKind, levels: readonly Level[], height = 1300): FilmMar
   return { ...base, vertebrae: levels.map((level, id) => {
     const top = (100 + id * 60) * height / 1300;
     const point = (x: number, y: number) => ({ at: [x, y] as [number, number], source: 'auto' as const, pinned: false, inferred: false });
-    return { ...v, id, level, marks: { kind: 'bending' as const, lines: { sup: [point(10, top), point(30, top)] as [ReturnType<typeof point>, ReturnType<typeof point>], inf: [point(10, top + 20), point(30, top + 20)] as [ReturnType<typeof point>, ReturnType<typeof point>] } } };
+    return { ...v, confidence: { ...v.confidence }, id, level, marks: { kind: 'bending' as const, lines: { sup: [point(10, top), point(30, top)] as [ReturnType<typeof point>, ReturnType<typeof point>], inf: [point(10, top + 20), point(30, top + 20)] as [ReturnType<typeof point>, ReturnType<typeof point>] } } };
   }) };
 }
-const SEVENTEEN = TEMPLATE_LEVELS.standard.filter((level) => level !== 'C7');
 
-describe('when the returned outlines land', () => {
-  it('lands seventeen levels top to bottom, each near its place on the run, and counts only Front', () => {
-    const plan = revealPlan([marks('front', SEVENTEEN), marks('side', SEVENTEEN)], { front: { width: 650, height: 1300 }, side: { width: 650, height: 1300 } }, light);
+describe('replaying the returned outlines', () => {
+  it('reveals equal scores in one batch and counts only Front, in anatomical order', () => {
+    const levels = TEMPLATE_LEVELS.standard.filter((level) => level !== 'C7');
+    const front = marks('front', levels);
+    const side = marks('side', ['L1', 'L2', 'L3', 'L4', 'L5']);
+    for (const v of side.vertebrae) v.confidence.score = 0;
+    const plan = revealPlan([front, side]);
     if (plan === null) throw new Error('missing plan');
-    expect(plan.counted).toHaveLength(17);
-    const shares = SEVENTEEN.map((_, i) => plan.at.get(`front:${String(i)}`) ?? Number.NaN);
-    // A middle on the run is (60 + 60 i) / 1080; each lands within 30% of a gap (60 / 1080) of it.
-    shares.forEach((share, i) => {
-      expect(Math.abs(share - (60 + 60 * i) / 1080)).toBeLessThanOrEqual(WOBBLE * 60 / 1080 + 1e-9);
-      expect(plan.at.get(`side:${String(i)}`)).toBe(share);
+    expect(plan.counted).toEqual(levels.map((_, i) => `front:${String(i)}`));
+    const last = times.lead + times.travel * plan.last;
+    const before = shownAt(plan, times, last - 1);
+    expect(before.count).toBe(0);
+    expect([...before.shown]).toEqual(side.vertebrae.map((v) => `side:${String(v.id)}`));
+    expect(shownAt(plan, times, last)).toMatchObject({ count: 17, allShown: true });
+    expect(replayEnds(plan, times)).toBe(last + times.hold);
+    expect(shownAt(plan, { ...times, travel: 0 }, times.lead)).toMatchObject({ count: 17, allShown: true });
+  });
+  it('does not sequence neighbouring scores, and holds before outlines that need review', () => {
+    const film = marks('front', ['T1', 'T2', 'T3', 'T4', 'T5']);
+    film.vertebrae.forEach((v, i) => {
+      v.confidence.score = [.65, .92, .78, .9, .76][i] ?? 0;
+      v.confidence.band = i === 0 ? 'low' : 'medium';
     });
-    expect(shares).toEqual([...shares].sort((a, b) => a - b));
-    // Not a metronome: the gaps differ.
-    const gaps = shares.slice(1).map((share, i) => share - (shares[i] ?? 0));
-    expect(Math.max(...gaps) - Math.min(...gaps)).toBeGreaterThan(0.01);
-    expect(shownAt(plan, times, 0).count).toBe(0);
-    expect(shownAt(plan, times, 239).shown.size).toBe(0);
-    const last = 240 + 2000 * plan.last;
-    expect(shownAt(plan, times, last - 0.001).allShown).toBe(false);
-    expect(shownAt(plan, times, last + 0.001)).toMatchObject({ count: 17, allShown: true });
-    expect(replayEnds(plan, times)).toBe(last + 560);
+    const plan = revealPlan([film]);
+    if (!plan) throw new Error('no plan');
+    const [low = 0, top = 0, next = 0, alsoTop = 0, alsoNext = 0] = [...plan.at.values()];
+    expect(top).toBe(alsoTop);
+    expect(next).toBe(alsoNext);
+    expect(next).toBeGreaterThan(top);
+    expect(low - next).toBeGreaterThan(next - top);
+    expect(low).toBe(plan.last);
+    expect([...shownAt(plan, times, times.lead + times.travel * top).shown]).toEqual(['front:1', 'front:3']);
   });
-
-  it('takes about two seconds from the first level to the last, at about 110 ms a level', () => {
-    const plan = revealPlan([marks('front', SEVENTEEN)], {}, light);
-    if (plan === null) throw new Error('missing plan');
-    const at = [...plan.at.values()].map((share) => times.lead + times.travel * share);
-    const run = Math.max(...at) - Math.min(...at);
-    expect(run).toBeGreaterThan(1600);
-    expect(run).toBeLessThan(2100);
-    expect(run / 16).toBeGreaterThan(100);
-    expect(run / 16).toBeLessThan(130);
-    // The whole find after the answer, to the dock's sentence: well under the old 5.7 s.
-    expect(replayEnds(plan, times)).toBeLessThan(3000);
+  it('keeps the single outline in the original film coordinates', () => {
+    const plan = revealPlan([marks('front', ['T1'], 3900)]);
+    expect(plan?.tracks.front?.[0]).toMatchObject({ name: 'T1', quad: [[10, 300], [30, 300], [30, 320], [10, 320]] });
   });
-
-  it('lands the same way every time', () => {
-    const one = revealPlan([marks('front', SEVENTEEN)], {}, light);
-    const two = revealPlan([marks('front', SEVENTEEN)], {}, light);
-    expect([...(one?.at ?? [])]).toEqual([...(two?.at ?? [])]);
-  });
-
-  it('puts a single outline near the middle of its run, on a film of any height', () => {
-    const at = revealPlan([marks('front', ['T1'], 3900)], { front: { width: 1000, height: 3900 } }, light)?.at.get('front:0') ?? Number.NaN;
-    expect(Math.abs(at - 0.5)).toBeLessThanOrEqual(WOBBLE * 0.5);
-  });
-
-  it('uses a partner outline’s own place when Front has no name for it, leaving C7 out', () => {
-    const plan = revealPlan([marks('front', ['T1']), marks('side', ['C7', 'T1', 'T2'])], {}, light);
+  it('uses the partner’s own scores and leaves C7 out', () => {
+    const side = marks('side', ['C7', 'T1', 'T2']);
+    for (const v of side.vertebrae) if (v.level === 'T2') v.confidence.score = .22;
+    const plan = revealPlan([marks('front', ['T1']), side]);
     expect(plan?.at.has('side:0')).toBe(false);
-    expect(plan?.at.get('side:1')).toBe(plan?.at.get('front:0'));
-    expect(plan?.at.get('side:2')).toBeCloseTo(2 / 3);
-    expect(plan?.last).toBeCloseTo(2 / 3);
-    expect(revealPlan([marks('front', ['C7'])], {}, light)).toBeNull();
-    expect(revealPlan([marks('side', ['L1', 'L2', 'L3', 'L4', 'L5'])], {}, light)?.counted).toHaveLength(5);
-    expect(revealPlan([marks('bend-left', ['T1'])], {}, light)).toBeNull();
+    expect(plan?.at.get('side:1')).toBeLessThan(plan?.at.get('side:2') ?? 0);
+    expect(plan?.last).toBe(plan?.at.get('side:2'));
+    expect(revealPlan([marks('front', ['C7'])])).toBeNull();
+    expect(revealPlan([marks('side', ['L1', 'L2', 'L3', 'L4', 'L5'])])?.counted).toHaveLength(5);
+    expect(revealPlan([marks('bend-left', ['T1'])])).toBeNull();
+  });
+  it('starts with the strongest level even when that level is at the boundary', () => {
+    const film = marks('front', ['T1', 'T2', 'T3']);
+    film.vertebrae.forEach((v, i) => { v.confidence.score = [.8, .2, .95][i] ?? 0; });
+    const plan = revealPlan([film]);
+    expect(plan?.tracks.front?.map((pt) => pt.name)).toEqual(['T3', 'T1', 'T2']);
   });
 });

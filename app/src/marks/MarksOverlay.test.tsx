@@ -9,7 +9,6 @@ import { find, putOnThePage } from '@/building-blocks/test-rig/on-the-page';
 import { filmSpace } from '@/film-viewer/film-space';
 import { LayerStack } from '@/film-viewer/LayerStack';
 import { useLayer } from '@/film-viewer/layer-slot';
-import { detection } from './detection';
 import type { MarkToDraw, Quad } from './mark-to-draw';
 import { MarksOverlay, type MarksOverlayProps } from './MarksOverlay';
 
@@ -41,7 +40,7 @@ const groups = () => [...find('.marks').children] as SVGGElement[];
 const under = () => [...document.querySelectorAll<SVGGElement>('.mark.under')];
 const lines = () => [...document.querySelectorAll<SVGGElement>('.mark:not(.under)')];
 const line = (name: string) => find(`.mark:not(.under)[aria-label^="${name}"]`);
-const states = (each: SVGGElement) => ['found', 'landing', 'look', 'on', 'focus'].filter((name) => each.classList.contains(name));
+const states = (each: SVGGElement) => ['found', 'look', 'on', 'focus'].filter((name) => each.classList.contains(name));
 
 function point(on: Element, type: 'pointerover' | 'pointerout') {
   act(() => {
@@ -94,6 +93,18 @@ describe('the outlines layer', () => {
     expect(document.querySelectorAll('.mark text')).toHaveLength(3);
   });
 
+  it('uses the actual spacing of the names and prioritises a close pair under review', () => {
+    const crowded = [vertebra(1, 'T1', 100), vertebra(2, 'T2', 106), vertebra(3, 'T3', 160)];
+    const page = putOnThePage(<Drawn marks={crowded} />);
+    expect(find('text', line('T1')).getAttribute('visibility')).toBeNull();
+    expect(find('text', line('T2')).getAttribute('visibility')).toBe('hidden');
+    expect(line('T2').getAttribute('aria-label')).toBe('T2');
+    page.show(<Drawn marks={crowded} only="2" />);
+    expect(find('text', line('T1')).getAttribute('visibility')).toBe('hidden');
+    expect(find('text', line('T2')).getAttribute('visibility')).toBeNull();
+    expect(find('text', line('T3')).getAttribute('visibility')).toBeNull();
+  });
+
   it('reports the pointer coming onto a shown outline and leaving it', () => {
     const pointed: (string | null)[] = [];
     putOnThePage(<Drawn onPoint={(key) => pointed.push(key)} />);
@@ -116,35 +127,6 @@ describe('the outlines layer', () => {
   it('holds nothing that takes focus', () => {
     putOnThePage(<Drawn onPoint={() => undefined} />);
     expect(document.querySelectorAll('.marks [tabindex], .marks a, .marks button')).toHaveLength(0);
-  });
-
-  it('lands a vertebra with a detection as four edges and four pins in each pass, its outline waiting to close', () => {
-    const landing = detection('front:T1', 80);
-    putOnThePage(<Drawn marks={[vertebra(1, 'T1', 100, { detection: landing }), vertebra(2, 'T2', 160, { look: 'look', detection: detection('front:T2', 80) }), vertebra(3, 'T3', 220, { shown: false, detection: detection('front:T3', 80) })]} />);
-    expect(under().map(states)).toEqual([['found', 'landing'], ['found', 'landing', 'look'], []]);
-    expect(lines().map(states)).toEqual(under().map(states));
-    for (const group of [under()[0], line('T1')]) {
-      if (group === undefined) throw new Error('no group');
-      // The outline itself waits in a group that holds the moment it closes.
-      expect(find('.closing', group).getAttribute('style')).toBe(`animation-delay: ${String(landing.closed)}ms;`);
-      expect(find('.closing polygon', group).getAttribute('points')).toBe('100,100 180,104 176,150 102,146');
-      // Upper endplate, lower endplate, left side, right side: straight from pin to pin.
-      const edges = [...group.querySelectorAll('line.edge')];
-      expect(edges.map((edge) => ['x1', 'y1', 'x2', 'y2'].map((name) => edge.getAttribute(name)).join(' '))).toEqual(['100 100 180 104', '102 146 176 150', '100 100 102 146', '180 104 176 150']);
-      expect(edges.map((edge) => edge.getAttribute('style'))).toEqual(landing.edges.map((edge) => `animation-delay: ${String(edge.start)}ms, ${String(landing.closed)}ms;`));
-      const pins = [...group.querySelectorAll('circle.pin')];
-      expect(pins.map((pin) => `${pin.getAttribute('cx') ?? ''} ${pin.getAttribute('cy') ?? ''}`)).toEqual(['100 100', '180 104', '176 150', '102 146']);
-      expect(pins.map((pin) => pin.getAttribute('style'))).toEqual(landing.pins.map((pin) => `animation-delay: ${String(pin.land)}ms, ${String(landing.closed)}ms;`));
-      // Each guess is an offset in screen pixels, dropped at its own moment.
-      landing.pins.forEach((pin, corner) => {
-        const guesses = [];
-        for (let at = pins[corner]?.parentElement; at?.classList.contains('guess') === true; at = at.parentElement) guesses.push(at);
-        expect(guesses.map((guess) => guess.getAttribute('style'))).toEqual(pin.guesses.map((guess) => `transform: translate(calc(${String(guess.dx)}px / var(--k)), calc(${String(guess.dy)}px / var(--k))); animation-delay: ${String(guess.until)}ms;`));
-      });
-    }
-    expect(find('text', line('T1')).getAttribute('style')).toBe(`animation-delay: ${String(landing.closed)}ms;`);
-    // One not shown yet has nothing landing.
-    expect(line('T3').querySelectorAll('.edge, .pin, .closing')).toHaveLength(0);
   });
 
   it('names no colour, width or time: the stylesheet is the design system’s', () => {

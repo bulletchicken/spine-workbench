@@ -269,6 +269,7 @@ The crate map, the dependency rules and the patient frame in one picture:
 | the chain: seventeen in order, one gap filled | `engine/trained-finder/src/chain/mod.rs`, `engine/trained-finder/src/chain/costs.rs` |
 | the corner patch, the corner network, and how far a corner may move | `engine/trained-finder/src/corners/patch.rs`, `engine/trained-finder/src/corners/corner_net.rs`, `engine/trained-finder/src/corners/settle.rs` |
 | the order of the work, its units and its frames | `engine/trained-finder/src/watch/search.rs`, `engine/trained-finder/src/watch/trained_pass.rs` |
+| mapping the two trained finders’ responses back to film coordinates | `engine/trained-finder/src/watch/response.rs` |
 | the marks it hands back | `engine/trained-finder/src/to_marks.rs` |
 | one-call native entry points | `engine/trained-finder/src/run.rs` |
 | the tests against the known answers, and the stepper's tests | `engine/trained-finder/tests/finds_the_vertebrae_on_a_made_up_film.rs`, `engine/trained-finder/tests/spine_net_matches_the_known_answers.rs` |
@@ -369,7 +370,7 @@ The folders and import rules in one picture: `app/README.md`.
 
 | I want to change… | Open |
 |---|---|
-| the bar, steps, notice and the frame around the moments | `app/src/app-shell/AppFrame.tsx`, `app/src/app-shell/AppFrame.test.tsx`, `app/src/app-shell/AppFrame.gallery.tsx`, `app/src/app-shell/TopBar.tsx`, `app/src/app-shell/TopBar.gallery.tsx`, `app/src/app-shell/StepSwitch.tsx`, `app/src/app-shell/PreviewNotice.tsx` |
+| the bar, steps and the frame around the moments | `app/src/app-shell/AppFrame.tsx`, `app/src/app-shell/AppFrame.test.tsx`, `app/src/app-shell/AppFrame.gallery.tsx`, `app/src/app-shell/TopBar.tsx`, `app/src/app-shell/TopBar.gallery.tsx`, `app/src/app-shell/StepSwitch.tsx` |
 | the dock and its eight scenes | `app/src/guide/Dock.tsx`, `app/src/guide/Dock.css`, `app/src/guide/Dock.test.tsx`, `app/src/guide/Dock.gallery.tsx`, `app/src/guide/Dock.gallery.css`, `app/src/guide/dock-spec.ts` |
 | the shared step control | `app/src/building-blocks/Segmented.tsx`, `app/src/building-blocks/Segmented.test.tsx`, `app/src/building-blocks/Segmented.gallery.tsx` |
 | state carried to the design system on the page | `app/src/look-and-feel/page-state.ts`, `app/src/look-and-feel/page-state.test.tsx` |
@@ -377,6 +378,8 @@ The folders and import rules in one picture: `app/README.md`.
 | the drawings in the empty film places | `app/src/look-and-feel/figures/PlaceGlyph.tsx`, `app/src/look-and-feel/figures/PlaceGlyph.gallery.tsx` |
 | the stage and its persistent bench | `app/src/bench/Stage.tsx`, `app/src/bench/Stage.test.tsx`, `app/src/bench/Stage.gallery.tsx`, `app/src/bench/Stage.gallery.css`, `app/src/bench/Bench.tsx` |
 | the four film places and their reading faces | `app/src/bench/FilmPlaces.tsx` |
+| view of the live finder and the local detail behind the outlines | `app/src/auto-pass/live-scan.ts`, `app/src/bench/FilmScan.tsx`, `app/src/bench/FilmScan.test.tsx`, `app/src/bench/scan-field.ts`, `app/src/bench/scan-field.test.ts`, `app/src/bench/scan-paint.ts` |
+| relative load colours and the ranked anchor list | `app/src/bench/place/load-colour.ts`, `app/src/bench/place/LoadKey.tsx`, `app/src/bench/place/load.test.ts` |
 | the film tiles and their thumbnail handover | `app/src/bench/FilmTile.tsx`, `app/src/bench/FilmTile.css`, `app/src/bench/HungFilm.tsx` |
 | where films and their names sit in each moment | `app/src/bench/stage-layout.ts`, `app/src/bench/stage-layout.test.ts` |
 | framing a whole film, its spine or one vertebra | `app/src/bench/film-framing.ts`, `app/src/bench/film-framing.test.ts` |
@@ -389,8 +392,8 @@ The folders and import rules in one picture: `app/README.md`.
 | the Find moment, search run and progress | `app/src/steps/2-find/step.ts`, `app/src/steps/2-find/FindScreen.tsx`, `app/src/steps/2-find/FindScreen.test.tsx`, `app/src/steps/2-find/find-run.ts`, `app/src/steps/2-find/find-run.test.ts`, `app/src/steps/2-find/search-progress.ts`, `app/src/steps/2-find/search-progress.test.ts` |
 | the Find dock, review and search-failure words | `app/src/steps/2-find/find-dock.ts`, `app/src/steps/2-find/find-dock.test.ts` |
 | the finished search as a replay, its clock and player | `app/src/auto-pass/find-replay.ts`, `app/src/auto-pass/find-replay.test.ts`, `app/src/auto-pass/find-replay-clock.ts`, `app/src/auto-pass/find-replay-clock.test.ts`, `app/src/auto-pass/ReplayPlayer.tsx`, `app/src/auto-pass/ReplayPlayer.test.tsx` |
-| the marks drawn on a film, their corner order and how one lands | `app/src/marks/mark-to-draw.ts`, `app/src/marks/from-film-marks.ts`, `app/src/marks/from-film-marks.test.ts`, `app/src/marks/detection.ts`, `app/src/marks/detection.test.ts`, `app/src/marks/MarksOverlay.tsx`, `app/src/marks/MarksOverlay.test.tsx`, `app/src/marks/MarksOverlay.gallery.tsx` |
-| the scanning line shown over a film while it is searched | `app/src/marks/TravellingLight.tsx`, `app/src/marks/TravellingLight.test.tsx` |
+| the marks drawn on a film and their corner order | `app/src/marks/mark-to-draw.ts`, `app/src/marks/from-film-marks.ts`, `app/src/marks/from-film-marks.test.ts`, `app/src/marks/MarksOverlay.tsx`, `app/src/marks/MarksOverlay.test.tsx`, `app/src/marks/MarksOverlay.gallery.tsx` |
+| reviewing the side labels in the dock | `app/src/steps/2-find/side-review-dock.ts`, `app/src/steps/2-find/side-review-dock.test.ts`, `app/src/review/side-review.ts` |
 | the outline styles and their gallery surroundings | `app/src/marks/marks.css`, `app/src/marks/marks.gallery.css` |
 | which outlines and levels need a look | `app/src/review/needs-a-look.ts`, `app/src/review/needs-a-look.test.ts`, `app/src/review/look-levels.ts`, `app/src/review/look-levels.test.ts` |
 | the current dock, film intake and Find state | `app/src/view-state/dock-now.ts`, `app/src/view-state/dock-now.test.ts`, `app/src/view-state/film-intake.ts`, `app/src/view-state/film-intake.test.ts`, `app/src/view-state/find-state.ts`, `app/src/view-state/find-state.test.ts` |

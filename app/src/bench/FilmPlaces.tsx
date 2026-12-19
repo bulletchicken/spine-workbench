@@ -15,7 +15,7 @@ export function FilmPlaces({ spots, faces, target, onPress }: FilmPlacesProps) {
   const first = spots.front;
   const last = spots['bend-right'];
   const reading = FILM_ORDER.some((kind) => faces[kind] === 'reading');
-  const style = { '--zx': first.x, '--zy': first.y, '--zw': last.x + last.width - first.x, '--zh': first.height + CAPTION, '--tw': first.width, '--th': first.height } as CSSProperties;
+  const style = { '--zx': first.x, '--zy': first.y, '--zw': last.x + last.width - first.x, '--zh': last.y + last.height + CAPTION - first.y, '--tw': first.width, '--th': first.height } as CSSProperties;
   return (
     <div className="dropzone" style={style}>
       {FILM_ORDER.map((kind, index) => (
@@ -29,7 +29,7 @@ export function FilmPlaces({ spots, faces, target, onPress }: FilmPlacesProps) {
           aria-busy={faces[kind] === 'reading' || undefined}
           aria-label={faces[kind] === 'reading' ? STAGE_WORDS.reading(kind) : faces[kind] === 'filled' ? STAGE_WORDS.replace(kind) : STAGE_WORDS.choose(kind)}
           disabled={reading || onPress === undefined}
-          style={{ '--i': index, '--px': spots[kind].x - first.x } as CSSProperties}
+          style={{ '--i': index, '--px': spots[kind].x - first.x, '--py': spots[kind].y - first.y } as CSSProperties}
           onClick={() => onPress?.(kind)}
         >
           <PlaceGlyph kind={kind} />

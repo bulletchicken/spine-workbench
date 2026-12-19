@@ -1,4 +1,4 @@
-import { Fragment, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { Fragment, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { cameras } from '@/film-viewer/camera/cameras';
 import { fit, lookPoint, zoomOverFit } from '@/film-viewer/camera/camera';
 import { comparisonLayout } from './three/comparison-layout';
@@ -7,11 +7,9 @@ import type { FilmOnPage } from '@/spine-3d/looking/framing';
 import type { FilmKind } from '@/shapes';
 import { durationOf } from '@/choreography/timing';
 import type { FilmSize } from '@/film-viewer/film-space';
-import { useStore } from 'zustand';
 import { usePageState } from '@/look-and-feel/page-state';
-import { spineBuild } from '@/view-state/spine-build';
 import type { MarkToDraw } from '@/marks/mark-to-draw';
-import type { ReplaySignal } from '@/marks/TravellingLight';
+import { SIDE_WORDS } from '@/words/side';
 import { FILM_NAMES } from '@/words/film-names';
 import { THREE_WORDS } from '@/words/three';
 import { STAGE_WORDS } from '@/words/stage';
@@ -28,19 +26,18 @@ export interface StageFilm {
   size: FilmSize;
   pixels: Uint16Array;
   thumbnail: Uint8Array;
+  scanning?: boolean;
   outlines: readonly MarkToDraw[];
   names: boolean;
   on: string | null;
   only: string | null;
   frame: FilmFrame;
-  light: { from: number; to: number; height: number } | null;
 }
 export interface Held { over: boolean; target: FilmKind | null }
 export interface MoveFilm {
   film: StageFilm;
-  /** `corner`: the tile's corner radius, px. */
-  opening: { x: number; y: number; width: number; height: number; corner: number; placement: import('@/film-viewer/film-space').FilmPlacement };
-  rail: { x: number; y: number; width: number; height: number; corner: number; placement: import('@/film-viewer/film-space').FilmPlacement };
+  opening: { x: number; y: number; width: number; height: number; placement: import('@/film-viewer/film-space').FilmPlacement };
+  rail: { x: number; y: number; width: number; height: number; placement: import('@/film-viewer/film-space').FilmPlacement };
 }
 export interface FilmDriver {
   moment: Moment;
@@ -49,15 +46,11 @@ export interface FilmDriver {
   shown(kind: FilmKind, canvas: DOMRect): FilmOnPage | null;
   opening(canvas: DOMRect): FilmOnPage | null;
   moveFilm?(kind: 'front' | 'side', canvas: DOMRect): MoveFilm | null;
-  /** False while a page film is still settling: a card leaving, a fade running on it, or a film easing or gliding in its tile. */
-  still?(): boolean;
   set(trips: Readonly<Record<FilmKind, number>>): void;
-  /** The walls have the films: the tiles show no outlines from here, and take their 3D ones unseen. */
-  handOver?(): void;
   finish(): void;
 }
 export interface StageProps {
-  sideControls?: ReactNode;
+  referenceSide?: boolean;
   compared?: FilmKind | null;
   sheetOpen?: boolean;
   onPressFilm?: (kind: FilmKind) => void;
@@ -70,14 +63,11 @@ export interface StageProps {
   leaving: boolean;
   marked: boolean;
   reviewing: boolean;
-  replay: ReplaySignal | null;
   onPressPlace?: (kind: FilmKind) => void;
   onPoint?: (film: FilmKind, key: string | null) => void;
 }
 
-const NO_ROOM = { top: 0, right: 0, bottom: 0, left: 0 };
-
-interface Measures { width: number; height: number; displayHeight: number; railHeight: number; railGap: number; railBelow: number; dx: number; dy: number; narrow: boolean; tileGap: number; clear: number; maxHeight: number; caption: number }
+interface Measures { width: number; height: number; displayHeight: number; railHeight: number; railGap: number; dx: number; dy: number; narrow: boolean; tileGap: number; clear: number; maxHeight: number; caption: number }
 interface Drawing {
   layout: StageLayout;
   places: Record<FilmKind, Spot>;
@@ -113,13 +103,15 @@ function draw(tiles: HTMLElement, drawing: Drawing): void {
   const zone = stage.querySelector<HTMLElement>('.dropzone');
   const first = drawing.places.front;
   const last = drawing.places['bend-right'];
-  for (const [name, value] of Object.entries({ '--zx': first.x, '--zy': first.y, '--zw': last.x + last.width - first.x, '--zh': first.height + CAPTION, '--tw': first.width, '--th': first.height })) zone?.style.setProperty(name, String(value));
+  for (const [name, value] of Object.entries({ '--zx': first.x, '--zy': first.y, '--zw': last.x + last.width - first.x, '--zh': last.y + last.height + CAPTION - first.y, '--tw': first.width, '--th': first.height })) zone?.style.setProperty(name, String(value));
   for (const kind of FILM_ORDER) {
     const spot = drawing.layout.spots[kind] ?? drawing.places[kind];
     const tile = tiles.querySelector<HTMLElement>(`.tile[data-place="${kind}"]`);
     for (const [name, value] of Object.entries({ '--x': spot.x, '--y': spot.y, '--bw': spot.width, '--bh': spot.height, '--s': 1 })) tile?.style.setProperty(name, String(value));
     tile?.style.setProperty('--r', `var(--r-${spot.radius})`);
-    stage.querySelector<HTMLElement>(`.place[data-place="${kind}"]`)?.style.setProperty('--px', String(drawing.places[kind].x - first.x));
+    const place = stage.querySelector<HTMLElement>(`.place[data-place="${kind}"]`);
+    place?.style.setProperty('--px', String(drawing.places[kind].x - first.x));
+    place?.style.setProperty('--py', String(drawing.places[kind].y - first.y));
   }
   drawCaptions(tiles, drawing);
 }
@@ -142,16 +134,13 @@ function captureOpening(part: HTMLElement, drawing: Drawing) {
   })) };
 }
 
-export function Stage({ moment, films, reading, held, leaving, marked, reviewing, replay, onPressPlace, onPoint, forming = false, onFilmDriver, compared = null, sheetOpen = false, onPressFilm, sideControls }: StageProps) {
+export function Stage({ moment, films, reading, held, leaving, marked, reviewing, onPressPlace, onPoint, forming = false, onFilmDriver, compared = null, sheetOpen = false, onPressFilm, referenceSide = false }: StageProps) {
   const tiles = useRef<HTMLDivElement>(null);
   const display = useRef<HTMLHeadingElement>(null);
-  const [measures, setMeasures] = useState<Measures>({ width: 0, height: 0, displayHeight: 0, railHeight: RAIL_HEIGHT, railGap: RAIL_GAP, railBelow: 0, dx: 0, dy: 0, narrow: false, tileGap: 0, clear: 0, maxHeight: 0, caption: 0 });
+  const [measures, setMeasures] = useState<Measures>({ width: 0, height: 0, displayHeight: 0, railHeight: RAIL_HEIGHT, railGap: RAIL_GAP, dx: 0, dy: 0, narrow: false, tileGap: 0, clear: 0, maxHeight: 0, caption: 0 });
   const [fontsReady, setFontsReady] = useState(false);
   const openingRef = useRef<ReturnType<typeof captureOpening> | null>(null);
   const previous = useRef<Drawing | null>(null);
-  // From "Build the 3D spine" until the move is done the films get ready to be handed over: the Side
-  // card and the vertebra names leave, and nothing in a tile moves.
-  const building = useStore(spineBuild, (s) => s.phase === 'building') && moment === 'find' || forming && moment === 'three';
   useGlidingCameras(tiles);
 
   useLayoutEffect(() => {
@@ -162,7 +151,7 @@ export function Stage({ moment, films, reading, held, leaving, marked, reviewing
       const box = stage.getBoundingClientRect();
       const css = getComputedStyle(stage);
       const value = (name: string) => parseFloat(css.getPropertyValue(name)) || 0;
-      const next = { width, height, narrow: window.innerWidth <= value('--break-narrow-w'), tileGap: value('--tile-gap'), clear: value('--space-24'), maxHeight: value('--tile-max-h'), caption: value('--caption-room'), railHeight: parseFloat(css.getPropertyValue('--rail-h')) || RAIL_HEIGHT, railGap: parseFloat(css.getPropertyValue('--rail-gap')) || RAIL_GAP, railBelow: window.innerWidth <= value('--break-narrow-w') ? value('--dock-rows') : 0, displayHeight: display.current?.offsetHeight ?? 0, dx: box.left - Math.floor(box.left), dy: box.top - Math.floor(box.top) };
+      const next = { width, height, narrow: window.innerWidth <= value('--break-narrow-w'), tileGap: value('--tile-gap'), clear: value('--space-24'), maxHeight: value('--tile-max-h'), caption: value('--caption-room'), railHeight: parseFloat(css.getPropertyValue('--rail-h')) || RAIL_HEIGHT, railGap: parseFloat(css.getPropertyValue('--rail-gap')) || RAIL_GAP, displayHeight: display.current?.offsetHeight ?? 0, dx: box.left - Math.floor(box.left), dy: box.top - Math.floor(box.top) };
       setMeasures((was) => Object.keys(next).every((key) => was[key as keyof Measures] === next[key as keyof Measures]) ? was : next);
     };
     measure(stage.clientWidth, stage.clientHeight);
@@ -193,10 +182,6 @@ export function Stage({ moment, films, reading, held, leaving, marked, reviewing
 
   const [findOpening, setFindOpening] = useState<{ drawing: Drawing; films: StageProps['films'] } | null>(null);
   if (moment === 'find' && (findOpening?.drawing !== drawing || findOpening.films !== films)) setFindOpening({ drawing, films });
-  // Find's outlines stay on the tiles until the walls take the films. From then the tiles show none, so they
-  // take their 3D outlines unseen, early in the move, rather than in the frame it ends.
-  const [handedOver, setHandedOver] = useState<object | null>(null);
-  const findOutlines = forming && handedOver !== findOpening;
 
   usePageState('films', reading.length > 0 ? 'landing' : FILM_ORDER.every((kind) => films[kind] !== null) ? 'ready' : 'empty');
   usePageState('ready', fontsReady && measures.width > 0 && measures.height > 0);
@@ -246,10 +231,6 @@ export function Stage({ moment, films, reading, held, leaving, marked, reviewing
     return () => { if (part !== null) fly(part, new Map(), new Map()); };
   }, []);
 
-  // The driver reads the films as they are: a new films object (Find's outlines resting, say) must not
-  // replace the driver, since a new driver starts the move again.
-  const filmsNow = useRef(films);
-  useLayoutEffect(() => { filmsNow.current = films; }, [films]);
   useLayoutEffect(() => {
     const part = tiles.current;
     if (part === null || onFilmDriver === undefined) return;
@@ -272,35 +253,27 @@ export function Stage({ moment, films, reading, held, leaving, marked, reviewing
       if (placingCamera || sampledTrips === null || old == null || target === null) return;
       placingCamera = true;
       const frame = cameras.frameOf(kind);
-      // In the rail a film has no card under it.
-      if (frame !== null && (frame.viewport.width !== target.width || frame.viewport.height !== target.height || frame.margins.bottom !== 0)) cameras.hang(kind, { ...frame, margins: NO_ROOM, viewport: { width: target.width, height: target.height } });
+      if (frame !== null && (frame.viewport.width !== target.width || frame.viewport.height !== target.height)) cameras.hang(kind, { ...frame, viewport: { width: target.width, height: target.height } });
       cameras.travelTo(kind, old.point, old.over ** (1 - sampledTrips[kind]), false);
       placingCamera = false;
     };
     // Viewer resizing must not replace a sampled camera with its ordinary contain fit.
     const stopSample = cameras.subscribe(placeCamera);
-    // The page film's camera as it is now: the move reads it once the films are still.
-    const placedNow = (kind: FilmKind) => cameras.placementOf(kind) ?? opening?.films[kind]?.placement ?? null;
     const driver: FilmDriver = {
       moment, compared, separation: drawing.separation, shown,
       moveFilm(kind, canvas) {
-        const old = opening?.films[kind], before = opening?.drawing.layout.spots[kind], after = drawing.layout.spots[kind], now = filmsNow.current[kind], placement = placedNow(kind);
-        if (opening === null || old == null || before == null || after === null || now === null || placement === null) return null;
+        const old = opening?.films[kind], before = opening?.drawing.layout.spots[kind], after = drawing.layout.spots[kind], film = films[kind];
+        if (opening === null || old == null || before == null || after === null || film === null) return null;
         const dx = opening.box.left - canvas.left, dy = opening.box.top - canvas.top;
-        // The wall carries the outlines Find showed: once Find is left its own are no longer shown.
-        const film = { ...now, outlines: findOpening?.films[kind]?.outlines ?? now.outlines };
-        const corner = (radius: string) => parseFloat(getComputedStyle(part).getPropertyValue(`--r-${radius}`)) || 0;
-        return { film, opening: { ...before, x: before.x + dx, y: before.y + dy, corner: corner(before.radius), placement }, rail: { ...after, x: after.x + dx, y: after.y + dy, corner: corner(after.radius), placement: fit({ ...old.frame, margins: NO_ROOM, viewport: { width: after.width, height: after.height } }) } };
+        return { film, opening: { ...before, x: before.x + dx, y: before.y + dy, placement: old.placement }, rail: { ...after, x: after.x + dx, y: after.y + dy, placement: fit({ ...old.frame, viewport: { width: after.width, height: after.height } }) } };
       },
       opening(canvas) {
-        const spot = opening?.drawing.layout.spots.front, placement = placedNow('front');
-        if (spot == null || opening === null || placement === null) return shown('front', canvas);
-        const first = filmSpace(placement).toScreen([0, 0]);
-        return { pxPerFilmPx: placement.zoom, firstPixelAt: [opening.box.left + spot.x + first[0] - canvas.left, opening.box.top + spot.y + first[1] - canvas.top] };
+        const old = opening?.films.front;
+        const spot = opening?.drawing.layout.spots.front;
+        if (old == null || spot == null || opening === null) return shown('front', canvas);
+        const first = filmSpace(old.placement).toScreen([0, 0]);
+        return { pxPerFilmPx: old.placement.zoom, firstPixelAt: [opening.box.left + spot.x + first[0] - canvas.left, opening.box.top + spot.y + first[1] - canvas.top] };
       },
-      // Still: no card, no film easing or gliding, and nothing on Front or Side still fading (names, dimming, ground).
-      still: () => part.querySelector('.tile-card, [data-settling]') === null && !FILM_ORDER.some((kind) => cameras.isGliding(kind))
-        && [...part.querySelectorAll('.tile:is([data-place="front"], [data-place="side"])')].every((tile) => tile.getAnimations({ subtree: true }).every((motion) => motion.playState !== 'running')),
       set(trips) {
         if (opening === null) return;
         sampledTrips = trips;
@@ -316,31 +289,33 @@ export function Stage({ moment, films, reading, held, leaving, marked, reviewing
           placeCamera(kind);
         }
       },
-      handOver() { setHandedOver(findOpening); },
       finish() { sampledTrips = null; part.classList.add('still'); draw(part, drawing); for (const kind of FILM_ORDER) cameras.fit(kind, false); readLayout(part); part.classList.remove('still'); },
     };
     onFilmDriver(driver);
     return () => { sampledTrips = null; stopSample(); stopCapture(); onFilmDriver(null); };
-  }, [drawing, moment, compared, onFilmDriver, findOpening]);
+  }, [drawing, moment, compared, onFilmDriver, films]);
 
   const faces = Object.fromEntries(FILM_ORDER.map((kind) => [kind, reading.includes(kind) ? 'reading' : films[kind] === null ? 'empty' : 'filled'])) as Record<FilmKind, 'empty' | 'reading' | 'filled'>;
   return (
     <>
       <h1 ref={display} className="display" style={{ '--head-y': drawing.layout.displayTop } as CSSProperties}>{STAGE_WORDS.display}</h1>
       <FilmPlaces spots={drawing.places} faces={faces} target={held.target} {...(moment === 'films' && onPressPlace !== undefined ? { onPress: onPressPlace } : {})} />
-      <div ref={tiles} data-holding={forming && moment === 'three' || undefined} data-walls={forming && moment === 'three' && !findOutlines || undefined} data-building={building || undefined} data-compared={compared ?? undefined} data-sheet={sheetOpen || undefined} className={['tiles', marked && 'marked', reviewing && !building && 'reviewing'].filter(Boolean).join(' ')}>
+      <div ref={tiles} data-holding={forming && moment === 'three' || undefined} data-compared={compared ?? undefined} data-sheet={sheetOpen || undefined} className={['tiles', marked && 'marked', reviewing && 'reviewing'].filter(Boolean).join(' ')}>
         {FILM_ORDER.map((kind, index) => {
           const film = films[kind];
           const spot = (forming && moment === 'three' ? findOpening?.drawing.layout.spots[kind] : null) ?? drawing.layout.spots[kind] ?? drawing.places[kind];
           const caption = captionSpot(spot);
+          const reference = referenceSide && moment === 'find' && kind === 'side' && film?.outlines.length === 0;
           const rail = compared === kind ? stageLayout({ ...measures, present: present.split(',') as FilmKind[], moment: 'three' }).spots[kind] : null;
           return (
             <Fragment key={kind}>
-              {film !== null && <FilmTile controls={kind === 'side' && moment !== 'three' ? sideControls : undefined} away={building} kind={kind} index={index} film={moment === 'three' ? { ...film, outlines: findOutlines ? findOpening?.films[kind]?.outlines ?? film.outlines : film.outlines, names: findOutlines ? findOpening?.films[kind]?.names ?? film.names : compared === kind, on: film.on, only: null, frame: forming ? findOpening?.films[kind]?.frame ?? film.frame : { kind: 'whole' }, light: null } : film} spot={spot} {...(moment === 'three' && onPressFilm !== undefined ? { onPress: () => { onPressFilm(kind); }, selected: compared === kind } : {})} glide={moment !== 'three'} replay={replay} target={held.target === kind}
+              {film !== null && <FilmTile kind={kind} index={index} film={moment === 'three' ? { ...film, names: forming ? findOpening?.films[kind]?.names ?? film.names : compared === kind, on: film.on, only: null, frame: forming ? findOpening?.films[kind]?.frame ?? film.frame : { kind: 'whole' } } : film} spot={spot} {...(moment === 'three' && onPressFilm !== undefined ? { onPress: () => { onPressFilm(kind); }, selected: compared === kind } : {})} glide={moment !== 'three'} target={held.target === kind}
                 {...((moment === 'find' && !reviewing || moment === 'three' && compared === kind) && onPoint !== undefined ? { onPoint: (key: string | null) => { onPoint(kind, key); } } : {})} />}
               {compared === kind && <button type="button" className="compare-slot" aria-label={THREE_WORDS.railSlot} onClick={() => onPressFilm?.(kind)} style={{ left: rail?.x, top: rail?.y, width: rail?.width, height: rail?.height }} />}
-              {(moment !== 'three' || film !== null) && <div className="caption" data-place={kind} aria-hidden="true" data-away={moment === 'find' && film === null || undefined}
-                style={{ '--i': index, '--cx': caption.centreX, '--cy': caption.top } as CSSProperties}>{FILM_NAMES[kind]}</div>}
+              {(moment !== 'three' || film !== null) && <div className="caption" data-place={kind} aria-hidden={reference ? undefined : true} data-away={moment === 'find' && film === null || undefined}
+                style={{ '--i': index, '--cx': caption.centreX, '--cy': caption.top } as CSSProperties}>
+                {reference ? <><span>{FILM_NAMES[kind]}</span> · {SIDE_WORDS.reference}</> : FILM_NAMES[kind]}
+              </div>}
             </Fragment>
           );
         })}

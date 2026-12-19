@@ -124,7 +124,7 @@ export async function chooseFilms(engine: EngineClient, onPlace: FilmKind | null
   await queueFilmChange(async () => { await takeTold(engine, told, onPlace, 'yours'); });
 }
 
-/** Real films kept on this machine go round on their own; the made-up case is offered only when there are none. */
+/** Real engines open published or explicitly configured films only. */
 export function takeInNextSample(engine: EngineClient): Promise<void> {
   return queueFilmChange(async () => {
     try {
@@ -150,6 +150,8 @@ export function takeInNextSample(engine: EngineClient): Promise<void> {
         filmIntake.getState().next(next + 1);
         return;
       }
+      // The stand-in is a development test harness and only accepts its own fixtures.
+      if (!import.meta.env.DEV || (await engine.info()).engineVersion !== 'stand-in') return;
       backToFilms();
       clearFilms(engine);
       filmIntake.getState().source('made-up-case');

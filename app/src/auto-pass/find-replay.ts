@@ -1,67 +1,70 @@
-import type { FilmKind, FilmMarks } from '@/shapes';
-import type { FilmSize } from '@/film-viewer/film-space';
-import { seeded } from '@/marks/detection';
+import { compareLevels, type FilmKind, type FilmMarks } from '@/shapes';
+import type { Quad } from '@/marks/mark-to-draw';
 import { fromFilmMarks } from '@/marks/from-film-marks';
+import { needsALook } from '@/review/needs-a-look';
 
-/** After the answer lands: the wait before the first vertebra's run, the run down the spine, and the hold after it. */
 export interface ReplayTimes { lead: number; travel: number; hold: number }
-/**
- * The design's measures, in film pixels on a film `filmHeight` tall: the run
- * starts `edge` above the highest outline and ends as far below the lowest.
- * `height` is the scanner's trail, which the stage draws; the plan needs only the run.
- */
-export interface LightMeasures { height: number; edge: number; filmHeight: number }
+export interface ScanTarget { at: number; name: string; quad: Quad }
 export interface RevealPlan {
-  /** When each outline is shown, as a share of the run: `film:id`. */
+  tracks: Partial<Record<FilmKind, ScanTarget[]>>;
   at: ReadonlyMap<string, number>;
   counted: readonly string[];
   last: number;
 }
 
-/** A level lands up to this share of the gap to its nearer neighbour early or late: about 35 ms at 110 ms a level. */
-export const WOBBLE = 0.3;
-
-/**
- * When each level lands. The answer alone sets the order; no kind of watch
- * frame is needed. Front's run sets the times, or Side's when Front has no
- * outlines: a level lands where its middle is on the run down the spine,
- * nudged a little early or late by a seed of its own (its name), never
- * past a neighbour. A level on another film lands with Front's of the same
- * name, or where it is on its own run.
- */
-export function revealPlan(marks: readonly FilmMarks[], sizes: Partial<Record<FilmKind, FilmSize>>, light: LightMeasures): RevealPlan | null {
-  const films = marks.map((film) => ({
-    kind: film.film,
-    outlines: fromFilmMarks(film, () => ({ look: 'found', spoken: '' }), () => false)
-      .map((m) => ({ key: `${film.film}:${m.key}`, name: m.name, y: m.quad.reduce((sum, p) => sum + p[1], 0) / 4 })),
-  }));
-  const lead = films.find((film) => film.kind === 'front' && film.outlines.length > 0) ?? films.find((film) => film.kind === 'side' && film.outlines.length > 0);
-  if (lead === undefined || lead.outlines.length === 0) return null;
-  const shareOn = (film: (typeof films)[number]) => {
-    const scale = (sizes[film.kind]?.height ?? light.filmHeight) / light.filmHeight;
-    const ys = film.outlines.map((m) => m.y);
-    const from = Math.min(...ys) - light.edge * scale;
-    const to = Math.max(...ys) + light.edge * scale;
-    return (y: number) => (to === from ? 0.5 : (y - from) / (to - from));
-  };
-  const onLead = shareOn(lead);
-  const plain = lead.outlines.map((m) => ({ name: m.name, share: onLead(m.y) })).sort((p, q) => p.share - q.share);
-  const shares = new Map(plain.map(({ name, share }, i) => {
-    const room = Math.min(share - (plain[i - 1]?.share ?? 0), (plain[i + 1]?.share ?? 1) - share);
-    return [name, share + (seeded(name)() * 2 - 1) * WOBBLE * room];
-  }));
-  const at = new Map<string, number>();
-  for (const film of films) {
-    if (film.outlines.length === 0) continue;
-    const own = shareOn(film);
-    for (const m of film.outlines) at.set(m.key, shares.get(m.name) ?? own(m.y));
+/** Display the result in groups. Small score differences don't merit a
+ * separate frame. Leave time to see the transition to the review group.
+ * These times are for reading the results, never an inference progress bar. */
+function moments(film: FilmMarks) {
+  const levels = film.vertebrae.filter((v) => compareLevels(v.level, 'T1') >= 0)
+    .map((v) => ({ level: v.level, score: v.confidence.score, review: needsALook(v) }))
+    .sort((a, b) => Number(a.review) - Number(b.review) || b.score - a.score);
+  const starts = new Map<string, number>();
+  // The side landmark network returns its five sets of corners together
+  // and gives no per-level ranking.
+  if (film.film === 'side' && levels.every((v) => v.score === 0)) {
+    for (const v of levels) starts.set(v.level, .095);
+    return starts;
   }
-  return { at, counted: lead.outlines.map((m) => m.key), last: Math.max(...at.values()) };
+  let first = levels[0];
+  let gap = 0;
+  for (const v of levels) {
+    if (first !== undefined && (first.review !== v.review || first.score - v.score >= .05)) {
+      gap += .055 + .21 * Math.sqrt(Math.abs(first.score - v.score));
+      if (v.review !== first.review) gap += .16;
+      first = v;
+    }
+    starts.set(v.level, gap);
+  }
+  const scale = Math.max(1, gap / .74);
+  for (const [level, offset] of starts) starts.set(level, .19 + offset / scale);
+  return starts;
+}
+
+export function revealPlan(marks: readonly FilmMarks[]): RevealPlan | null {
+  const at = new Map<string, number>();
+  const tracks: RevealPlan['tracks'] = {};
+  const keys = new Map<FilmKind, string[]>();
+  for (const film of marks) {
+    const starts = moments(film);
+    const outlines = fromFilmMarks(film, () => ({ look: 'found', spoken: '' }), () => false);
+    const ids: string[] = [];
+    tracks[film.film] = outlines.map(({ key, name, quad }) => {
+      const id = `${film.film}:${key}`;
+      const share = starts.get(name) ?? .19;
+      ids.push(id);
+      at.set(id, share);
+      return { at: share, name, quad };
+    }).sort((a, b) => a.at - b.at);
+    if (ids.length > 0) keys.set(film.film, ids);
+  }
+  const counted = keys.get('front') ?? keys.get('side');
+  if (!counted) return null;
+  return { at, tracks, counted, last: Math.max(...at.values()) };
 }
 
 export function shownAt(plan: RevealPlan, times: ReplayTimes, time: number): { shown: ReadonlySet<string>; count: number; allShown: boolean } {
-  const share = (time - times.lead) / times.travel;
-  const shown = new Set([...plan.at].filter(([, at]) => time >= times.lead && at <= share).map(([key]) => key));
+  const shown = new Set([...plan.at].filter(([, at]) => times.lead + at * times.travel <= time).map(([key]) => key));
   return { shown, count: plan.counted.filter((key) => shown.has(key)).length, allShown: shown.size === plan.at.size };
 }
 

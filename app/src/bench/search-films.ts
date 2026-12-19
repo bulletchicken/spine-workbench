@@ -8,9 +8,9 @@ import type { CaseFileV1, EngineInfo, Film, FilmKind, FrontFinder, SideFinder } 
 import { filmOrigins, type FilmOrigins } from '@/view-state/film-origins';
 import { SIDE_WORDS as W } from '@/words/side';
 
-export type SideExclusion = 'facing' | 'unavailable' | 'waiting' | 'fault' | 'origin';
+export type SideExclusion = 'unavailable' | 'waiting' | 'fault' | 'origin';
 export type FinderCapability = EngineInfo | 'waiting' | 'fault';
-export const exclusionWords = (reason: SideExclusion): string => ({ facing: W.chooseFacing, unavailable: W.unavailable, waiting: W.waiting, fault: W.fault, origin: W.origin })[reason];
+export const exclusionWords = (reason: SideExclusion): string => ({ unavailable: W.unavailable, waiting: W.waiting, fault: W.fault, origin: W.origin })[reason];
 
 /** No film is eligible by inference from another film's source. */
 export function searchFilms(c: CaseFileV1, origins: FilmOrigins, openings: Readonly<Record<FilmKind, number>>, info: FinderCapability): { films: Film[]; frontFinder: FrontFinder; sideFinder: SideFinder; sideExclusion: SideExclusion | null; canFind: boolean } {
@@ -22,10 +22,16 @@ export function searchFilms(c: CaseFileV1, origins: FilmOrigins, openings: Reado
     if (film.kind !== 'side') return film.kind !== 'front' || route('front') !== undefined;
     if (route('side') === undefined) sideExclusion = 'origin';
     else if (sideFinder === 'hand-built') return true;
-    else if (!film.geometry.confirmed.facing || !['anterior', 'posterior'].includes(film.geometry.imageRight ?? '')) sideExclusion = 'facing';
     else if (info === 'waiting' || info === 'fault') sideExclusion = info;
     else if (!info.trainedSideFinder) sideExclusion = 'unavailable';
     return sideExclusion === null;
+  }).map((film): Film => {
+    // The trained side worker needs a definite direction. Supply it for this
+    // request only, leaving the case and fit's facingAssumed flag untouched.
+    if (film.kind !== 'side' || sideFinder !== 'trained') return film;
+    const { geometry } = film;
+    const imageRight = geometry.imageRight === 'anterior' ? 'anterior' : 'posterior';
+    return { ...film, geometry: { ...geometry, imageRight, confirmed: { ...geometry.confirmed, facing: true } } };
   });
   return { films, frontFinder, sideFinder, sideExclusion, canFind: films.some((f) => f.kind === 'front' || f.kind === 'side') };
 }

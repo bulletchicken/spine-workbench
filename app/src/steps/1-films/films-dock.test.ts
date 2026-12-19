@@ -13,7 +13,7 @@ function dock(inPlace: readonly FilmKind[] = [], patch: Partial<FilmIntakeState>
 
 describe('the Films dock', () => {
   it('F1 and F2: adds films through one link and the next sample, with Find disabled', () => {
-    expect(dock()).toEqual({ scene: 'add', sentence: 'Add the four films.', helper: { kind: 'words', words: ['Drop them anywhere, or ', { link: 'choose them', press: act.choose } satisfies { link: string; press: () => void }, '.'] } satisfies DockHelper, quiet: { label: 'Use the sample case', press: act.sample }, primary: { label: 'Find the spine', press: act.find, disabled: true } });
+    expect(dock()).toEqual({ scene: 'add', sentence: 'Add your X-rays.', helper: { kind: 'words', words: ['Drop them anywhere, or ', { link: 'choose them', press: act.choose } satisfies { link: string; press: () => void }, '.'] } satisfies DockHelper, quiet: { label: 'Use the sample case', press: act.sample }, primary: { label: 'Find the spine', press: act.find, disabled: true } });
     expect(dock([], {}, 6).quiet?.label).toBe('Use a sample film');
     expect(dock([], { nextSample: 6 }, 6).quiet?.label).toBe('Use a sample film');
   });
@@ -67,14 +67,14 @@ describe('the Films dock', () => {
 });
 
 it('names real case reading separately from made-up sample work', () => {
-  expect(filmsDock({ inPlace: [], sampleFilms: 0, realCase: true, intake: { ...createFilmIntake().getState(), from: 'real-case', reading: ['front'], readTotal: 4 } }, { choose: () => undefined, sample: () => undefined, startOver: () => undefined, find: () => undefined }).sentence).toBe('Getting the real sample case ready…');
+  expect(filmsDock({ inPlace: [], sampleFilms: 0, realCase: true, intake: { ...createFilmIntake().getState(), from: 'real-case', reading: ['front'], readTotal: 4 } }, { choose: () => undefined, sample: () => undefined, startOver: () => undefined, find: () => undefined }).sentence).toBe('Opening sample X-rays…');
 });
 
 it('goes round a real case and its front films, with no made-up case among them', () => {
   const real = (patch: Partial<FilmIntakeState>, inPlace: readonly FilmKind[] = ['front']) => filmsDock({ inPlace, sampleFilms: 2, realCase: true, intake: { ...createFilmIntake().getState(), ...patch } }, act).quiet;
-  expect(real({}, [])?.label).toBe('Use the real sample case');
+  expect(real({}, [])?.label).toBe('Load sample X-rays');
   expect(real({ from: 'real-case', nextSample: 1 }, FILM_KINDS)).toEqual({ label: 'Use a sample film', press: act.sample });
   expect(real({ from: 'sample-film', sample: 0, nextSample: 2 })).toEqual({ label: 'Next sample film', press: act.sample });
-  expect(real({ from: 'sample-film', sample: 1, nextSample: 3 })).toEqual({ label: 'Use the real sample case', press: act.sample });
+  expect(real({ from: 'sample-film', sample: 1, nextSample: 3 })).toEqual({ label: 'Load sample X-rays', press: act.sample });
   expect(filmsDock({ inPlace: FILM_KINDS, sampleFilms: 0, realCase: true, intake: { ...createFilmIntake().getState(), from: 'real-case', nextSample: 1 } }, act).quiet).toEqual({ label: 'Start over', press: act.startOver });
 });

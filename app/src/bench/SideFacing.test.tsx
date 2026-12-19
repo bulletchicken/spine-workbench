@@ -26,11 +26,15 @@ it('asks without a default and persists a real picture-space answer, preserving 
   answerSideFacing(opening - 1, 'anterior');
   expect(caseStore.getState().case.films[0]?.geometry.imageRight).toBe('posterior');
 });
-it('keeps Side ineligible until answered and available, without blocking an eligible Front', () => {
+it('assumes left for the search only, keeps explicit answers and checks finder availability', () => {
   const plan = (info: Parameters<typeof searchFilms>[3]) => searchFilms(caseStore.getState().case, filmOrigins.getState().films, filmPixels.getState().openings, info);
-  expect(plan('waiting')).toMatchObject({ canFind: false, sideExclusion: 'facing' });
+  expect(plan('waiting')).toMatchObject({ canFind: false, sideExclusion: 'waiting' });
+  const available = { engineVersion: '', shapesFingerprint: '', caseFormat: '', caseVersion: 1, trainedSideFinder: true };
+  expect(plan(available).films[0]?.geometry).toMatchObject({ imageRight: 'posterior', quarterTurns: 1, confirmed: { facing: true } });
+  expect(caseStore.getState().case.films[0]?.geometry).toMatchObject({ imageRight: null, confirmed: { facing: false } });
   answerSideFacing(filmPixels.getState().openings.side, 'anterior');
   expect(plan('waiting')).toMatchObject({ canFind: false, sideExclusion: 'waiting' });
+  expect(plan(available).films[0]?.geometry.imageRight).toBe('anterior');
   expect(plan('fault')).toMatchObject({ canFind: false, sideExclusion: 'fault' });
   const info = { engineVersion: '', shapesFingerprint: '', caseFormat: '', caseVersion: 1, trainedSideFinder: false };
   expect(plan(info)).toMatchObject({ canFind: false, sideExclusion: 'unavailable' });

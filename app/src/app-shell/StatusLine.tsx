@@ -1,6 +1,5 @@
 import { StateIcon } from '@/look-and-feel/StateIcon';
 import { faultWords } from '@/words/faults';
-import { PREVIEW_NOTICE } from '@/words/preview-notice';
 import { SHELL_WORDS } from '@/words/shell';
 import type { Position } from './status-readings';
 import './StatusLine.css';
@@ -17,8 +16,7 @@ interface StatusLineProps {
 }
 
 /**
- * The line across the foot of the window: the standing claim on the left,
- * word for word the approved notice; on the right, where the pointer is
+ * The status line shows where the pointer is
  * on a film, that film's pixel size, and how many requests have been
  * sent, which is the same count the promise shows.
  *
@@ -30,7 +28,6 @@ interface StatusLineProps {
 export function StatusLine({ engine, position, pixelSize, sent }: StatusLineProps) {
   return (
     <footer className="status-line" aria-label={SHELL_WORDS.statusLabel} data-testid="engine-status" data-status={engine.status}>
-      <span className="status-line-claim">{PREVIEW_NOTICE.short}</span>
       <span className="status-line-readings">
         {engine.status === 'failed' && (
           <span className="status-line-fault">

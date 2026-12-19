@@ -19,6 +19,18 @@ function doubtful(s: FindDockState, levels: readonly Level[]) {
 }
 
 describe('the Find dock', () => {
+  it('counts the outlines still on Side after a change to its names', () => {
+    const s = state();
+    const side = s.films.find((f) => f.film === 'side');
+    if (!side) throw new Error('the story has no side');
+    s.films = [side];
+    s.trainedSide = true;
+    s.find.phase = 'found';
+    side.vertebrae = side.vertebrae.slice(0, 2);
+    expect(findDock(s, act).sentence).toBe('2 outlines on the side film.');
+    side.vertebrae.pop();
+    expect(findDock(s, act).sentence).toBe('1 outline on the side film.');
+  });
   it('uses the singular, three-name and counted helper forms', () => {
     expect(FIND_WORDS.found(1)).toBe('1 vertebra found.');
     expect(FIND_WORDS.marked(['T1', 'T5', 'L5'], 4)).toBe('T1, T5 and L5 are marked on the films.');
@@ -27,18 +39,18 @@ describe('the Find dock', () => {
   it('N1 waits without a count; N2 counts only Front’s drawn outlines', () => {
     const s = state();
     s.find = { ...s.find, phase: 'searching', share: 0.45, searched: 4 };
-    expect(findDock(s, act)).toEqual({ scene: 'finding', sentence: 'Finding the spine…', helper: { kind: 'meter', share: 0.45, words: 'Searching 4 films.' } });
+    expect(findDock(s, act)).toEqual({ scene: 'finding', sentence: 'Finding the spine…', helper: { kind: 'words', words: ['Searching 4 films.'] } });
     // Only the made-up case's four films take long enough to say how long.
     s.slowSearch = true;
-    expect(findDock(s, act).helper).toMatchObject({ words: 'Searching 4 films. About 15 seconds.' });
+    expect(findDock(s, act).helper).toMatchObject({ words: ['Searching 4 films. About 15 seconds.'] });
     s.find.searched = 1;
-    expect(findDock(s, act).helper).toMatchObject({ words: 'Searching the Front film.' });
+    expect(findDock(s, act).helper).toMatchObject({ words: ['Searching the Front film.'] });
     s.slowSearch = false;
-    const plan = revealPlan(s.films, {}, { height: 200, edge: 60, filmHeight: 1300 });
+    const plan = revealPlan(s.films);
     if (plan === null) throw new Error('no plan');
     s.find.phase = 'replaying';
-    s.replay = { ...s.replay, plan, time: 2900, times: { lead: 700, travel: 4400, hold: 560 } };
-    expect(findDock(s, act).helper).toMatchObject({ kind: 'count', count: '2 of 3', spoken: '2 of 3', share: 2 / 3 });
+    s.replay = { ...s.replay, plan, time: 1640, times: { lead: 500, travel: 2960, hold: 320 } };
+    expect(findDock(s, act).helper).toMatchObject({ kind: 'levels', count: '2 of 3', slots: [true, true, false], shown: 2 });
   });
   it('N3 and N6 name the levels needing a look, with a quiet review and no Start over', () => {
     const s = state(); s.find.phase = 'found'; doubtful(s, ['L3', 'L5']);

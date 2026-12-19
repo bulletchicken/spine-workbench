@@ -1,6 +1,6 @@
 # app-shell
 
-The one stage, with a bar above it and a dock and notice below.
+The one stage, with a bar above it and a dock below.
 The same bench stays mounted as the step changes. All three regions sit
 inside the centred frame; extra window space becomes margin.
 
@@ -13,14 +13,13 @@ app-frame
     stage: Bench, CaseSheet
     the step's Screen, inside OpeningCase when present
     dock: the current sentence and actions
-    notice
+    notice: a persistent research-use reminder
 ```
 
 | File | Holds |
 |---|---|
 | `AppFrame.tsx` | the frame, its persistent stage and shared dock; `data-step`, `data-motion` and `data-tool` on the root, `data-moment` on the page |
 | `TopBar.tsx`, `StepSwitch.tsx` | the name, the step control and the badge; the note is a sibling of the bar |
-| `PreviewNotice.tsx` | the approved notice and the engine status and version hooks used by browser tests |
 | `rail-steps.ts` | the current step and which steps may be opened, worked out from the case |
 | `room-parts.ts` | finds the bench, the case sheet and the opening screen by path |
 | `use-top-bar.ts`, `use-engine-status.ts` | the stores and engine state read by the frame |
@@ -40,7 +39,7 @@ the frame whole. Tests hand in their own parts and need no bench.
 
 The dock's primary stands down to the secondary look and gives up Enter
 while the case sheet is open. A failed engine takes over the dock with
-its fault title and a reload sentence. The notice retains
+its fault title and a reload sentence. A screen-reader-only span retains
 `data-testid="engine-status"`, `data-status` and the spoken
 `data-testid="engine-version"`.
 

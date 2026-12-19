@@ -12,7 +12,7 @@ import { ThreeStage } from './ThreeStage';
 vi.mock('../place/PlaceDrawing', () => ({ PlaceDrawing: () => null }));
 const heard = vi.hoisted(() => ({ props: null as Spine3DProps | null, look: vi.fn(), wall: vi.fn(), fail: false }));
 vi.mock('@/spine-3d/view/Spine3D', () => ({ Spine3D: function MockSpine(props: Spine3DProps) {
-  useImperativeHandle(props.ref, () => ({ stage: () => ({ size: () => ({ width: 1000, height: 700 }), bounds: () => ({ low: [0, 0, 0], high: [100, 500, 100] }), setView: () => undefined, film: () => ({ set: heard.wall }) }), spine: () => null, lookFrom: heard.look, settle: () => undefined }) as never);
+  useImperativeHandle(props.ref, () => ({ stage: () => ({ size: () => ({ width: 1000, height: 700 }), bounds: () => ({ low: [0, 0, 0], high: [100, 500, 100] }), setView: () => undefined, onDrawn: () => () => undefined, film: () => ({ set: heard.wall }) }), spine: () => null, lookFrom: heard.look, settle: () => undefined }) as never);
   heard.props = props;
   if (heard.fail) throw new Error('drawing unavailable');
   return <canvas />;

@@ -54,7 +54,7 @@ afterEach(() => { engine.stop(); vi.restoreAllMocks(); vi.unstubAllGlobals(); })
 describe('the Films screen', () => {
   it('hands the frame the system parts and brings the made-up case when no sample films exist', async () => {
     mount();
-    await until(() => { expect(sentence()).toBe('Add the four films.'); });
+    await until(() => { expect(sentence()).toBe('Add your X-rays.'); });
     expect(find('.scene.on .primary').hasAttribute('disabled')).toBe(true);
     expect(find('.scene.on .quiet').textContent).toBe('Use the sample case');
     expect(find('.scene.on .link').textContent).toBe('choose them');
@@ -81,7 +81,7 @@ describe('the Films screen', () => {
     mount();
     await act(async () => { await takeIn(engine, [new Blob([story.films.front.file])], 'front'); filmIntake.getState().next(2); });
     pressOn(find('.scene.on .quiet'));
-    await until(() => { expect(sentence()).toBe('Add the four films.'); });
+    await until(() => { expect(sentence()).toBe('Add your X-rays.'); });
     expect(caseStore.getState().case.films).toEqual([]);
     expect(filmIntake.getState().nextSample).toBe(2);
   });
@@ -107,11 +107,11 @@ describe('the Films screen', () => {
 });
 
 describe('the real sample case control, using stand-in films', () => {
-  async function offer(local: SampleCase) {
+  async function offer(local: SampleCase, trainedSideFinder = true) {
     samples.local = local;
-    vi.spyOn(engine, 'info').mockResolvedValue({ ...await engine.info(), engineVersion: '0.1.0' });
+    vi.spyOn(engine, 'info').mockResolvedValue({ ...await engine.info(), engineVersion: '0.1.0', trainedSideFinder });
     mount();
-    await until(() => { expect(find('.scene.on .quiet').textContent).toBe('Use the real sample case'); });
+    await until(() => { expect(find('.scene.on .quiet').textContent).toBe('Load sample X-rays'); });
   }
   const file = (kind: keyof typeof story.films) => ({ bytes: () => story.films[kind].file.slice(0) });
   it('offers the case first, assigns all four slots, answers facing and goes round the real films only', async () => {
@@ -121,7 +121,7 @@ describe('the real sample case control, using stand-in films', () => {
     pressOn(find('.scene.on .quiet'));
     await until(() => { expect(sentence()).toBe('All four films are in.'); });
     expect(opened.mock.calls.map(([kind]) => kind)).toEqual(['front', 'side', 'bend-left', 'bend-right']);
-    expect(find('.scene.on .say p').textContent).toBe('Real films of one patient, kept on this machine.');
+    expect(find('.scene.on .say p').textContent).toBe('Matched views from one patient.');
     expect(filmOrigins.getState().films.front?.from).toBe('real-case');
     expect(caseStore.getState().case.films.find((f) => f.kind === 'side')?.geometry).toMatchObject({ imageRight: 'anterior', confirmed: { facing: true } });
     const controls = putOnThePage(<SideFacing opening={filmPixels.getState().openings.side} />);
@@ -134,9 +134,15 @@ describe('the real sample case control, using stand-in films', () => {
     pressOn(find('.scene.on .quiet'));
     await until(() => { expect(sentence()).toBe('The sample film is in.'); });
     expect(filmOrigins.getState().credit).toBeNull();
-    expect(find('.scene.on .quiet').textContent).toBe('Use the real sample case');
+    expect(find('.scene.on .quiet').textContent).toBe('Load sample X-rays');
     pressOn(find('.scene.on .quiet'));
     await until(() => { expect(filmIntake.getState().from).toBe('real-case'); expect(sentence()).toBe('All four films are in.'); });
+  });
+  it('explains when the paired sample has only a front finder', async () => {
+    await offer({ films: { front: file('front'), side: file('side') } }, false);
+    pressOn(find('.scene.on .quiet'));
+    await until(() => { expect(sentence()).toBe('Two films are in.'); });
+    expect(find('.scene.on .say p').textContent).toBe('The trained side finder is not in this build.');
   });
   it('loads front alone without metadata, and preserves a missing side slot with bending films', async () => {
     await offer({ films: { front: file('front') } });

@@ -47,9 +47,9 @@ const LET_BY = /\* 1px|100v[wh]/;
 
 describe('the design system’s two stylesheets', () => {
   it('are its own files, holding the page, the ink, the film, the two signals, the frame and the casing', () => {
-    expect(TOKENS_RAW.startsWith('/* Spine Workbench: tokens.')).toBe(true);
-    expect(COMPONENTS_RAW.startsWith('/* Spine Workbench: components.')).toBe(true);
-    for (const expected of ['--page: #fff;', '--ink: #0d0d0d;', '--film: #000;', '--accent: #0a7cff;', '--look: #f5a524;', '--frame-max-w: 1280px;', '--mark-casing-look: rgba(0, 0, 0, 0.65);']) {
+    expect(TOKENS_RAW.startsWith('/* ModeL4: tokens.')).toBe(true);
+    expect(COMPONENTS_RAW.startsWith('/* ModeL4: components.')).toBe(true);
+    for (const expected of ['--page: #fff;', '--ink: #111927;', '--film: #000;', '--accent: #0a7cff;', '--look: #f5a524;', '--frame-max-w: 1280px;', '--mark-casing-look: rgba(0, 0, 0, 0.65);']) {
       expect(TOKENS).toContain(expected);
     }
   });
@@ -68,8 +68,8 @@ describe('the design system’s two stylesheets', () => {
   });
 
   it('make three layers: a page, objects on a shadow, and glass that blurs what is behind it', () => {
-    expect(ROOT['--glass-thin']).toBe('rgba(255, 255, 255, 0.66)');
-    expect(ROOT['--glass-blur']).toBe('blur(24px) saturate(180%)');
+    expect(ROOT['--glass-thin']).toBe('rgba(255, 255, 255, 0.9)');
+    expect(ROOT['--glass-blur']).toBe('blur(16px)');
     expect(ROOT['--shadow-film']).toBeDefined();
     expect(ROOT['--shadow-film']).not.toBe('none');
   });
@@ -91,9 +91,9 @@ describe('the design system’s two stylesheets', () => {
 describe('the refreshed system', () => {
   it('keeps all three files byte for byte', () => {
     for (const [path, digest] of [
-      ['../../../DESIGN.md', '247d780df07877339ac7781e5c99905d18f6b56a4558fcb20e02c2e6bbe62308'],
-      ['./tokens.css', '0e04dd83fe9dff825c40abdd3db97a650216d02ce39cb4c22e4815641a9b976c'],
-      ['./components.css', '5e3201ed505854e52ef9bdfd106813d5252782c363da6cb2dc5c91c372e6fb0d'],
+      ['../../../DESIGN.md', '5f97fcaefa950c0d1f766cc618a30a303a0207bf266719fe7e4c2c01231a1bc2'],
+      ['./tokens.css', 'a45623d12f17014529ae4d1594314593c8eba959e745fe99c9441bdcb53c3806'],
+      ['./components.css', '5dad86d13f71bf5c97035afb64be84b2b78ee10a2962b2d39332480e39b49d98'],
     ] as const) {
       expect(createHash('sha256').update(read(path)).digest('hex'), path).toBe(digest);
     }
@@ -109,35 +109,33 @@ describe('the refreshed system', () => {
     expect(ROOT['--break-narrow-w']).toBe('900px');
     expect(ROOT['--break-small-w']).toBe('600px');
     const atWidth = (width: number) => declarationsIn(new RegExp(String.raw`@media \(max-width: ${String(width)}px\) \{ :root \{([^}]*)\}`).exec(TOKENS)?.[1] ?? '');
-    expect(atWidth(900)).toEqual({
-      '--frame-margin': '16px',
-      '--type-say': 'var(--type-body-medium)',
-      '--track-say': '0',
-      '--glow-room-x': 'calc(var(--frame-w) / 2 - var(--rail-h) * var(--tile-aspect))',
-    });
+    expect(atWidth(900)).toEqual({ '--frame-margin': '16px', '--type-say': 'var(--type-body-medium)', '--track-say': '0' });
     expect(atWidth(600)).toEqual({ '--bar-cols': 'auto 1fr auto', '--brand-name-display': 'none' });
   });
 
-  it('has one colour of its own, a solid pink, keeps the glow blue and leaves progress blue', () => {
-    expect(ROOT['--pink']).toBe('#ff3d8f');
-    expect(ROOT['--glow']).toBe('#e9f0f9');
+  it('has one colour of its own, a solid blue, keeps the glow blue and leaves progress blue', () => {
+    expect(ROOT['--brand']).toBe('#1841e8');
+    expect(ROOT['--glow']).toBe('#e1e8f3');
     for (const name of ['--melon-1', '--melon-2', '--melon', '--glow-1', '--glow-2']) {
       expect(TOKENS, name).not.toContain(name);
       expect(COMPONENTS, name).not.toContain(name);
     }
     const gradients = Object.keys(ROOT).filter((name) => (ROOT[name] ?? '').includes('gradient('));
-    expect(gradients).toEqual(['--page-wash', '--find-light', '--find-light-mask']);
+    expect(gradients).toEqual(['--page-wash']);
     expect(COMPONENTS).toContain('.meter i { display: block; height: 100%; border-radius: var(--r-hair); background: var(--accent);');
   });
 
-  it('writes pink again only where the tokens cannot be read, equal to them', () => {
+  it('keeps the tab and the app on the same four-bar mark and ink', () => {
     const favicon = read('../../public/favicon.svg');
-    expect(favicon).toContain(`<rect x="7.6" y="13.2" width="14.4" height="5.6" rx="2" fill="${ROOT['--pink'] ?? ''}"/>`);
-    expect(favicon).not.toContain('gradient');
+    const bars = (svg: string) => svg.match(/<rect x="[^>]+>/g);
+    expect(bars(favicon)).toHaveLength(4);
+    expect(bars(favicon)).toEqual(bars(read('./BrandMark.tsx')));
+    expect(favicon).toContain(`fill="${ROOT['--ink'] ?? ''}"`);
+    expect(read('../../index.html')).toContain('<title>ModeL4</title>');
   });
 
   it('gives a pressable part its block for a corner, and no part a pill', () => {
-    expect(ROOT['--block']).toBe('0.36');
+    expect(ROOT['--block']).toBe('0.2');
     expect(ROOT['--r-pill']).toBeUndefined();
     expect(COMPONENTS).not.toContain('--r-pill');
     for (const height of ['--bar-h', '--dock-h', '--primary-h', '--quiet-h', '--badge-h', '--chip-h', '--h']) {
@@ -179,7 +177,7 @@ describe('the earlier tokens', () => {
 // Names set from outside the stylesheet that reads them.
 const SET_FROM_OUTSIDE = new Set([
   // Written by script on an element, as geometry: the screens' own, as the head of components.css lists them.
-  '--film-zoom', '--k', '--i', '--at', '--options', '--p', '--x', '--y', '--s', '--bw', '--bh', '--r', '--cx', '--cy', '--px', '--zx', '--zy', '--zw', '--zh', '--tw', '--th', '--head-y',
+  '--film-zoom', '--k', '--i', '--at', '--options', '--p', '--x', '--y', '--s', '--bw', '--bh', '--r', '--cx', '--cy', '--px', '--py', '--zx', '--zy', '--zw', '--zh', '--tw', '--th', '--head-y',
   // Read by components.css and never written: the film viewer does the pushing in and the light is drawn in SVG.
   '--z', '--tx', '--ty',
   // Written by the slider.

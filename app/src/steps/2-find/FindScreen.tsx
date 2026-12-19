@@ -18,6 +18,7 @@ import { fitSources } from '@/view-state/fit-sources';
 import { findState, useFindState } from '@/view-state/find-state';
 import { passRequest } from '@/view-state/pass-request';
 import { selection } from '@/view-state/selection';
+import { useSideReview } from './side-review-dock';
 import { findDock, type FindActions } from './find-dock';
 import { findRun, foundOnLead, showWhatIsFound } from './find-run';
 
@@ -28,6 +29,7 @@ export function FindScreen() {
   useEffect(() => () => { cancelSpineBuild(); }, []);
   const entered = useRef(false);
   const find = useFindState();
+  const side = useSideReview(engine, find);
   const slowSearch = useStore(filmIntake, (state) => state.from === 'made-up-case');
   const films = useCase((state) => state.case.marks);
   const inPlace = useCase((state) => state.case.films.length);
@@ -53,7 +55,7 @@ export function FindScreen() {
     return () => { clearTimeout(timer); };
   }, [find.holding, find.review]);
   useEffect(() => () => { findState.getState().look(null); selection.getState().hover(null); }, []);
-  useKey('review', ['Escape'], () => { findState.getState().look(null); }, () => findState.getState().review !== null);
+  useKey('review', ['Escape'], () => { side.close(); findState.getState().look(null); }, () => side.spec !== null || findState.getState().review !== null);
   const act: FindActions = {
     review: () => {
       selection.getState().hover(null);
@@ -72,6 +74,6 @@ export function FindScreen() {
   const later = allSteps().find((step) => step.number > 2);
   useShowInDock(build.phase === 'building' ? { scene: 'building', sentence: THREE_WORDS.building } : build.phase === 'failed' ? {
     scene: 'build-failed', sentence: THREE_WORDS.failed, primary: { label: THREE_WORDS.retry, press: () => { void buildSpine(engine); } },
-  } : findDock({ trainedSide, find, films, inPlace, replay: { ...findReplay.getState(), plan, revealed }, slowSearch, laterStep: later === undefined ? null : { label: later.title, press: () => { if (later.slug === 'three') void buildSpine(engine); else currentStep.getState().go(later.slug); } } }, act));
+  } : side.spec ?? findDock({ ...side.entry, trainedSide, find, films, inPlace, replay: { ...findReplay.getState(), plan, revealed }, slowSearch, laterStep: later === undefined ? null : { label: later.title, press: () => { if (later.slug === 'three') void buildSpine(engine); else currentStep.getState().go(later.slug); } } }, act));
   return <ReplayPlayer clock={findReplay} />;
 }

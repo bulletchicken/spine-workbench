@@ -17,7 +17,7 @@ vi.mock('@/choreography/one-loop', () => ({ joinLoop: (step: (dt: number, now: n
 vi.mock('@/choreography/timing', () => ({
   durationOf: (_part: Element, name: string) => name === '--dur-push' ? 800 : 160,
   curveOf: () => (t: number) => t,
-  numberOf: (_part: Element, name: string) => ({ '--name-room': 24, '--film-h': 1300, '--light-in': 0.05, '--light-out': 0.93 })[name],
+  numberOf: (_part: Element, name: string) => ({ '--name-room': 24, '--film-h': 1300 })[name],
 }));
 vi.mock('@/film-viewer/gpu/film-painter', () => ({
   paintFilm: (surface: FilmSurface, _corner: number, told: (state: DrawState) => void): FilmPainter => {
@@ -57,7 +57,7 @@ let props: StageProps;
 const empty: Record<FilmKind, StageFilm | null> = { front: null, side: null, 'bend-left': null, 'bend-right': null };
 const madeUpFilm = (): StageFilm => ({
   size: { width: 8, height: 16 }, pixels: new Uint16Array(128), thumbnail: new Uint8Array([137, 80, 78, 71]),
-  outlines: [], names: false, on: null, only: null, frame: { kind: 'whole' }, light: null,
+  outlines: [], names: false, on: null, only: null, frame: { kind: 'whole' },
 });
 function find(selector: string): HTMLElement {
   const found = host.querySelector<HTMLElement>(selector);
@@ -85,7 +85,7 @@ beforeEach(() => {
   vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(() => width >= 916 ? 48 : 96);
   vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) { return DOMRect.fromRect({ x: offset, y: 88 + offset, width: this.clientWidth, height: this.clientHeight }); });
   host = document.createElement('div'); document.body.append(host); root = createRoot(host);
-  props = { moment: 'films', films: { ...empty }, reading: [], held: { over: false, target: null }, leaving: false, marked: false, reviewing: false, replay: null, onPressPlace: vi.fn() };
+  props = { moment: 'films', films: { ...empty }, reading: [], held: { over: false, target: null }, leaving: false, marked: false, reviewing: false, onPressPlace: vi.fn() };
 });
 afterEach(() => {
   act(() => { root?.unmount(); }); root = null; host.remove();
@@ -97,10 +97,13 @@ describe('the stage', () => {
   it('has no extra root, four places in film order, and the display sentence', async () => {
     await show();
     expect([...find('main').children].map((part) => part.className)).toEqual(['display', 'dropzone', 'tiles']);
-    expect(find('h1.display').textContent).toBe('Turn four X-rays into a spine you can measure.');
+    expect(find('h1.display').textContent).toBe('Build a 3D spine from X-rays.');
     expect([...host.querySelectorAll('.place')].map((part) => part.getAttribute('aria-label'))).toEqual(['Choose the Front film', 'Choose the Side film', 'Choose the Bending left film', 'Choose the Bending right film']);
     expect([...host.querySelectorAll('.place')].map((part) => part.getAttribute('data-place'))).toEqual(FILM_ORDER);
-    expect(host.querySelectorAll('.place svg rect')).toHaveLength(28);
+    const views = [...host.querySelectorAll('.place svg')];
+    expect(views).toHaveLength(4);
+    for (const view of views) expect(view.querySelectorAll('rect')).toHaveLength(7);
+    expect(new Set(views.map((view) => view.innerHTML)).size).toBe(4);
     act(() => { find('.place[data-place="side"]').click(); });
     expect(props.onPressPlace).toHaveBeenCalledWith('side');
     expect(host.querySelectorAll('.caption')).toHaveLength(4);
@@ -253,13 +256,12 @@ describe('the stage', () => {
     tick(800);
     expect(cameras.zoomOverFitOf('front')).toBe(1);
   });
-  it('mounts the light before the outlines and forwards the outline pointer only in Find', async () => {
+  it('mounts just the outlines and forwards the outline pointer only in Find', async () => {
     const point = vi.fn();
-    const film: StageFilm = { ...madeUpFilm(), light: { from: 0, to: 16, height: 4 }, outlines: [{ key: 'front:1', name: 'T1', spoken: 'T1', look: 'found', shown: true, quad: [[2, 2], [6, 2], [6, 4], [2, 4]] }] };
-    const replay = { searching: () => true, subscribe: () => () => undefined };
-    await show({ moment: 'find', films: { ...empty, front: film }, onPoint: point, replay });
-    expect([...host.querySelectorAll('[data-layer]')].map((layer) => layer.getAttribute('data-layer'))).toEqual(['light', 'outlines']);
-    expect(find('.light .scan-trail').getAttribute('height')).toBe('4');
+    const film: StageFilm = { ...madeUpFilm(), outlines: [{ key: 'front:1', name: 'T1', spoken: 'T1', look: 'found', shown: true, quad: [[2, 2], [6, 2], [6, 4], [2, 4]] }] };
+    await show({ moment: 'find', films: { ...empty, front: film }, onPoint: point });
+    expect([...host.querySelectorAll('[data-layer]')].map((layer) => layer.getAttribute('data-layer'))).toEqual(['outlines']);
+    expect(host.querySelector('.travelling-light')).toBeNull();
     act(() => { find('.mark:not(.under) polygon').dispatchEvent(new MouseEvent('pointerover', { bubbles: true })); });
     expect(point).toHaveBeenCalledWith('front', 'front:1');
     point.mockClear();

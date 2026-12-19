@@ -17,7 +17,7 @@ interface ReplayState {
 const EMPTY = { plan: null, times: { lead: 0, travel: 0, hold: 0 }, time: 0, playing: false, revealed: 0, allShown: false };
 
 export function createFindReplay() {
-  return createStore<ReplayState>()((set, get) => ({
+  const clock = createStore<ReplayState>()((set, get) => ({
     ...EMPTY,
     start: (plan, times) => { set({ ...EMPTY, plan, times, playing: true }); },
     advance: (ms) => {
@@ -31,6 +31,7 @@ export function createFindReplay() {
     pause: () => { set({ playing: false }); },
     clear: () => { set(EMPTY); },
   }));
+  return clock;
 }
 
 export type FindReplayClock = ReturnType<typeof createFindReplay>;

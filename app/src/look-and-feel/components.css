@@ -1,9 +1,8 @@
-/* Spine Workbench: components.
+/* ModeL4: components.
    Reference styles for every part of the interface. They use the names in tokens.css and nothing
    else. No colour, size or timing is written here as a number. What is written as a number:
    0 and 1 for "none" and "all"; 50% and 100% for "half" and "whole"; "/ 2" and "* -1" inside a
-   sum; "* 1px" where a number set by script becomes a length; the dash pattern that lets an
-   outline draw itself; and one keyframe position, which CSS will not read from a token.
+   sum; "* 1px" where a number set by script becomes a length.
    DESIGN.md says what each part is for and how it behaves.
 
    How a page is put together
@@ -15,7 +14,6 @@
          <canvas class="spine"></canvas>
          <main class="stage"> .display  .dropzone > button.place  .tiles > .tile + .caption  .panel.glass </main>
          <footer class="dock glass"> .scene > .say + buttons </footer>
-         <p class="notice"> ... </p>
        </div>
        <div class="chip glass num"></div>
      </body>
@@ -49,7 +47,7 @@
                    (how far the film is pushed in), --k (screen pixels for one film pixel: where
                    a film viewer of the app's own draws the film, the viewer writes it); and --r,
                    one of the radius tokens
-     on .caption   --i --cx --cy        on .place  --i --px
+     on .caption   --i --cx --cy        on .place  --i --px --py
      on .seg       --at (which option the marker is under)
      on .meter     --p (0 to 1)         on .measures li  --i
 
@@ -93,18 +91,17 @@ button:disabled { cursor: default; }
 
 /* ---------- The page glow ---------- */
 
-/* The one soft glow, behind the spine. It is a blurred oval, not a gradient, so it has no edge and
-   none of the fine rings a very shallow gradient is drawn with. tokens.css sizes it from the frame,
-   so it has faded to the page before the panel, the rail, the bar and the dock, and nothing cuts it.
-   Films and Find show none: a pool behind a row of films shows only in the gaps between them, as
-   slivers. ::before is the quiet layer the glow cross-fades from, and is empty; ::after is the glow. */
+/* The one soft glow behind whatever is on the stage: a quiet one for the films, a wider one for
+   the spine, cross-faded. Each is a blurred oval, not a gradient, so it has no edge and none of
+   the fine rings a very shallow gradient is drawn with. */
 .glow { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 body > .glow { position: fixed; }
 .glow::before, .glow::after {
   content: ""; position: absolute; left: 50%; top: var(--glow-y); translate: -50% -50%; border-radius: 50%;
   transition: opacity var(--dur-slow) var(--ease-fade);
 }
-.glow::after { width: var(--glow-w); height: var(--glow-h); background: var(--glow); filter: blur(var(--glow-blur)); opacity: 0; }
+.glow::before { width: var(--glow-w-quiet); height: var(--glow-h-quiet); background: var(--glow-quiet); filter: blur(var(--glow-blur-quiet)); }
+.glow::after { width: var(--glow-w-wide); height: var(--glow-h-wide); background: var(--glow); filter: blur(var(--glow-blur-wide)); opacity: 0; }
 :is([data-moment="three"], [data-moment="place"]) .glow::before { opacity: 0; }
 :is([data-moment="three"], [data-moment="place"]) .glow::after { opacity: 1; }
 
@@ -124,12 +121,12 @@ body > .glow { position: fixed; }
 /* The one next step of the moment. One on screen at most. */
 .primary {
   flex: none; height: var(--primary-h); padding: 0 var(--primary-pad); border-radius: calc(var(--primary-h) * var(--block));
-  background: var(--ink); color: var(--on-ink);
+  background: var(--brand); color: var(--on-brand);
   font: var(--type-body-medium); white-space: nowrap;
   transition: background var(--quick), color var(--quick), transform var(--quick);
 }
-.primary:is(:hover, .is-hover) { background: var(--ink-hover); }
-.primary:is(:active, .is-pressed) { background: var(--ink-pressed); transform: scale(var(--press)); }
+.primary:is(:hover, .is-hover) { background: var(--brand-hover); }
+.primary:is(:active, .is-pressed) { background: var(--brand-pressed); transform: scale(var(--press)); }
 .primary:disabled { background: var(--fill); color: var(--ink-3); transform: none; }
 
 /* Decided, being built: a way back that is not the next step. First use: "Done" in the comparison. */
@@ -142,7 +139,7 @@ body > .glow { position: fixed; }
 .secondary:is(:hover, .is-hover) { background: var(--page-soft); }
 .secondary:is(:active, .is-pressed) { background: var(--soft-2); transform: scale(var(--press)); }
 .secondary:disabled { background: var(--fill); color: var(--ink-3); box-shadow: none; transform: none; }
-/* The smaller size, as tall as a quiet button: data-size="regular". "Looks right" on the Side review card uses it. */
+/* The smaller size, as tall as a quiet button: data-size="regular". No part on the page uses it yet. */
 .secondary[data-size="regular"] { height: var(--quiet-h); padding: 0 var(--space-14); border-radius: calc(var(--quiet-h) * var(--block)); font: var(--type-small-medium); }
 
 /* Everything else a person can do: words only. The aria-expanded state is Decided, being built:
@@ -169,7 +166,7 @@ body > .glow { position: fixed; }
 
 /* ---------- The step control and the view control ---------- */
 
-/* The dial: words on a hairline, with a small pink marker that slides along the line to the
+/* The dial: words on a hairline, with a small blue marker that slides along the line to the
    chosen one, like the needle of a radio dial. It is a block grid: it is as narrow as its options
    only inside a column sized to its content, which the bar gives it. Shown alone, give it such a
    column. The hairline runs along its bottom edge, its full width. */
@@ -180,10 +177,10 @@ body > .glow { position: fixed; }
 }
 /* The marker. Its box is as wide as one option, so whatever moves it by a whole option still
    carries it, and reaches down through the bottom padding to the control's edge. The box is solid
-   pink, clipped to the marker at its bottom middle, so the marker lies on the hairline and covers it. */
+   blue, clipped to the marker at its bottom middle, so the marker lies on the hairline and covers it. */
 .seg::before {
   content: ""; position: absolute; left: var(--space-2); top: var(--space-2); width: var(--w); height: calc(var(--h) + var(--space-2));
-  background: var(--pink);
+  background: var(--brand);
   clip-path: inset(calc(100% - var(--marker-h)) calc(50% - var(--marker-w) / 2) 0 round var(--r-hair));
   transform: translateX(calc(var(--at, 0) * var(--w)));
   transition: transform var(--appear), opacity var(--quick);
@@ -195,7 +192,8 @@ body > .glow { position: fixed; }
   font: var(--type-small-medium); color: var(--ink-2);
   transition: color var(--quick), transform var(--quick);
 }
-.seg button:is(:hover, .is-hover):enabled, .seg button[aria-current="true"] { color: var(--ink); }
+.seg button:is(:hover, .is-hover):enabled { color: var(--ink); }
+.seg button[aria-current="true"]:enabled { color: var(--brand); }
 .seg button:is(:active, .is-pressed):enabled { transform: scale(var(--press-seg)); }
 .seg button:disabled { color: var(--ink-faint); }
 .views { --w: var(--view-w); --h: var(--view-h); flex: none; margin-right: var(--space-2); }
@@ -205,7 +203,7 @@ body > .glow { position: fixed; }
 /* The product's name, the three steps, the trust badge. As wide as the dock, so their edges line
    up, and with the same corner: like every pressable part, its corner is its block, a share of its
    height. The badge sits as far from the bar's end as from its top and bottom.
-     <div class="brand"> <svg/> <span class="brand-name">Spine Workbench</span> </div>
+     <div class="brand"> <svg/> <span class="brand-name">ModeL4</span> </div>
    In a small window the three no longer fit. tokens.css then gives --bar-cols a narrow first
    column and takes the product's name away; the mark stays and the steps sit in the middle. */
 .bar {
@@ -218,20 +216,17 @@ body > .glow { position: fixed; }
 .frame > .bar { position: absolute; z-index: var(--z-bar); top: var(--bar-top); left: 50%; translate: -50% 0; }
 .brand {
   display: flex; align-items: center; gap: var(--brand-gap);
-  font: var(--type-body-medium); white-space: nowrap;
+  font: var(--type-heading); letter-spacing: var(--track-brand); white-space: nowrap;
 }
-/* The mark has air inside its box; this lines its ink up with the dock's words. */
-.brand svg { margin-left: calc(-1 * var(--space-4)); }
-.brand svg, .badge svg {
-  flex: none; fill: none; stroke: currentColor; stroke-width: var(--icon-stroke);
+.brand-mark {
+  flex: none; width: var(--icon-medium); height: var(--icon-medium);
+  fill: currentColor; stroke: none;
+}
+.badge svg {
+  flex: none; width: var(--icon-small); height: var(--icon-small);
+  fill: none; stroke: currentColor; stroke-width: var(--icon-stroke);
   stroke-linecap: round; stroke-linejoin: round;
 }
-/* The mark's middle bar, the one out of line, is filled and drawn in pink, so it is as large as
-   the two outlines beside it.
-     <svg> <rect/> <rect class="brand-mark-offset"/> <rect/> </svg> */
-.brand .brand-mark-offset { fill: var(--pink); stroke: var(--pink); }
-.brand svg { width: var(--icon-medium); height: var(--icon-medium); }
-.badge svg { width: var(--icon-small); height: var(--icon-small); }
 
 /* The trust badge. It opens the trust note. */
 .badge {
@@ -333,14 +328,13 @@ body > .glow { position: fixed; }
   transition: opacity var(--appear), transform var(--appear), background var(--quick), color var(--quick), box-shadow var(--quick);
 }
 .dropzone > .place {
-  position: absolute; left: calc(var(--px) * 1px); top: 0;
+  position: absolute; left: calc(var(--px) * 1px); top: calc(var(--py, 0) * 1px);
   width: calc(var(--tw) * 1px); height: calc(var(--th) * 1px);
 }
 .place svg {
   width: var(--place-drawing-w); height: var(--place-drawing-h);
   fill: none; stroke: currentColor; stroke-width: var(--icon-stroke); stroke-linejoin: round;
 }
-.place rect { vector-effect: non-scaling-stroke; }
 /* The four change together when the zone is pointed at or pressed. The zone is still one object:
    the first file goes to the place pressed and the rest fill the empty places. */
 .dropzone:is(:hover, .is-hover) .place, .place.is-hover { background: var(--soft-2); color: var(--ink-faint-hover); }
@@ -405,30 +399,6 @@ body > .glow { position: fixed; }
 }
 .film img { display: block; width: 100%; height: 100%; user-select: none; -webkit-user-drag: none; }
 
-/* The scanner that sweeps each film while the engine searches it. It is drawn in the film's own
-   layer, in film pixels, so it moves with the film, and its own SVG viewport clips it to the
-   film's picture: it never lights the black beside a film that is shown whole.
-     <svg class="light" viewBox="0 0 {film width} {film height}" preserveAspectRatio="none" aria-hidden="true">
-       <linearGradient/>  down the trail, with the stops of --find-light
-       <mask/>            across the film, with the stops of --find-light-mask
-       <g class="scanner"> <g class="scan">
-         <rect class="scan-trail" height="{--light-h, scaled to the film}"/> <line class="scan-line"/>
-       </g> </g>
-     </svg>
-   An SVG paint cannot read a CSS gradient, so the stops are written out in the markup: keep them
-   equal to the two tokens. Nothing is blended: white laid over a film adds the same light.
-   A film's line starts at its top after --delay-scan, each film --stagger-scan after the one before
-   it in film order, and sweeps down in --dur-scan, straight, again and again: a named work state.
-   When the search ends script adds .stopped, and once the fade is over takes the light away with
-   display="none". No rule here may set display, or script loses. */
-.light { pointer-events: none; overflow: hidden; }
-.light .scanner { transition: opacity var(--quick); animation: scan-in var(--quick) calc(var(--delay-scan) + var(--i, 0) * var(--stagger-scan)) backwards; }
-.light.stopped .scanner { opacity: 0; animation: none; }
-.light .scan { transform-box: view-box; animation: scan var(--dur-scan) linear calc(var(--delay-scan) + var(--i, 0) * var(--stagger-scan)) infinite backwards; }
-.scan-line { stroke: var(--scan-line); stroke-width: var(--scan-stroke); }
-@keyframes scan-in { from { opacity: 0; } }
-@keyframes scan { from { transform: translateY(0); } to { transform: translateY(100%); } }
-
 /* Marks on film: thin, soft white; amber when one needs a look; blue when pointed at.
    The casing is Decided, being built. Every outline is drawn twice. Beneath lies its casing: the
    same path, wider and dark, with the faint fill under it. Above lies the line. So a mark reads
@@ -453,8 +423,8 @@ body > .glow { position: fixed; }
   fill: none;
   stroke: var(--mark); stroke-width: calc(var(--mark-stroke) / var(--k));
   stroke-linejoin: round; stroke-linecap: round;
-  stroke-dasharray: 1 2; stroke-dashoffset: 1;
-  transition: stroke-dashoffset var(--dur-draw) var(--ease-settle), fill-opacity var(--dur-fill) var(--ease-fade) var(--delay-late), stroke var(--appear), fill var(--appear);
+  opacity: 0;
+  transition: opacity var(--quick), stroke var(--quick), fill var(--quick);
 }
 /* Beneath the line: the faint fill, then the casing over the fill's edge. */
 .mark.under polygon {
@@ -466,11 +436,14 @@ body > .glow { position: fixed; }
   font: var(--weight-medium) calc(var(--size-mark) / var(--k)) var(--font-mono); fill: var(--mark-name);
   stroke: var(--mark-name-casing); stroke-width: calc(var(--mark-name-casing-stroke) / var(--k)); stroke-linejoin: round; paint-order: stroke;
   transform: translate(calc(var(--space-8) / var(--k)), calc(var(--space-4) / var(--k)));
-  opacity: 0; transition: opacity var(--appear) var(--delay-name);
+  opacity: 0; transition: opacity var(--quick), translate var(--quick);
 }
-/* Found: the outline draws itself, then its name appears. */
-.mark.found polygon { stroke-dashoffset: 0; fill-opacity: 1; pointer-events: all; }
+/* The final corners hand off to a blue outline. Names and review colours wait for the last film. */
+.mark.found polygon { opacity: 1; fill-opacity: 1; pointer-events: all; }
 .mark.found text { opacity: 1; }
+.tile[data-scanning] .mark text { opacity: 0; translate: calc(-1 * var(--space-4) / var(--k)) 0; }
+.tile[data-scanning] .mark polygon { stroke: var(--scan-line); pointer-events: none; }
+.tile[data-scanning] .mark.under polygon { stroke: var(--mark-casing-on); fill: var(--accent-fill); }
 /* Needs a look. A darker line colour needs a darker casing: amber's is darker than white's. */
 .mark.look polygon { stroke: var(--look); }
 .mark.under.look polygon { fill: var(--look-fill); stroke: var(--mark-casing-look); }
@@ -479,53 +452,6 @@ body > .glow { position: fixed; }
 .mark.under.on polygon { fill: var(--accent-fill); stroke: var(--mark-casing-on); }
 /* Names show on the large films only. */
 .tile[data-names="off"] text { display: none; }
-
-/* Landing. While a search's answer is shown, a found vertebra arrives as a detection (.landing),
-   not as a stroke drawn round it. Script writes on each part only the seeded times its steps
-   happen at, as animation-delay, in ms after the vertebra is shown:
-     <g class="mark under landing"> <g class="closing"><polygon/></g> <line class="edge"/> ×4  <g class="guess">…<circle class="pin"/></g> ×4 </g>
-     <g class="mark landing">       the same, then <text/>
-   A pin appears at once (pin-land), off its corner by its guesses: each is an offset in screen
-   pixels, dropped at its own time in one jump (pin-step), so the pin tightens onto the corner in
-   one step or two. An edge draws straight from one pin to the next in --dur-edge (edge-draw). When
-   the last edge has drawn the outline closes: in that frame the edges give way to the outline
-   itself (edge-gone, mark-close); the fill and the name come in --dur-quick, and the pins fade over
-   --appear. Then it is the same outline as any other. Nothing here eases back or overshoots. */
-.mark.found.landing polygon { fill-opacity: inherit; transition: stroke var(--appear), fill var(--appear); }
-.mark.landing .closing { animation: mark-close 0s both, mark-fill var(--quick) both; }
-.mark.landing text { transition: none; animation: mark-name var(--quick) both; }
-.mark .edge {
-  stroke: var(--mark); stroke-width: calc(var(--mark-stroke) / var(--k)); stroke-linecap: round;
-  stroke-dasharray: 1 2; animation: edge-draw var(--dur-edge) linear both, edge-gone 0s both;
-}
-.mark.under .edge { stroke: var(--mark-casing); stroke-width: calc(var(--mark-casing-stroke) / var(--k)); }
-.mark .pin { fill: var(--mark); r: calc(var(--mark-pin) / var(--k)); animation: pin-land 0s both, pin-gone var(--appear) both; }
-.mark.under .pin { fill: var(--mark-casing); r: calc(var(--mark-pin-casing) / var(--k)); }
-.mark .guess { animation: pin-step 0s both; }
-.mark.look .edge { stroke: var(--look); }
-.mark.under.look .edge { stroke: var(--mark-casing-look); }
-.mark.look .pin { fill: var(--look); }
-.mark.under.look .pin { fill: var(--mark-casing-look); }
-@keyframes mark-close { from { stroke-opacity: 0; } }
-@keyframes mark-fill { from { fill-opacity: 0; } }
-@keyframes mark-name { from { opacity: 0; } }
-@keyframes edge-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-@keyframes edge-gone { to { visibility: hidden; } }
-@keyframes pin-land { from { visibility: hidden; } }
-@keyframes pin-gone { to { opacity: 0; } }
-@keyframes pin-step { to { transform: none; } }
-
-/* The bending films' small tiles in Find: lines and casings thinner in proportion to the tile, and
-   no fill and no pins, so seventeen small outlines still read one by one. They keep that weight while
-   they leave on "Build the 3D spine". */
-:is([data-moment="find"], .tiles[data-building]) .tile[data-names="off"] .mark :is(polygon, .edge) { stroke-width: calc(var(--mark-stroke) * var(--mark-small) / var(--k)); }
-:is([data-moment="find"], .tiles[data-building]) .tile[data-names="off"] .mark.under :is(polygon, .edge) { stroke-width: calc(var(--mark-casing-stroke) * var(--mark-small) / var(--k)); fill-opacity: 0; }
-.tile[data-names="off"] .pin { display: none; }
-
-/* The find has ended: the outlines that need a look pulse once. The pulse peaks 35% of the way
-   through; a keyframe cannot read that from a token, so it is written here. */
-.tiles.marked .mark.under.look polygon { animation: look var(--dur-pulse) var(--ease-pulse); }
-@keyframes look { 35% { fill: var(--look-pulse); } }
 
 /* Review: every outline steps back but the one being looked at. */
 .tiles.reviewing .mark { opacity: var(--dim); }
@@ -630,13 +556,11 @@ body > .chip { position: fixed; z-index: var(--z-chip); left: 0; top: 0; opacity
 .scene.on { opacity: 1; visibility: visible; transition: opacity var(--dur-say-in) var(--ease-fade) var(--delay-in), visibility 0s; }
 .say { flex: 1; min-width: 0; transform: translateY(var(--rise-small)); transition: transform 0s var(--dur-say-out); }
 .scene.on .say { transform: none; transition: transform var(--appear) var(--delay-in); }
-/* The sentence is one line, and ends in an ellipsis before it can wrap or touch a button. It is the
-   heading; in a narrow window tokens.css steps --type-say down to body, medium, so that the
-   sentence, a quiet button and the primary button fit on one line. The helper wraps to two lines
-   at most, which still sit in the middle of the dock, and only a third ends in an ellipsis. */
+/* One line each. A line ends in an ellipsis before it can wrap or touch a button. The sentence
+   is the heading; in a narrow window tokens.css steps --type-say down to body, medium, so that
+   the sentence, a quiet button and the primary button fit on one line. */
 .say h2 { font: var(--type-say); letter-spacing: var(--track-say); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .say p { font: var(--type-small); color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.say > p { white-space: normal; text-wrap: pretty; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
 .say .num { color: var(--ink); margin-right: var(--space-10); }
 /* Words that change inside a scene fade in. Script puts data-fresh on a span round the words. */
 .say [data-fresh] { animation: say-change var(--appear) backwards; }
@@ -655,15 +579,9 @@ body > .chip { position: fixed; z-index: var(--z-chip); left: 0; top: 0; opacity
   display: block; height: 100%; border-radius: var(--r-hair); background: var(--accent);
   transform-origin: 0 50%; transform: scaleX(var(--p, 0)); transition: transform var(--dur-fill) var(--ease-meter);
 }
-/* In the wait before the find's answer there is nothing to count: the bar stands before the words. */
+/* A review or load meter precedes its helper. */
 .say .meter + span { margin-left: var(--space-10); }
 .say .dot { display: inline-block; width: var(--dot); height: var(--dot); margin-right: var(--space-8); border-radius: 50%; background: var(--look); }
-
-/* ---------- The notice ---------- */
-
-/* Always on screen, word for word. */
-.notice { font: var(--type-caption); letter-spacing: var(--track-caption); color: var(--ink-2); text-align: center; }
-.frame > .notice { position: absolute; left: 0; right: 0; bottom: var(--notice-bottom); }
 
 /* ---------- People who ask for less motion ---------- */
 
@@ -674,19 +592,19 @@ body > .chip { position: fixed; z-index: var(--z-chip); left: 0; top: 0; opacity
   .tiles .tile, .tiles .film { transition: none; }
   .caption { transition: opacity var(--appear); }
   .seg::before { transition-property: opacity; }
-  .mark polygon { stroke-dasharray: none; opacity: 0; transition: opacity var(--appear), stroke var(--appear), fill var(--appear); }
-  .mark.found polygon { opacity: 1; }
-  .light { display: none; }
+  .meter i { transition: none; }
+  .panel .measures li { transition: opacity var(--appear); }
+  .scene.on .primary:enabled { animation: none; }
 }
 
-/* The same six answers for the app's own setting: data-motion="reduced" on the app's root. Keep
+/* The same settings for the app's own setting: data-motion="reduced" on the app's root. Keep
    them equal to the block above. */
 [data-motion="reduced"] .tiles .tile, [data-motion="reduced"] .tiles .film { transition: none; }
 [data-motion="reduced"] .caption { transition: opacity var(--appear); }
 [data-motion="reduced"] .seg::before { transition-property: opacity; }
-[data-motion="reduced"] .mark polygon { stroke-dasharray: none; opacity: 0; transition: opacity var(--appear), stroke var(--appear), fill var(--appear); }
-[data-motion="reduced"] .mark.found polygon { opacity: 1; }
-[data-motion="reduced"] .light { display: none; }
+[data-motion="reduced"] .meter i { transition: none; }
+[data-motion="reduced"] .panel .measures li { transition: opacity var(--appear); }
+[data-motion="reduced"] .scene.on .primary:enabled { animation: none; }
 
 /* ---------- Decided, being built ---------- */
 

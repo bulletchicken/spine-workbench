@@ -15,8 +15,8 @@ import { cubicBezier, linear, type Curve } from './curve';
  */
 export type DurationName = `--t-${string}` | `--dur-${string}` | `--delay-${string}` | `--hold-${string}` | `--stagger${string}` | '--breathe';
 
-/** One of the design's plain numbers: how far a film is pushed in, the light's measures, a film's height. */
-export type NumberName = `--zoom-${string}` | `--light-${string}` | '--name-room' | '--film-h';
+/** One of the design's plain numbers: how far a film is pushed in, space for labels, a film's height. */
+export type NumberName = `--zoom-${string}` | '--name-room' | '--film-h';
 
 /** One of the design's curves, such as `--ease-in-out`. */
 export type CurveName = `--ease-${string}`;

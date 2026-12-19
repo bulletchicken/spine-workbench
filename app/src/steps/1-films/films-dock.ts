@@ -12,7 +12,7 @@ const words = (text: string): DockHelper => ({ kind: 'words', words: [text] });
 
 export function filmsDock({ inPlace, intake, sampleFilms, realCase = false, canFind = inPlace.includes('front'), sideExclusion = null }: FilmsState, act: FilmsActions): DockSpec {
   const primary = { label: W.findTheSpine, press: act.find, disabled: !canFind };
-  // Real films go round on their own; the made-up case is offered only when there are none.
+  // Only the development stand-in uses the fixture label.
   const real = sampleFilms + (realCase ? 1 : 0);
   const coming = real === 0 ? 0 : intake.nextSample % real;
   const sampleLabel = real === 0 ? W.useSampleCase : realCase && coming === 0 ? W.useRealSampleCase : W.useSampleFilm;
@@ -50,7 +50,7 @@ export function filmsDock({ inPlace, intake, sampleFilms, realCase = false, canF
       primary,
     };
   }
-  if (sideExclusion !== null && intake.from !== 'real-case') spec = { ...spec, helper: words(exclusionWords(sideExclusion)) };
+  if (sideExclusion !== null) spec = { ...spec, helper: words(exclusionWords(sideExclusion)) };
   else if (canFind && !inPlace.includes('front') && inPlace.includes('side')) spec = { ...spec, helper: words(W.canFind) };
   const notice = intake.notice;
   if (notice === null) return spec;

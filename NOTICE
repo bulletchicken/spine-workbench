@@ -1,4 +1,4 @@
-Spine Workbench
+ModeL4
 Copyright 2026 Jeremy Su
 
 This product is licensed under the Apache License, Version 2.0 (see
@@ -49,3 +49,16 @@ three.js
   (https://github.com/mrdoob/three.js)
   MIT License, in third-party-licences/three-MIT.txt
   Draws the spine in three dimensions.
+
+Front and side radiographs
+
+Le Navéaux F, Larson AN, Labelle H, et al. Significant variability in
+surgeons’ preferred correction maneuvers and instrumentation strategies
+when planning adolescent idiopathic scoliosis surgery. Scoliosis 13, 21
+(2018). Figure 1, case 4. © The Author(s) 2018.
+https://doi.org/10.1186/s13013-018-0169-8
+
+Cropped from the published figure to isolate the front and side views.
+The moving dots, outlines and 3D reconstruction are added by ModeL4.
+Creative Commons Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/

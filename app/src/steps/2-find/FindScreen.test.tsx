@@ -19,15 +19,13 @@ import { filmPixels } from '@/case-state/film-pixels';
 import { filmIntake } from '@/view-state/film-intake';
 import { findState } from '@/view-state/find-state';
 import { passRequest } from '@/view-state/pass-request';
-import { threeState } from '@/view-state/three-state';
 import { findRun } from './find-run';
 import { clearSpineBuild } from '@/bench/three/build-spine';
 vi.mock('@/spine-3d/bones/load-bones', () => ({ loadBones: () => Promise.resolve([{ level: 'L3' }]) }));
 
 vi.mock('@/sample-films/sample-films', () => ({ sampleCaseFor: () => Promise.resolve(null), sampleFilmFiles: () => [], sampleFilmFilesFor: () => Promise.resolve([]) }));
 vi.mock('@/choreography/timing', () => ({
-  durationOnPage: (name: string) => ({ '--dur-scene': 640, '--stagger': 40, '--dur-fade': 160, '--dur-quick': 140, '--dur-light-lead': 700, '--dur-light': 4400, '--dur-hold': 560, '--hold-leave': 260 })[name],
-  numberOnPage: (name: string) => ({ '--light-h': 200, '--light-edge': 60, '--film-h': 1300 })[name],
+  durationOnPage: (name: string) => ({ '--dur-scene': 640, '--stagger': 40, '--dur-fade': 160, '--dur-quick': 140, '--dur-locate': 500, '--dur-refine': 2960, '--dur-hold': 560, '--hold-leave': 260 })[name],
 }));
 const loop = vi.hoisted(() => ({ steps: new Set<FrameStep>() }));
 vi.mock('@/choreography/one-loop', () => ({ joinLoop: (step: FrameStep) => { loop.steps.add(step); return () => { loop.steps.delete(step); }; } }));
@@ -114,9 +112,6 @@ describe('Find through the frame', () => {
     expect(dockNow.getState().spec?.sentence).toBe('Building the 3D spine…');
     await tick(1000);
     expect(currentStep.getState().slug).toBe('three');
-    // The words wait for the move's clock, which a frame with no bench stands in for here.
-    expect(dockNow.getState().spec?.sentence).toBe('Building the 3D spine…');
-    act(() => { threeState.getState().move(true); threeState.getState().warmed(); });
     expect(dockNow.getState().spec?.sentence).toBe('The spine in 3D.');
     expect([...host.querySelectorAll('.scene.on .views button')].map((b) => b.textContent)).toEqual(['Front', 'Side', 'Top']);
     act(() => { stepButton('Find').click(); });

@@ -34,7 +34,7 @@ export const REFUSED_CASE_JSON = `{
 }
 `;
 
-const README = `This file is a Spine Workbench case.
+const README = `This file is a ModeL4 case.
 See docs/contracts/case-file-v1.md in the project for its format.
 `;
 

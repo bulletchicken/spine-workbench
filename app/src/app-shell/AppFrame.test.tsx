@@ -19,7 +19,6 @@ import { currentStep } from '@/view-state/current-step';
 import { dockNow, useShowInDock } from '@/view-state/dock-now';
 import { preferences } from '@/view-state/preferences';
 import { faultWords } from '@/words/faults';
-import { PREVIEW_NOTICE } from '@/words/preview-notice';
 import { TopBar } from './TopBar';
 import { AppFrame } from './AppFrame';
 import type { RoomParts } from './room-parts';
@@ -77,7 +76,7 @@ afterEach(() => { for (const engine of engines.splice(0)) engine.stop(); });
 afterAll(() => { vi.unstubAllGlobals(); });
 
 describe('the one stage frame', () => {
-  it('stands whole without steps or a bench: glow, frame, bar, stage, dock and notice', async () => {
+  it('stands whole without steps or a bench: glow, frame, bar, stage and dock', async () => {
     const { engine } = mount();
     await ready(engine);
     expect(find('.app-frame > .glow').getAttribute('aria-hidden')).toBe('true');
@@ -88,11 +87,12 @@ describe('the one stage frame', () => {
     expect(find('footer.dock.glass').getAttribute('aria-label')).toBe('What to do now');
     expect(document.querySelectorAll('.scene')).toHaveLength(13);
     expect(document.querySelector('.scene.on')).toBeNull();
-    expect(frame.querySelector(':scope > p.notice')).not.toBeNull();
+    expect(frame.querySelector(':scope > p.notice')?.textContent).toBe('Research preview. Not for clinical use.');
     expect(find('.app-frame').getAttribute('data-step')).toBe('');
     expect(document.querySelector('.guide-column, .status-line, .case-title, .top-bar-save')).toBeNull();
-    expect(find('.brand-mark').getAttribute('viewBox')).toBe('0 0 20 20');
-    expect(document.querySelectorAll('.brand-mark rect')).toHaveLength(3);
+    expect(find('.brand-name').textContent).toBe('ModeL4');
+    expect(find('.brand-mark').getAttribute('viewBox')).toBe('0 0 110 110');
+    expect(Array.from(document.querySelectorAll('.brand-mark rect'), (bar) => bar.getAttribute('x'))).toEqual(['22', '36', '12', '26']);
   });
 
   it('shows Save case before the trust badge only while a present film has found vertebrae', async () => {
@@ -132,15 +132,14 @@ describe('the one stage frame', () => {
     expect(onSave).toHaveBeenCalledTimes(1);
   });
 
-  it('keeps the approved notice word for word and the browser’s engine hooks', async () => {
+  it('provides the engine status and version separately from the research notice', async () => {
     const { engine } = mount();
-    const notice = find('p.notice');
-    expect(notice.firstChild?.textContent).toBe(PREVIEW_NOTICE.short);
-    expect(notice.getAttribute('data-testid')).toBe('engine-status');
-    expect(notice.getAttribute('data-status')).toBe('starting');
+    const status = find('[data-testid="engine-status"]');
+    expect(status.classList.contains('spoken-only')).toBe(true);
+    expect(status.getAttribute('data-status')).toBe('starting');
     expect(document.querySelector('[data-testid="engine-version"]')).toBeNull();
     await ready(engine);
-    expect(notice.getAttribute('data-status')).toBe('ready');
+    expect(status.getAttribute('data-status')).toBe('ready');
     expect(find('[data-testid="engine-version"]').closest('.spoken-only')).not.toBeNull();
     expect(find('[data-testid="engine-version"]').textContent).toBe((await engine.info()).engineVersion);
     expect(document.querySelectorAll('[data-testid="engine-status"]')).toHaveLength(1);
@@ -152,7 +151,7 @@ describe('the one stage frame', () => {
     const engine = { info: () => Promise.reject(new EngineFailure({ code: 'engine-load-failed', message: 'no engine', detail: null })) } as unknown as EngineClient;
     mount(STEPS, NO_PARTS, engine);
     await ready(engine);
-    expect(find('p.notice').getAttribute('data-status')).toBe('failed');
+    expect(find('[data-testid="engine-status"]').getAttribute('data-status')).toBe('failed');
     expect(find('.scene.on').getAttribute('data-scene')).toBe('engine');
     expect(find('.scene.on h2').textContent).toBe(`${faultWords('engine-load-failed').title}.`);
     expect(find('.scene.on p').textContent).toBe('Reload the page to try again.');
@@ -306,7 +305,10 @@ describe('the one stage frame', () => {
     expect(caseSheetOpen.getState().open).toBe(false);
   });
 
-  it('adds no minimum width or replacement layout rules', () => {
-    expect(read('./AppFrame.css').trim()).toBe('.app-frame { position: absolute; inset: 0; overflow: hidden; }');
+  it('keeps the frame pinned to the viewport with no minimum width at small sizes', () => {
+    const css = read('./AppFrame.css');
+    expect(css).toContain('.app-frame { position: absolute; inset: 0; overflow: hidden; }');
+    expect(css).not.toMatch(/min-(width|inline-size)\s*:/);
+    expect(css).toContain('@media (width < 600px)');
   });
 });

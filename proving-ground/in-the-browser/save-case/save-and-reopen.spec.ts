@@ -5,11 +5,11 @@ import { holdStill } from '../test-rig/hold-still';
 import { PolicyRecorder, test } from '../test-rig/policy-violations';
 import { RequestLedger } from '../test-rig/request-ledger';
 
-const FILMS = ['Front', 'Side', 'Bending left', 'Bending right'] as const;
+const FILMS = ['Front', 'Side'] as const;
 const FOUND = /^\d+ vertebrae found\./;
 const SEARCH_JOBS = ['film-pass', 'chain-pass', 'place-points', 'trained-pass', 'trained-side-pass'];
 
-async function fourFilms(page: Page): Promise<void> {
+async function sampleFilms(page: Page): Promise<void> {
   const stage = page.getByRole('main', { name: 'The films', exact: true });
   for (const name of FILMS) await expect(stage.getByRole('img', { name: `${name} film`, exact: true })).toBeVisible();
 }
@@ -55,15 +55,10 @@ test('saves a local case under the content policy, reopens it, and builds again'
   const steps = page.getByRole('navigation', { name: 'Steps', exact: true });
   const toast = page.locator('.toast[data-shown] .toast-line');
 
-  // The production build has only the made-up case; use the existing sample cycle if it grows.
-  for (let sample = 0; sample < 7; sample += 1) {
-    const before = await sentence.innerText();
-    await dock.getByRole('button', { name: /sample/ }).click();
-    await expect(sentence).not.toHaveText(before, { timeout: 90_000 });
-    await expect(sentence).toHaveText(/^(All four films are in\.|The sample film is in\.|Sample film \d+ of \d+ is in\.)$/, { timeout: 90_000 });
-    if (await sentence.innerText() === 'All four films are in.') break;
-  }
-  await fourFilms(page);
+  await dock.getByRole('button', { name: 'Load sample X-rays', exact: true }).click();
+  await expect(sentence).toHaveText('Two films are in.', { timeout: 90_000 });
+  await expect(page.locator('.film-credit')).toContainText('Le Navéaux');
+  await sampleFilms(page);
   await dock.getByRole('button', { name: 'Find the spine', exact: true }).click();
   await expect(sentence).toHaveText(FOUND, { timeout: 90_000 });
   const foundBefore = await sentence.innerText();
@@ -85,7 +80,7 @@ test('saves a local case under the content policy, reopens it, and builds again'
 
   await steps.getByRole('button', { name: 'Films', exact: true }).click();
   await dock.getByRole('button', { name: 'Start over', exact: true }).click();
-  await expect(sentence).toHaveText('Add the four films.');
+  await expect(sentence).toHaveText('Add your X-rays.');
   await expect(page.getByRole('main', { name: 'The films', exact: true }).getByRole('img')).toHaveCount(0);
   await expect(save).toHaveCount(0);
   await chooseFile(page, 'choose them', { name: download.suggestedFilename(), mimeType: 'application/zip', buffer: saved });
@@ -95,7 +90,7 @@ test('saves a local case under the content policy, reopens it, and builds again'
   const foundReopened = await sentence.innerText();
   // Reopened Side marks use their separate trained-source review; the vertebra count stays.
   expect(foundReopened.match(FOUND)?.[0]).toBe(foundBefore.match(FOUND)?.[0]);
-  await fourFilms(page);
+  await sampleFilms(page);
   expect((await jobs(page)).filter((job) => SEARCH_JOBS.includes(job))).toEqual(searchBefore);
 
   await dock.getByRole('button', { name: 'Build the 3D spine', exact: true }).click();
@@ -110,7 +105,7 @@ test('saves a local case under the content policy, reopens it, and builds again'
   const beforeBad = await jobs(page);
   await chooseFile(page, 'Replace the Front film', { name: 'x.spinecase', mimeType: 'application/octet-stream', buffer: Buffer.from([1, 2, 3, 4, 5]) });
   await expect(dock.getByText('This file is not a film the app can read.', { exact: true })).toBeVisible();
-  await fourFilms(page);
+  await sampleFilms(page);
   await expect(save).toBeVisible();
   await steps.getByRole('button', { name: 'Find', exact: true }).click();
   await expect(sentence).toHaveText(foundReopened);

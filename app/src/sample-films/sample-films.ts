@@ -57,10 +57,16 @@ const caseFilms = import.meta.env.SAMPLE_FILMS_ON_THIS_MACHINE
   ? import.meta.glob<string>('./on-this-machine/case/{front,side,bend-left,bend-right}.{jpg,jpeg,png}', { query: '?inline', import: 'default', eager: true }) : {};
 const caseMetadata = import.meta.env.SAMPLE_FILMS_ON_THIS_MACHINE
   ? import.meta.glob<unknown>('./on-this-machine/case/case.json', { import: 'default', eager: true }) : {};
+// Published, anonymized radiographs. Explicit paths keep private samples out
+// of the shipped bundle. Inline the matched views so the demo works offline.
+const publishedCase = sampleCaseFrom(
+  import.meta.glob<string>('./le-naveaux/{front,side}.png', { query: '?inline', import: 'default', eager: true }),
+  { sideFaces: 'left', credit: 'Le Navéaux et al. (2018), Fig. 1, case 4 · Cropped · CC BY 4.0' },
+);
 const localCase = sampleCaseFrom(caseFilms, Object.values(caseMetadata)[0]);
 /** Whether this machine holds real films for the sample control: numbered front films or a case. */
-export function hasRealSamples(): boolean { return files.length > 0 || localCase !== null; }
+export function hasRealSamples(): boolean { return files.length > 0 || localCase !== null || publishedCase !== null; }
 export async function sampleCaseFor(engine: Pick<EngineClient, 'info'>): Promise<SampleCase | null> {
   if (import.meta.env.DEV && (await engine.info()).engineVersion === 'stand-in') return null;
-  return localCase;
+  return localCase ?? (files.length === 0 ? publishedCase : null);
 }

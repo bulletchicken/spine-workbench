@@ -3,7 +3,7 @@
   z-index: 30;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: var(--s-4);
   padding: 0 var(--s-4) 0 var(--s-6);
   border-top: 1px solid var(--rule);
@@ -11,13 +11,6 @@
   color: var(--ink-3);
   font-size: var(--text-small);
   white-space: nowrap;
-}
-
-/* The standing claim gives way before a reading does. */
-.status-line-claim {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 /* Everything measured or counted is set as data, with figures of one width. */

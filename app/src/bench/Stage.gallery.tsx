@@ -26,7 +26,7 @@ function Plate({ moment: firstMoment, present = [], reading = [], review = false
     const frame: StageFilm['frame'] = moment === 'films' || corners.length === 0 ? { kind: 'whole' }
       : only !== null && big ? { kind: 'vertebra', centre: [only.quad.reduce((sum, p) => sum + p[0], 0) / 4, only.quad.reduce((sum, p) => sum + p[1], 0) / 4], names: true, over: numberOnPage('--zoom-review') }
       : { kind: 'spine', box: { left: Math.min(...corners.map((p) => p[0])), top: Math.min(...corners.map((p) => p[1])), right: Math.max(...corners.map((p) => p[0])), bottom: Math.max(...corners.map((p) => p[1])) }, names: big, most: numberOnPage(big ? '--zoom-find' : '--zoom-find-small') };
-    const film: StageFilm = { size: { width: sample.facts.width, height: sample.facts.height }, pixels: sample.pixels(), thumbnail: sample.thumbnail, outlines, names: big && moment === 'find', on: null, only: only?.key ?? null, frame, light: null };
+    const film: StageFilm = { size: { width: sample.facts.width, height: sample.facts.height }, pixels: sample.pixels(), thumbnail: sample.thumbnail, outlines, names: big && moment === 'find', on: null, only: only?.key ?? null, frame };
     return [kind, film];
   })) as Record<FilmKind, StageFilm | null>, [inPlace, moment, review]);
   return (
@@ -36,7 +36,7 @@ function Plate({ moment: firstMoment, present = [], reading = [], review = false
         <button className="quiet" disabled={!inPlace.includes('front')} onClick={() => { setMoment('find'); }}>Find</button>
       </div>
       <main className="stage" aria-label="The films">
-        <Stage moment={moment} films={films} reading={reading} held={held} leaving={false} marked={moment === 'find'} reviewing={review && moment === 'find'} replay={null}
+        <Stage moment={moment} films={films} reading={reading} held={held} leaving={false} marked={moment === 'find'} reviewing={review && moment === 'find'}
           onPressPlace={(kind) => { setInPlace((was) => was.includes(kind) ? was : [...was, kind]); }} />
       </main>
     </div>

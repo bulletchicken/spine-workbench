@@ -12,7 +12,7 @@
 //    and exactly one fetch: the engine's own hashed .wasm;
 // 5. goes offline as soon as the engine is ready, then makes the sample
 //    case, finds its spine, reviews it, revisits both moments at 640 wide
-//    and starts over. In WebKit it goes offline once the four films are
+//    and starts over. In WebKit it goes offline once both films are
 //    in: each film starts a worker of its own, and WebKit will not load a
 //    worker's script offline unless the server lets it keep a copy, which
 //    `vite preview` does not;
@@ -28,7 +28,7 @@ import { holdStill } from '../test-rig/hold-still';
 import { PolicyRecorder, test } from '../test-rig/policy-violations';
 import { RequestLedger } from '../test-rig/request-ledger';
 
-const FILMS = ['Front', 'Side', 'Bending left', 'Bending right'] as const;
+const FILMS = ['Front', 'Side'] as const;
 const FOUND = /^\d+ vertebrae found\./;
 const REVIEWED = /^\d+ vertebrae found\.$/;
 type Box = { x: number; y: number; width: number; height: number };
@@ -48,9 +48,9 @@ function meet(a: Box, b: Box): boolean {
  * Films are counted by name: once outlines are drawn, each tile's overlay
  * is a picture too.
  */
-async function fourFilms(page: Page): Promise<void> {
+async function sampleFilms(page: Page): Promise<void> {
   const stage = page.getByRole('main', { name: 'The films', exact: true });
-  await expect(stage.getByRole('img', { name: / film$/ })).toHaveCount(4);
+  await expect(stage.getByRole('img', { name: / film$/ })).toHaveCount(2);
   for (const name of FILMS) await expect(stage.getByRole('img', { name: `${name} film`, exact: true })).toBeVisible();
 }
 
@@ -66,7 +66,7 @@ async function layoutFaults(page: Page): Promise<string[]> {
   const faults: string[] = [];
   const banner = page.getByRole('banner');
   // Include the mark beside the product name, which shares its parent in the bar.
-  const brand = banner.getByText('Spine Workbench', { exact: true }).locator('..');
+  const brand = banner.getByText('ModeL4', { exact: true }).locator('..');
   const steps = page.getByRole('navigation', { name: 'Steps', exact: true });
   const badge = banner.getByRole('button', { name: 'On this device only', exact: true });
   const parts = [brand, steps, badge];
@@ -94,19 +94,18 @@ async function layoutFaults(page: Page): Promise<string[]> {
   for (const button of await dock.getByRole('button').all()) {
     if (meet(words, await boxOf(button))) faults.push('dock sentence meets a button');
   }
-  const noticeLines = await page.getByTestId('engine-status').evaluate((part) => {
-    const text = part.firstChild;
-    if (text === null || text.nodeType !== Node.TEXT_NODE) throw new Error('the notice has no visible words');
-    const range = document.createRange();
-    range.selectNodeContents(text);
-    return range.getClientRects().length;
-  });
-  if (noticeLines !== 1) faults.push('notice wraps');
+  const notice = page.getByText('Research preview. Not for clinical use.', { exact: true });
+  await expect(notice).toBeVisible();
+  const bounds = await boxOf(notice);
+  if (meet(bounds, await boxOf(dock))) faults.push('notice overlaps the dock');
+  if (await notice.evaluate((part) => part.getBoundingClientRect().bottom > window.innerHeight + 0.5 || part.scrollHeight > part.clientHeight)) {
+    faults.push('notice is cut');
+  }
   return faults;
 }
 
 test('nothing leaves the machine', async ({ baseURL, browserName, context, page }) => {
-  // Drawing four films, the real search and a review each have their own wait below.
+  // Drawing both films, the real search and a review each have their own wait below.
   test.setTimeout(240_000);
   if (baseURL === undefined) throw new Error('playwright.config.ts sets baseURL');
   const ledger = await RequestLedger.attach(context, new URL(baseURL).origin);
@@ -130,29 +129,44 @@ test('nothing leaves the machine', async ({ baseURL, browserName, context, page 
   const dock = page.getByRole('contentinfo', { name: 'What to do now', exact: true });
   const sentence = dock.getByRole('heading', { level: 2 });
   const steps = page.getByRole('navigation', { name: 'Steps', exact: true });
-  await expect(sentence).toHaveText('Add the four films.');
+  await expect(sentence).toHaveText('Add your X-rays.');
   await expect(steps.getByRole('button', { name: 'Films', exact: true })).toHaveAttribute('aria-current', 'true');
   await expect(dock.getByRole('button', { name: 'Find the spine', exact: true })).toBeDisabled();
-  for (const name of FILMS) await expect(page.getByRole('button', { name: `Choose the ${name} film`, exact: true })).toBeVisible();
+  for (const name of [...FILMS, 'Bending left', 'Bending right']) await expect(page.getByRole('button', { name: `Choose the ${name} film`, exact: true })).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('data-ready', '');
 
-  // The same control cycles through up to six local samples before the made-up case.
-  for (let sample = 0; sample < 7; sample += 1) {
-    const before = await sentence.innerText();
-    await dock.getByRole('button', { name: /sample/ }).click();
-    await expect(sentence).not.toHaveText(before, { timeout: 90_000 });
-    await expect(sentence).toHaveText(/^(All four films are in\.|The sample film is in\.|Sample film \d+ of \d+ is in\.)$/, { timeout: 90_000 });
-    if (await sentence.innerText() === 'All four films are in.') break;
-  }
-  await expect(sentence).toHaveText('All four films are in.');
-  await fourFilms(page);
+  await dock.getByRole('button', { name: 'Load sample X-rays', exact: true }).click();
+  await expect(sentence).toHaveText('Two films are in.', { timeout: 90_000 });
+  await expect(page.locator('.film-credit')).toContainText('Le Navéaux');
+  await sampleFilms(page);
+  const searched = await dock.getByText('The trained side finder is not in this build.').count() ? ['Front'] : FILMS;
   if (!offlineFromTheStart) await context.setOffline(true);
   await dock.getByRole('button', { name: 'Find the spine', exact: true }).click();
   await expect(steps.getByRole('button', { name: 'Find', exact: true })).toHaveAttribute('aria-current', 'true');
+  const shown = dock.getByRole('progressbar', { name: /Locating vertebral corners|Showing vertebral outlines/ });
+  await expect(shown).toHaveAttribute('aria-valuemax', '17', { timeout: 90_000 });
   await expect(sentence).toHaveText(FOUND, { timeout: 90_000 });
-  for (const name of FILMS) await expect(page.getByRole('group', { name: `Outlines on the ${name} film`, exact: true })).toBeVisible();
+  await expect(shown).toHaveCount(0);
+  await expect(page.locator('.film-scan')).toHaveCount(0);
+  for (const name of searched) await expect(page.getByRole('group', { name: `Outlines on the ${name} film`, exact: true })).toBeVisible();
 
-  const review = dock.getByRole('button', { name: /^Review/ });
+  if (searched.length === 1) {
+    await expect(page.locator('.caption[data-place="side"]')).toHaveText('Side · Reference');
+  } else {
+    await dock.getByRole('button', { name: 'Review side', exact: true }).click();
+    await expect(sentence).toHaveText('Check the side film.');
+    const names = dock.getByRole('navigation', { name: 'Side label correction' });
+    const original = names.getByRole('button', { name: 'As found' });
+    const higher = names.getByRole('button', { name: 'One too high' });
+    await expect(original).toHaveAttribute('aria-current', 'true');
+    await higher.click();
+    await expect(higher).toHaveAttribute('aria-current', 'true');
+    await original.click();
+    await expect(original).toHaveAttribute('aria-current', 'true');
+    await dock.getByRole('button', { name: 'Looks right', exact: true }).click();
+    await expect(sentence).toHaveText(FOUND);
+  }
+  const review = dock.getByRole('button', { name: /^Review (it|the [0-9]+)$/ });
   if (await review.count() > 0) {
     await review.click();
     await expect(sentence).toHaveText(/needs a look\.$/);
@@ -165,28 +179,45 @@ test('nothing leaves the machine', async ({ baseURL, browserName, context, page 
     }
   }
   await expect(sentence).toHaveText(REVIEWED);
-  await expect(dock.getByText('All of them look right.', { exact: true })).toBeVisible();
+  await expect(dock.getByText(/^Names are estimates\. Check where T1 is\./)).toBeVisible();
+  await expect(review).toHaveCount(0);
+  for (const [width, height] of [[568, 320], [320, 568]] as const) {
+    await page.setViewportSize({ width, height });
+    await expect.poll(async () => {
+      const stage = await boxOf(page.locator('main.stage'));
+      const action = await boxOf(dock);
+      const attribution = await boxOf(page.locator('.film-credit'));
+      if (meet(stage, action) || meet(attribution, action)) return false;
+      for (const name of FILMS) {
+        const film = await boxOf(page.getByRole('img', { name: `${name} film`, exact: true }));
+        if (film.height < 100 || meet(film, action) || meet(film, attribution)) return false;
+      }
+      return true;
+    }).toBe(true);
+  }
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await settledFilms(page);
   // The fit runs on this machine too: the reviewed search builds the 3D spine and opens it.
   await dock.getByRole('button', { name: 'Build the 3D spine', exact: true }).click();
   await expect(sentence).toHaveText('The spine in 3D.', { timeout: 60_000 });
   await expect(steps.getByRole('button', { name: '3D', exact: true })).toBeEnabled();
 
   await steps.getByRole('button', { name: 'Films', exact: true }).click();
-  await expect(sentence).toHaveText('All four films are in.');
-  await fourFilms(page);
+  await expect(sentence).toHaveText('Two films are in.');
+  await sampleFilms(page);
   await page.setViewportSize({ width: 640, height: 800 });
   await settledFilms(page);
   await expect.poll(() => layoutFaults(page), { timeout: 10_000 }).toEqual([]);
   // Returning through the step control reuses the finished search, and the looks made in it.
   await steps.getByRole('button', { name: 'Find', exact: true }).click();
   await expect(sentence).toHaveText(REVIEWED);
-  await fourFilms(page);
+  await sampleFilms(page);
   await settledFilms(page);
   await expect.poll(() => layoutFaults(page), { timeout: 10_000 }).toEqual([]);
   await steps.getByRole('button', { name: 'Films', exact: true }).click();
-  await expect(sentence).toHaveText('All four films are in.');
+  await expect(sentence).toHaveText('Two films are in.');
   await dock.getByRole('button', { name: 'Start over', exact: true }).click();
-  await expect(sentence).toHaveText('Add the four films.');
+  await expect(sentence).toHaveText('Add your X-rays.');
   await expect(page.getByRole('main', { name: 'The films', exact: true }).getByRole('img')).toHaveCount(0);
 
   await holdStill(async () =>

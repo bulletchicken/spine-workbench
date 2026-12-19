@@ -69,6 +69,23 @@ describe('the stage layout', () => {
       }
     });
   }
+  it.each(['films', 'find'] as const)('keeps the paired images, bending views and captions clear on a portrait phone in %s', (moment) => {
+    for (const [width, height] of [[288, 425], [358, 550], [398, 635]] as const) {
+      const { spots } = stageLayout({ width, height, moment, displayHeight: 60, present: FILM_ORDER });
+      const { front, side, 'bend-left': left, 'bend-right': right } = spots;
+      if (!front || !side || !left || !right) throw new Error('missing film');
+      expect(front.y).toBe(side.y);
+      expect(left.y).toBe(right.y);
+      expect(left.y).toBeGreaterThanOrEqual(front.y + front.height + CAPTION);
+      for (const [a, b] of [[front, side], [left, right]] as const) {
+        expect(a.x).toBeGreaterThanOrEqual(0);
+        expect(b.x).toBeGreaterThanOrEqual(a.x + a.width + 12);
+        expect(b.x + b.width).toBeLessThanOrEqual(width);
+        expect(a.y + a.height + CAPTION).toBeLessThanOrEqual(height);
+      }
+      if (moment === 'find') expect(front.height).toBeGreaterThan(left.height);
+    }
+  });
   it('puts a lone right bending film at the top of its column', () => {
     const layout = stageLayout({ width: 608, height: 572, displayHeight: 96, moment: 'find', present: ['bend-right', 'front'] });
     expect(layout.spots['bend-right']).toEqual(rect([389, 0, 126, 252], 'medium'));

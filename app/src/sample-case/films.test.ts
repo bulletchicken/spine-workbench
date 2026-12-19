@@ -42,7 +42,7 @@ describe('the sample films', () => {
       expect(file.subarray(file.length - FILM_WIDTH * FILM_HEIGHT)).toEqual(storedGrey(kind));
     }
     const png = pngPixels(bytes(SAMPLE_FILMS['bend-right'].file));
-    expect(png.texts).toEqual(['Title\0Spine Workbench sample case: bend-right film']);
+    expect(png.texts).toEqual(['Title\0ModeL4 sample case: bend-right film']);
     expect(png.grey).toEqual(storedGrey('bend-right'));
     const facts = SAMPLE_FILMS['bend-right'].facts;
     expect(facts.source).toBe('png');

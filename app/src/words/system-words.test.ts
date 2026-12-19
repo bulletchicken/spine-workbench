@@ -6,7 +6,6 @@ import { FILMS_WORDS } from './films';
 import { FIND_WORDS } from './find';
 import { MARK_WORDS } from './marks';
 import { ON_THIS_DEVICE_WORDS } from './on-this-device';
-import { PREVIEW_NOTICE } from './preview-notice';
 import { SHELL_WORDS } from './shell';
 import { PLACE_LOAD_WORDS, PLACE_COMPARE_WORDS, PLACE_AGE_WORDS, PLACE_SOURCE_WORDS, PLACE_EDIT_WORDS, LEVEL_RULE_NAMES, PLACE_WORDS } from './place';
 import { READINGS_WORDS } from './spine-readings';
@@ -41,12 +40,12 @@ describe('the system’s words', () => {
     for (const text of [...fixed, ...forms]) if (!NOT_IN_THE_DOCUMENT_YET.includes(text)) expect(words, text).toContain(text);
   });
 
-  it('holds the bar, trust note, notice, places, films and outlines to section 8', () => {
+  it('holds the bar, trust note, places, films and outlines to section 8', () => {
     for (const text of [
       SHELL_WORDS.appName, SHELL_WORDS.stepsLabel, SHELL_WORDS.stepThree,
       SHELL_WORDS.stageLabel, SHELL_WORDS.dockLabel, `${SHELL_WORDS.requestsSent} 0`,
       ON_THIS_DEVICE_WORDS.badge, ON_THIS_DEVICE_WORDS.lead, ON_THIS_DEVICE_WORDS.boneCredit,
-      ON_THIS_DEVICE_WORDS.blocked(1), PREVIEW_NOTICE.short, STAGE_WORDS.display,
+      ON_THIS_DEVICE_WORDS.blocked(1), STAGE_WORDS.display,
       ...Object.values(FILM_NAMES), STAGE_WORDS.choose('front'), STAGE_WORDS.replace('front'), STAGE_WORDS.reading('front'),
       ...Object.keys(FILM_NAMES).map((kind) => STAGE_WORDS.film(kind as keyof typeof FILM_NAMES)),
       MARK_WORDS.outlinesOn('front'), MARK_WORDS.outline('T3', false), MARK_WORDS.outline('T3', true),

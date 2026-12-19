@@ -34,10 +34,10 @@ export const HOLLOW_TINT = '#cfc6b8';
 /** The one soft round shadow under the spine. */
 export const SHADOW = {
   /** Its centre, fading to nothing at its edge. */
-  colour: [20, 24, 32] as const,
-  centre: 0.55,
+  colour: [20, 32, 50] as const,
+  centre: 0.38,
   /** Its strength 45% of the way out. */
-  midway: { at: 0.45, strength: 0.22 },
+  midway: { at: 0.45, strength: 0.15 },
   /** How strongly the whole of it is shown. */
   shown: 0.55,
   /** Its width over the spine's footprint. */
@@ -65,7 +65,5 @@ export const FORMATION = {
   dot: 2.6, dotAtScale: 1.2, leastDotScale: .7, first: 1.3, node: 1.5, from: 1.7, line: 0.75, lift: 1.5, far: 0.32,
   ink: '#0d0d0d', dotStrength: 0.78, lightDot: 0.9, lightLine: 0.6,
   outlineLook: '#f5a524', mark: .9, casing: .45, casingLook: .65,
-  // An outline on a wall is the page's: --mark-stroke over --mark-casing-stroke, with --mark-fill or --look-fill inside.
-  markLine: 1.5, markCasing: 3.5, markFill: .06, markFillLook: .14,
   threadStrength: 0.45, lightThread: 0.5, cellSoft: 0.3, fillReach: 1.35, outward: 0.6,
 } as const;

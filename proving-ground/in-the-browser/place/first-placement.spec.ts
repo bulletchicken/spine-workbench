@@ -31,27 +31,48 @@ async function fixedDockRows(page: Page, control: '.views' | '.load-stops') {
   }, control)).toBe(true);
 }
 
-test('the made-up case reaches Place and returns to its 3D spine', async ({ page }, info) => {
-  test.setTimeout(180_000);
+test('the published case reaches Place and returns to its 3D spine', async ({ page }, info) => {
+  // The published case runs all ten placements across the same 32 fits.
+  test.setTimeout(360_000);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
   await expect(page.getByTestId('engine-status')).toHaveAttribute('data-status', 'ready');
-  await expect(page.getByRole('button', { name: 'Use the real sample case', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Use the sample case', exact: true })).toHaveCount(0);
   await expect(page.locator('.film-credit')).toHaveCount(0);
   const dock = page.locator('.dock .scene.on');
   const steps = page.getByRole('navigation', { name: 'Steps', exact: true });
-  await dock.getByRole('button', { name: 'Use the sample case', exact: true }).click();
-  await expect(dock.getByRole('heading', {level:2})).toHaveText('All four films are in.', { timeout: 90_000 });
+  await dock.getByRole('button', { name: 'Load sample X-rays', exact: true }).click();
+  await expect(dock.getByRole('heading', {level:2})).toHaveText('Two films are in.', { timeout: 90_000 });
+  const hasSide = await dock.getByText('The trained side finder is not in this build.').count() === 0;
   await dock.getByRole('button', { name: 'Find the spine', exact: true }).click();
+  if (!await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+    await expect(page.locator('.film-scan')).toHaveCount(hasSide ? 2 : 1);
+    const scanning = page.locator('.tile[data-place="front"][data-scanning] .mark.found:not(.under)').first();
+    await expect(scanning.locator('polygon')).toHaveCSS('stroke', 'rgb(72, 154, 255)', { timeout: 90_000 });
+    await expect(scanning.locator('text')).toHaveCSS('opacity', '0');
+  }
   await expect(dock.getByRole('heading', {level:2})).toHaveText(/^\d+ vertebrae found/, { timeout: 90_000 });
+  await expect(page.locator('.film-scan')).toHaveCount(0);
+  await expect(page.locator('.tile[data-scanning]')).toHaveCount(0);
+  await expect(page.locator('.tile[data-place="front"] .mark.found text:not([visibility="hidden"])').first()).toHaveCSS('opacity', '1');
   await dock.getByRole('button', { name: 'Build the 3D spine', exact: true }).click();
   await expect(steps.getByRole('button', { name: 'Place', exact: true })).toBeDisabled();
   await expect(dock.getByRole('button', { name: 'Place screws and rods', exact: true })).toBeVisible({ timeout: 60_000 });
+  if (hasSide) await expect(dock).toContainText('Built from the front and side films.');
   const canvas = page.locator('.spine-3d-canvas');
   await expect(canvas).toBeVisible();
   const original = await canvas.elementHandle();
+  const fittedDockWidth = await page.locator('.dock').evaluate((dock) => dock.getBoundingClientRect().width);
+  await expect.poll(() => escapedDockText(page)).toEqual([]);
   const fittedMeasurements=await page.locator('#measurements').innerText();
   await page.screenshot({path:info.outputPath('three-before-placement.png')});
+  if (hasSide) {
+    await page.getByRole('button', { name: 'Side film. Show it beside the spine.' }).click();
+    await expect(page.locator('.tile[data-place="side"] .mark.found:not(.under)')).toHaveCount(5);
+    await expect(dock.getByRole('heading', { level: 2 })).toHaveText('Side film beside the spine.');
+    await page.keyboard.press('Escape');
+    await expect(dock.getByRole('heading', { level: 2 })).toHaveText('The spine in 3D.');
+  }
   await dock.getByRole('button', { name: 'Place screws and rods', exact: true }).click();
   await expect(page.locator('.place-caption')).not.toBeVisible();
   await expect(dock.getByRole('heading', {level:2})).toHaveText(/^A first placement:/, { timeout: 60_000 });
@@ -155,20 +176,34 @@ test('the made-up case reaches Place and returns to its 3D spine', async ({ page
   for(const [name,key] of [['Before','before'],['Rods in','rods-in']] as const){
     await stops.getByRole('button',{name,exact:true}).click();
     await expect(page.locator('.place-drawing')).toHaveAttribute('data-load-stop',key);
+    await expect(page.locator('.load-key')).toHaveCount(key === 'before' ? 0 : 1);
+    await expect(page.locator('[data-peak]')).toHaveCount(key === 'before' ? 0 : 3);
     await expect(stops.getByRole('button',{name,exact:true})).toHaveAttribute('aria-current','true');
     if(key==='before'){
       await expect(dock.getByRole('heading',{level:2})).toHaveText('Before: the spine as fitted.');
       await expect(page.locator('[data-range]')).toHaveCount(0);
       await page.waitForTimeout(700);
-      beforePoint=await page.locator('[data-anchor="4"]').getAttribute('transform');
+      beforePoint=await page.locator('[data-end="lower"]').getAttribute('transform');
     }else{
       await expect(dock.getByRole('heading',{level:2})).toHaveText(new RegExp('^'+name+': the main curve is'));
-      await expect.poll(()=>page.locator('[data-anchor="4"]').getAttribute('transform')).not.toBe(beforePoint);
+      await expect.poll(()=>page.locator('[data-end="lower"]').getAttribute('transform')).not.toBe(beforePoint);
       expect(await page.locator('[data-range]').count()).toBeLessThanOrEqual(3);
     }
     await expect.poll(()=>escapedDockText(page)).toEqual([]);
     await page.waitForTimeout(900);
     await page.screenshot({path:info.outputPath(`loaded-${key}.png`)});
+  }
+  // The landscape dock sits alongside the canvas. Its top must not
+  // collapse the fitted height and all the screw markers into one pixel.
+  for (const [width, height] of [[568, 320], [390, 844]] as const) {
+    await page.setViewportSize({ width, height });
+    await expect.poll(() => page.locator('.place-drawing').evaluate((root) => {
+      const box = root.getBoundingClientRect();
+      const locations = [...root.querySelectorAll('[data-peak]')].map((m) => m.getBoundingClientRect());
+      if (locations.length !== 3 || locations.some((r) => r.left < box.left || r.right > box.right || r.top < box.top || r.bottom > box.bottom)) return false;
+      const ys = locations.map((r) => r.top + r.height / 2);
+      return Math.max(...ys) - Math.min(...ys) > 4;
+    })).toBe(true);
   }
   for(const [width,height] of [[900,800],[640,800]] as const){
     await page.setViewportSize({width,height});
@@ -224,7 +259,8 @@ test('the made-up case reaches Place and returns to its 3D spine', async ({ page
   await expect(page.locator('#measurements')).toHaveText(fittedMeasurements,{useInnerText:true});
   await expect(page.locator('.place-comparison')).toHaveCount(0);
   await expect(page.locator('html')).not.toHaveAttribute('data-placement-comparison');
-  await expect.poll(()=>page.locator('.dock').evaluate((dock)=>Math.abs(dock.getBoundingClientRect().width-(document.querySelector('.bar')?.getBoundingClientRect().width??0)))).toBeLessThan(1);
+  await expect.poll(() => page.locator('.dock').evaluate((dock) => dock.getBoundingClientRect().width)).toBe(fittedDockWidth);
+  await expect.poll(() => escapedDockText(page)).toEqual([]);
   await page.waitForTimeout(700);
   await page.screenshot({path:info.outputPath('three-after-comparison.png')});
   await steps.getByRole('button',{name:'Place',exact:true}).click();
@@ -240,7 +276,7 @@ test('the made-up case reaches Place and returns to its 3D spine', async ({ page
   await expect(canvas).toBeVisible();
   expect(await original.evaluate((node) => node.isConnected)).toBe(true);
   await expect(page.locator('#measurements')).toBeVisible();
-  await expect(page.locator('.tile[role="button"]')).toHaveCount(4);
+  await expect(page.locator('.tile[role="button"]')).toHaveCount(2);
   await expect(page.locator('.place-drawing')).toHaveCount(0);
   await expect(caption).toHaveCount(0);
 });

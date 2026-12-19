@@ -1,3 +1,15 @@
 .bar-actions { display: flex; align-items: center; justify-self: end; }
-.bar:has(.bar-save) { grid-template-columns: auto 1fr auto; }
-.bar:has(.bar-save) .brand-name { display: none; }
+.bar-save svg { display: none; width: var(--icon-small); height: var(--icon-small); stroke-width: var(--icon-stroke); }
+@media (width < 830px) {
+  .bar-save svg { display: block; }
+  .bar-save .button-content span { display: none; }
+  .bar .bar-save { padding-inline: var(--space-8); }
+}
+@media (width < 720px) {
+  .bar .badge span { display: none; }
+  .bar .badge { padding-inline: var(--space-8); }
+}
+@media (width < 560px) {
+  .bar.glass { padding: 0 var(--space-8) 0 var(--space-12); }
+  .bar .steps { --w: min(var(--space-60), calc((100vw - 2 * var(--space-60) - var(--space-40)) / 4)); }
+}

@@ -1,1 +1,133 @@
 .app-frame { position: absolute; inset: 0; overflow: hidden; }
+
+/* Share the existing gap under the dock, including on short screens. */
+.app-frame .frame > .notice {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: var(--footer-gap, var(--dock-bottom));
+  display: grid;
+  place-items: center;
+  margin: 0;
+  color: var(--ink-2);
+  font: var(--type-caption);
+  text-align: center;
+}
+
+/* This surface spans the viewport, including the margins outside .frame. */
+.app-frame .glow { background: var(--page-wash); }
+.app-frame .glow::before, .app-frame .glow::after {
+  inset: 0; width: auto; height: auto; border-radius: 0; filter: none; translate: none;
+}
+.app-frame .glow::before {
+  background: radial-gradient(ellipse 70% 65% at 50% 50%, var(--glow-quiet), transparent);
+}
+.app-frame .glow::after {
+  background: radial-gradient(ellipse 45% 67% at 50% 48%, var(--glow), transparent);
+}
+.app-frame .display { letter-spacing: calc(var(--track-display) * 1.6); }
+.app-frame .caption { font-weight: var(--weight-medium); }
+.app-frame .dropzone .place:not(.filled) {
+  color: var(--ink-faint);
+  background: var(--glass-thin); border: var(--glass-border);
+  box-shadow: var(--glass-shadow); overflow: hidden;
+}
+.app-frame .place { grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+.app-frame .place svg { max-height: 55%; max-width: 72%; }
+.app-frame .place::after {
+  position: absolute; right: var(--space-16); top: var(--space-16); content: "";
+  width: var(--space-12); aspect-ratio: 1;
+  background: linear-gradient(currentColor, currentColor) center / 100% var(--mark-stroke) no-repeat,
+              linear-gradient(currentColor, currentColor) center / var(--mark-stroke) 100% no-repeat;
+  opacity: .68;
+}
+.app-frame .dropzone .place:not(.filled):is(:hover, :focus-visible, [data-reading], [data-drop-target]) {
+  color: var(--brand); background: var(--page);
+  box-shadow: var(--glass-shadow), inset 0 0 0 var(--mark-stroke) var(--brand);
+}
+[data-drag] .app-frame .dropzone .place:not(.filled) { background: var(--accent-wash); }
+@media (width <= 900px), (height <= 710px) {
+  .app-frame .display { font-size: calc(var(--size-heading) * 2); line-height: 1.1; }
+}
+@media (width < 600px) {
+  .app-frame .display { font-size: var(--space-28); }
+  .app-frame .caption { font-size: var(--size-mark); }
+  .app-frame .place::after { top: var(--space-10); right: var(--space-10); width: var(--space-10); }
+  .app-frame .frame > .spine { height: calc(100% - var(--spine-trim) - var(--space-60)); }
+  .app-frame .frame > .dock { bottom: calc(var(--dock-bottom) + var(--space-12)); }
+  .app-frame .frame > .note { max-width: 100%; }
+  .app-frame .tile .mark polygon { stroke-width: calc(var(--hairline) / var(--k)); }
+  .app-frame .tile .mark.under polygon { stroke-width: calc(var(--space-2) / var(--k)); }
+}
+@media (height < 575px) {
+  .app-frame .stage > .display { display: none; }
+  .app-frame .frame > .stage { top: calc(var(--bar-h) + var(--space-20)); bottom: calc(var(--dock-h) + var(--space-48)); }
+}
+
+/* The images share a grid with the dock. Its row can grow when the
+   controls wrap, and the credit has its own measured allowance. */
+:is([data-moment="films"], [data-moment="find"], [data-moment="three"]) .app-frame .frame {
+  --dock-min: var(--dock-h);
+  --footer-gap: var(--dock-bottom);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) minmax(var(--dock-min), auto) var(--footer-gap);
+}
+:is([data-moment="films"], [data-moment="find"], [data-moment="three"]) .app-frame .frame > .stage {
+  grid-area: 1 / 1 / 2 / 2; bottom: calc(var(--space-24) + var(--stage-caption-room));
+}
+:is([data-moment="films"], [data-moment="find"], [data-moment="three"]) .app-frame .frame > .dock {
+  grid-area: 2 / 1; place-self: end center; position: relative; inset: auto; translate: none;
+}
+/* The fit and the rail share the same room on a small screen. The
+   dock can expand for a wrapped action or a longer explanation. */
+@media (width <= 900px) {
+  [data-moment="three"] .app-frame .frame { --dock-min: calc(var(--dock-h) + var(--space-48)); }
+  [data-moment="three"] .app-frame .frame > :is(.stage, .spine) {
+    grid-area: 1 / 1 / 2 / 2; top: var(--stage-top); height: auto;
+    bottom: calc(var(--space-12) + var(--stage-caption-room));
+  }
+}
+@media (width < 640px) {
+  [data-moment="three"] .app-frame .frame { --dock-min: calc(var(--dock-h) + var(--space-60) + var(--space-40)); }
+}
+@media (width < 360px) {
+  .app-frame .frame > .dock .scene.on > :is(.primary, .quiet) { padding-inline: var(--space-6); }
+  .app-frame .stage-caption { font: var(--type-caption); }
+}
+@media (width < 1020px) {
+  [data-moment="find"] .app-frame .frame { --dock-min: calc(var(--dock-h) + var(--space-48)); }
+}
+@media (width < 710px) {
+  [data-moment="find"] .app-frame .frame { --dock-min: calc(var(--dock-h) + var(--space-60) + var(--space-40)); }
+}
+@media (width < 600px) {
+  :is([data-moment="films"], [data-moment="find"], [data-moment="three"]) .app-frame .frame { --footer-gap: calc(var(--dock-bottom) + var(--space-12)); }
+  [data-moment="films"] .app-frame .frame { --dock-min: calc(var(--dock-h) + var(--space-60)); }
+}
+@media (height < 575px) {
+  :is([data-moment="films"], [data-moment="find"], [data-moment="three"]) .app-frame .frame { --dock-min: var(--dock-h); }
+  :is([data-moment="films"], [data-moment="find"], [data-moment="three"]) .app-frame .frame > .stage { bottom: calc(var(--space-6) + var(--stage-caption-room)); }
+}
+
+/* Short landscape screens keep the films full height. The same dock
+   sits on the right with the credit under the films on the left. */
+@media (510px <= width <= 900px) and (height < 520px) {
+  [data-moment] .app-frame .frame {
+    --footer-gap: var(--space-28);
+    display: grid; grid-template-columns: minmax(0, 1fr) clamp(calc(4 * var(--space-60)), 39%, var(--panel-w));
+    grid-template-rows: calc(var(--bar-h) + var(--space-16)) minmax(0, 1fr) var(--footer-gap);
+    column-gap: var(--space-12);
+  }
+  .app-frame .frame > .bar { top: var(--space-8); }
+  [data-moment] .app-frame .frame > :is(.stage, .spine) {
+    grid-area: 2 / 1 / 3 / 2; inset: 0 0 var(--stage-caption-room); height: auto;
+  }
+  .app-frame .stage-caption { font: var(--type-caption); }
+  .app-frame .caption { font-size: var(--size-mark); }
+  [data-moment] .app-frame .frame > .dock:has(.scene.on) {
+    grid-area: 2 / 2; place-self: center; position: relative; inset: auto; translate: none;
+    width: 100%; height: auto; min-height: 0; max-height: 100%; overflow: auto; align-content: start;
+    padding: var(--space-10); border-radius: var(--r-large);
+  }
+}

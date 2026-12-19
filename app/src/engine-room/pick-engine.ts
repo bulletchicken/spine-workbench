@@ -1,12 +1,9 @@
 // Which engine the screens are handed.
 //
 // The production build always gets the real engine: the crew of workers
-// running the compiled Rust. In development the stand-in answers instead,
-// so screens can be built and looked at before the engine can do what
-// they ask, unless the address asks for the real one with `?engine=real`.
-// When this machine keeps real sample films (`sample-films/`), the real
-// engine is the default, because only it can open them; `?engine=stand-in`
-// still asks for the stand-in, and a scene or the gallery keeps it.
+// running the compiled Rust. Development uses it too for the published
+// radiographs. Only explicit fixtures, scenes and the gallery use the
+// stand-in when real sample films are available.
 // The stand-in tells the sample case's story (`sample-case/story.ts`,
 // found by a glob so this file never waits for it) or, until that file
 // exists, a small story of its own; `?slow` runs its automatic pass at
