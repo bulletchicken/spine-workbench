@@ -35,6 +35,14 @@ export const CONTENT_POLICY = [
 
 export const CONTENT_POLICY_HEADER = `${CONTENT_POLICY}; frame-ancestors 'self'`;
 
+// The preview and static hosts that support _headers should protect
+// the same set of responses, including worker scripts.
+export const RESPONSE_HEADERS = {
+  'Content-Security-Policy': CONTENT_POLICY_HEADER,
+  'X-Content-Type-Options': 'nosniff',
+  'Referrer-Policy': 'no-referrer',
+} as const;
+
 export const POLICY_META = `<meta http-equiv="Content-Security-Policy" content="${CONTENT_POLICY}">`;
 
 /** True when the policy is the first element in the page's <head>, exactly. */
@@ -58,6 +66,8 @@ export function contentPolicy(): Plugin {
       // After Vite has written index.html into the bundle.
       order: 'post',
       handler(_options, bundle) {
+        const lines = Object.entries(RESPONSE_HEADERS).map(([name, value]) => `  ${name}: ${value}`);
+        this.emitFile({ type: 'asset', fileName: '_headers', source: ['/*', ...lines, ''].join('\n') });
         const page = bundle['index.html'];
         if (page?.type !== 'asset' || typeof page.source !== 'string') {
           this.error('content policy: the build wrote no index.html');
@@ -69,7 +79,7 @@ export function contentPolicy(): Plugin {
     },
     configurePreviewServer(server) {
       server.middlewares.use((_request, response, next) => {
-        response.setHeader('Content-Security-Policy', CONTENT_POLICY_HEADER);
+        for (const [name, value] of Object.entries(RESPONSE_HEADERS)) response.setHeader(name, value);
         next();
       });
     },

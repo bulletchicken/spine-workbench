@@ -80,6 +80,13 @@ const tryFetch = (url: string) =>
 
 test('the policy is in the page, first in its head, and in every file’s header', async ({ page, request }) => {
   expect(CONTENT_POLICY_HEADER).toBe(`${CONTENT_POLICY}; frame-ancestors 'self'`);
+  expect(builtText('_headers')).toBe([
+    '/*',
+    `  Content-Security-Policy: ${CONTENT_POLICY_HEADER}`,
+    '  X-Content-Type-Options: nosniff',
+    '  Referrer-Policy: no-referrer',
+    '',
+  ].join('\n'));
   const response = await page.goto('/');
   expect(response?.headers()['content-security-policy']).toBe(CONTENT_POLICY_HEADER);
   const first = await page.evaluate(() => {
@@ -92,6 +99,8 @@ test('the policy is in the page, first in its head, and in every file’s header
     const served = await request.get(`/${file}`);
     expect(served.status(), file).toBe(200);
     expect(served.headers()['content-security-policy'], file).toBe(CONTENT_POLICY_HEADER);
+    expect(served.headers()['x-content-type-options'], file).toBe('nosniff');
+    expect(served.headers()['referrer-policy'], file).toBe('no-referrer');
   }
 });
 
