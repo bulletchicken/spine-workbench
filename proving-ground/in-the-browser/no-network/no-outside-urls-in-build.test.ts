@@ -147,17 +147,66 @@ const REVIEWED: Record<string, string> = {
   ]),
 };
 
+// These URLs occur in the checked-in credits or third-party licence
+// text. Seeing one in executable code still requires its own review.
+const LICENCE_ADDRESSES = new Set([
+  'http://opensource.org/licenses/MIT',
+  'http://scripts.sil.org/OFL',
+  'http://unlicense.org/',
+  'http://www.apache.org/licenses/',
+  'http://www.apache.org/licenses/LICENSE-2.0',
+  'https://core-math.gitlabpages.inria.fr/.',
+  'https://creativecommons.org/licenses/by/4.0/',
+  'https://creativecommons.org/publicdomain/zero/1.0/',
+  'https://dbarchive.biosciencedbc.jp/en/bodyparts3d/',
+  'https://doi.org/10.1007/978-3-319-66182-7_15',
+  'https://doi.org/10.1186/s13013-018-0169-8',
+  'https://github.com/mrdoob/three.js',
+  'https://github.com/vercel/geist-font',
+  'https://github.com/vercel/geist-font.git',
+  'https://services.informatics.buu.ac.th/spine/',
+  'https://www.apache.org/licenses/LICENSE-2.0',
+  'https://www.musl-libc.org/.',
+]);
+
+const LICENCE_FILE = /^(?:NOTICE|LICENSE|third-party-licences\/[\w.-]+)\.txt$/;
+
 const ADDRESS = /(?:https?|wss?):\/\/[A-Za-z0-9\-._~:/?#[\]@!$&*+,;=%]*/g;
 
 describe('the production build', () => {
   const found = new Map<string, Set<string>>();
   for (const file of builtFiles()) {
     for (const [address] of builtText(file).matchAll(ADDRESS)) {
+      if (LICENCE_FILE.test(file) && LICENCE_ADDRESSES.has(address)) continue;
       const files = found.get(address) ?? new Set<string>();
       files.add(file);
       found.set(address, files);
     }
   }
+
+  it('ships the source credits, engine notices and bundled library licences', () => {
+    expect(builtText('LICENSE.txt')).toContain('Apache License');
+    expect(builtText('NOTICE.txt')).toContain('BodyParts3D');
+    expect(builtText('sample-credits.txt')).toContain('Figure 1, case 4');
+    const engine = builtText('third-party-licences/engine.txt');
+    for (const name of ['dicom-core', 'serde', 'wasm-bindgen', 'LICENSE.txt']) expect(engine).toContain(name);
+    const web = builtText('third-party-licences/web.txt');
+    for (const name of ['lucide-react', 'react-dom', 'react', 'scheduler', 'three', 'zustand']) {
+      expect(web).toContain(`## ${name} - `);
+    }
+    for (const credit of ['Lucide Icons', 'Cole Bemis', 'Meta Platforms', 'Paul Henschel']) expect(web).toContain(credit);
+  });
+
+  it('keeps private packets and home paths out of the emitted engine', () => {
+    const engines = builtFiles().filter((file) => file.endsWith('.wasm'));
+    expect(engines).toHaveLength(1);
+    for (const file of engines) {
+      const bytes = builtText(file);
+      for (const part of ['SWSIDE01', '/Users/', '/home/', '\\Users\\']) {
+        expect(bytes.includes(part), part).toBe(false);
+      }
+    }
+  });
 
   it('names only reviewed addresses', () => {
     const unreviewed = [...found].filter(([address]) => !(address in REVIEWED)).map(([address, files]) => `${address} in ${[...files].join(', ')}`);

@@ -2,10 +2,10 @@ ModeL4
 Copyright 2026 Jeremy Su
 
 This product is licensed under the Apache License, Version 2.0 (see
-LICENSE).
+LICENSE in the source tree, LICENSE.txt in the built app).
 
 Third-party material bundled with the app (typefaces, bone models,
-libraries) is credited below, each with its licence, when it is added.
+libraries and radiographs) is credited below.
 
 Typefaces
 
@@ -42,7 +42,18 @@ Weights learned from SpineWeb Dataset 16
   (https://doi.org/10.1007/978-3-319-66182-7_15)
   What the weights are: engine/trained-finder/weights/README.md
 
+Optional side finder
+
+  The local side model uses lateral radiographs from the Burapha Spine
+  Dataset, Burapha University (https://services.informatics.buu.ac.th/spine/).
+  The dataset and the side model weights are excluded from the release.
+
 Libraries
+
+  The built app includes the licence and copyright notices for React,
+  React DOM, Scheduler, Lucide and Zustand in third-party-licences/web.txt.
+  Dependency terms for the Rust engine and its build are collected in
+  third-party-licences/engine.txt.
 
 three.js
   Copyright 2010-2026 three.js authors

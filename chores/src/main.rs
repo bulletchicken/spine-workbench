@@ -19,6 +19,7 @@ use clap::{Parser, Subcommand};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
+mod licences;
 mod map;
 mod seams;
 mod shapes;

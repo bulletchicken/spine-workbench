@@ -36,6 +36,7 @@ built.
 |---|---|
 | the list of `cargo chores` tasks | `chores/src/main.rs` |
 | how the engine is built for the browser | `chores/src/wasm.rs` |
+| collecting licence texts for the browser engine | `chores/src/licences.rs` |
 | how the TypeScript shapes, the JSON Schema and the fingerprint are written | `chores/src/shapes.rs` |
 | which crate may reach which (browser, network and tool crates) | `chores/src/seams.rs` |
 | the wasm-bindgen crate and tool version check | `chores/src/versions.rs` |
@@ -333,6 +334,7 @@ The folders and import rules in one picture: `app/README.md`.
 | the page, Vite, TypeScript and test setup | `app/index.html`, `app/vite.config.ts`, `app/tsconfig.json`, `app/vitest.config.ts`, `app/package.json` |
 | the content policy (the only copy) | `app/build-plugins/content-policy.ts` |
 | the engine build inside Vite | `app/build-plugins/engine-build.ts` |
+| which notices accompany the built app | `app/build-plugins/release-notices.ts` |
 | what the page mounts | `app/src/main.tsx` |
 | the shared types and the mark and level lists | `app/src/shapes/index.ts`, `app/src/shapes/mark-names.ts` |
 | the engine client screens use | `app/src/engine-room/engine-client.ts` |

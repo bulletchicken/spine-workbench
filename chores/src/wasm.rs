@@ -81,6 +81,9 @@ pub fn run(root: &Path, dev: bool, local: bool) -> Outcome {
     if !bound.success() {
         return Err("wasm-bindgen failed".to_string());
     }
+    if !dev {
+        crate::licences::write(root, &out)?;
+    }
     println!("engine ({profile}) written to {OUT_DIR}/");
     Ok(())
 }

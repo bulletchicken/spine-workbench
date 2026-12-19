@@ -86,6 +86,7 @@ fn metadata(root: &Path, platform: &str) -> Result<Metadata, String> {
         .current_dir(root)
         .args([
             "metadata",
+            "--locked",
             "--format-version",
             "1",
             "--filter-platform",
@@ -124,9 +125,62 @@ struct Metadata {
 }
 
 #[derive(Deserialize)]
-struct Package {
+pub(super) struct Package {
     id: String,
-    name: String,
+    pub name: String,
+    pub version: String,
+    pub license: Option<String>,
+    pub manifest_path: std::path::PathBuf,
+}
+
+/// Cargo metadata unifies features across the whole workspace, including
+/// tools such as the TypeScript generator. Ask Cargo for the exact names
+/// in the browser build before looking up their licence files.
+pub(super) fn browser_dependencies(root: &Path) -> Result<Vec<Package>, String> {
+    let listing = cargo()
+        .current_dir(root)
+        .args([
+            "tree",
+            "--locked",
+            "--target",
+            BROWSER_TARGET,
+            "-p",
+            BRIDGE,
+            "--edges",
+            "normal",
+            "--prefix",
+            "none",
+            "--color",
+            "never",
+        ])
+        .output()
+        .map_err(|e| format!("cannot list browser dependencies: {e}"))?;
+    if !listing.status.success() {
+        return Err(format!(
+            "cargo tree failed: {}",
+            String::from_utf8_lossy(&listing.stderr)
+        ));
+    }
+    // Strip Cargo's optional path, duplicate and proc-macro suffixes.
+    let listing = String::from_utf8_lossy(&listing.stdout);
+    let mut names: BTreeSet<_> = listing
+        .lines()
+        .map(|line| line.split_once(" (").map_or(line, |(name, _)| name))
+        .collect();
+    let graph = metadata(root, BROWSER_TARGET)?;
+    let mut external = Vec::new();
+    for package in graph.packages {
+        let label = format!("{} v{}", package.name, package.version);
+        if names.remove(label.as_str()) && !graph.workspace_members.contains(&package.id) {
+            external.push(package);
+        }
+    }
+    if external.is_empty() || !names.is_empty() {
+        return Err(format!(
+            "incomplete browser dependency list, unmatched crates: {names:?}"
+        ));
+    }
+    Ok(external)
 }
 
 #[derive(Deserialize)]
@@ -292,7 +346,9 @@ mod tests {
             .collect();
         let packages: Vec<_> = crates
             .iter()
-            .map(|id| json!({ "id": id, "name": id }))
+            .map(
+                |id| json!({ "id": id, "name": id, "version": "1", "manifest_path": "Cargo.toml" }),
+            )
             .collect();
         serde_json::from_value(json!({
             "packages": packages,
