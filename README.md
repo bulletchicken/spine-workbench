@@ -4,11 +4,63 @@ A browser-based spine workbench I built to learn how to train an image model and
 
 > **Research and education only.** ModeL4 has no clinical validation. Do not use its measurements, implant layouts or load estimates to make decisions about care.
 
-[Run locally](#run-locally) · [Model results](#each-attempt-on-the-same-test) · [Limitations](#limitations) · [Training code](finder-training/) · [Earlier demo on YouTube](https://youtu.be/yQ46uTyfzfo)
+[Walkthrough](#walkthrough) · [Run locally](#run-locally) · [Model results](#each-attempt-on-the-same-test) · [Limitations](#limitations) · [Training code](finder-training/) · [Earlier demo on YouTube](https://youtu.be/yQ46uTyfzfo)
 
-![ModeL4 outlining 17 vertebrae on the front view, flagging three for review and showing the side view for reference](docs/images/model4-sample.png)
+![ModeL4 showing colour-coded rods and screws, the three most loaded anchors and the selected T10 screw](docs/images/model4-load.jpg)
 
-*Public sample from [Le Navéaux et al. (2018), Figure 1, case 4](https://doi.org/10.1186/s13013-018-0169-8), © The Author(s), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The two views were cropped and ModeL4 added the outlines.*
+*The screw at T10 on the left of the front film ranks first in this run. Its median relative load is **71%** of the peak for anchors. Rods use a separate scale.*
+
+## Walkthrough
+
+Follow one sample through **Films → Find → 3D → Place**. Select any screenshot to see it at full size.
+
+### Load the films and find the spine
+
+Choose **Load sample X-rays**, then **Find the spine**. The public build runs the same model on the sample and on imported front X-rays. The side view stays visible for reference.
+
+<p align="center">
+  <a href="docs/images/model4-films.jpg"><img src="docs/images/model4-films.jpg" width="395" alt="Front and side X-rays loaded, with the two optional bending views empty"></a>
+  <a href="docs/images/model4-scan.jpg"><img src="docs/images/model4-scan.jpg" width="395" alt="Blue cells over the front X-ray as the finder reveals groups of vertebral outlines"></a>
+</p>
+
+The first pixels come from the film. Blue highlights show the network’s response around possible vertebral centres. The app animates the outlines in groups after inference. Colour intensity does not measure confidence.
+
+### Review the outlines and build the 3D spine
+
+The finder proposes 17 outlines on this sample and flags three in amber for review. Check the level names against the film, then choose **Build the 3D spine**. The measurements panel shows each curve with its error band. Depth and the side curve come from published averages.
+
+<p align="center">
+  <a href="docs/images/model4-sample.png"><img src="docs/images/model4-sample.png" width="395" alt="Front film with 17 proposed outlines from T1 to L5 and three amber review marks"></a>
+  <a href="docs/images/model4-measurements.jpg"><img src="docs/images/model4-measurements.jpg" width="395" alt="Fitted 3D spine with three curve measurements and their error bands"></a>
+</p>
+
+### Match a level and place the hardware
+
+Select the front thumbnail and point to **T10** on the film. The same vertebra lights up in both views. Choose **Done**, then **Place screws and rods**. The first placement spans T6 to L2. Select the left T10 screw to inspect its size, change its diameter or length, or swap it for a hook.
+
+<p align="center">
+  <a href="docs/images/model4-linked.jpg"><img src="docs/images/model4-linked.jpg" width="395" alt="T10 highlighted in blue on both the front X-ray and the fitted 3D spine"></a>
+  <a href="docs/images/model4-placement.jpg"><img src="docs/images/model4-placement.jpg" width="395" alt="Screws and rods from T6 to L2 with the T10 screw selected and its size controls open"></a>
+</p>
+
+### See where the load goes
+
+Choose **Put it under load**. Switch from **Before** to **Rods in** to see how the simulated curve changes. Blue marks lower loads and warmer colours mark higher ones. Select **T10** in the list of anchors to open the [detail view](docs/images/model4-load.jpg).
+
+<p align="center">
+  <a href="docs/images/model4-before.jpg"><img src="docs/images/model4-before.jpg" width="395" alt="Before loading, the grey rods and screws follow the curve of the fitted spine"></a>
+  <a href="docs/images/model4-rods-in.jpg"><img src="docs/images/model4-rods-in.jpg" width="395" alt="With rods in, the simulated curve is straighter and the colour map highlights T10, T9 and T11"></a>
+</p>
+
+The colour scale compares each part with others of its kind. The **strength allowance** readout compares the load on a screw with an assumed limit from published tests. The simulation does not measure tissue pressure.
+
+### Compare placements
+
+Choose **Compare placements**, then **Heaviest anchor** and **More placements**. The app tests a lower starting level, fewer screws and stiffer rods against the first placement. All four use the same 32 variations of the fitted spine.
+
+![Four colour-coded placements side by side, comparing the heaviest anchor across the same 32 versions of the spine](docs/images/model4-comparison.jpg)
+
+*Sample radiographs from [Le Navéaux et al. (2018), Figure 1, case 4](https://doi.org/10.1186/s13013-018-0169-8), © The Author(s), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The views were cropped and ModeL4 added the overlays. [Bone model and other credits](NOTICE).*
 
 ## Run locally
 
@@ -21,7 +73,7 @@ pnpm build
 pnpm --filter ./app preview
 ```
 
-Open the local address that Vite prints. Choose **Load sample X-rays**, then **Find the spine** and **Build the 3D spine**. The sample runs through the same front model as an imported film. The side X-ray is a reference in this build. The fit estimates depth and the side curve from published averages.
+Open the local address that Vite prints. Try the [walkthrough](#walkthrough) or load up to four correctly oriented views of one case as PNG, JPEG or supported DICOM files. A front view is enough to begin.
 
 The browser loads the app and model from the host. Image processing runs on the device. **Saved `.spinecase` files contain the images**, including any identifying text in the pixels. Use the published sample or synthetic data for demonstrations and bug reports. See [privacy and safe hosting](SECURITY.md).
 
@@ -38,34 +90,6 @@ Scoliosis is a spine that curves sideways and twists at the same time. When a ch
 | **69%** | Of 399 AO Spine members, the share who put "prediction algorithms" among their top research priorities. | [Morawska 2026](https://pubmed.ncbi.nlm.nih.gov/42664305/) |
 
 So I asked a simple question. Could a free tool, in a browser tab, turn ordinary X-rays into a 3D spine, say plainly how sure it is, and show where every number came from?
-
-## What I built
-
-A browser app with four steps. You can stop after any of them.
-
-```mermaid
-flowchart LR
-    A["<b>1 · Films</b><br/>drop in up to four X-rays"] --> B["<b>2 · Find</b><br/>proposed outlines and level names"]
-    B --> C["<b>3 · 3D</b><br/>one fitted spine, with measurements"]
-    C --> D["<b>4 · Place</b><br/>screws and rods, then tried under load"]
-    %% Two empty boxes. They keep the last step clear of GitHub's zoom buttons.
-    D ~~~ gap1["&nbsp;"] ~~~ gap2["&nbsp;"]
-    classDef unseen fill:none,stroke:none
-    class gap1,gap2 unseen
-```
-
-| Step | What happens |
-|---|---|
-| **1. Films** | Load the sample or open up to four correctly oriented views of one case. The front view is enough to begin. PNG, JPEG and supported DICOM files are accepted. |
-| **2. Find** | The finder proposes up to 17 outlines from T1 to L5. Amber outlines need review. Level names can be wrong even when an outline looks right. |
-| **3. 3D** | The outlines are fitted into one 3D spine made of real bone shapes. Turn it and read the measurements, each with its band, like `40° ± 4°`. |
-| **4. Place** | A first placement of screws, hooks and two rods, which you can change by hand. Then put it under load: Before, Rods in, Standing, Bending forward, A year of walking. |
-
-### What happens when you press Find
-
-The worker runs the front network on the open film. The first pixel pattern samples the image. The blue highlights then show the network’s response around possible vertebral centres. After inference, the viewer reveals the outlines in groups and adds the names. The timing of that reveal is part of the animation. Colour intensity is uncalibrated.
-
-In Place, the model evaluates 32 variations of a fit. The load display compares each part’s median load with the peak for parts of the same type. Two equally bright parts of different types can carry different loads. The calculation is a simplified simulation.
 
 ## The models
 
