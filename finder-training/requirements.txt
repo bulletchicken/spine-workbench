@@ -1,0 +1,4 @@
+# The versions the training run used, with Python 3.12.12.
+torch==2.15.0
+numpy==2.5.4
+pillow==13.0.0

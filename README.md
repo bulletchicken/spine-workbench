@@ -105,7 +105,7 @@ The whole story, with every figure and every limit, is in [`engine/trained-finde
 
 ### What it learned from
 
-The network learned from the labelled front films of SpineWeb Dataset 16, as released for the [AASCE 2019 challenge](https://aasce19.grand-challenge.org/). No ready-made model was used as a starting point. The films are not in this repository, and the training code is not either.
+The network learned from the labelled front films of SpineWeb Dataset 16, as released for the [AASCE 2019 challenge](https://aasce19.grand-challenge.org/). No ready-made model was used as a starting point. The films are not in this repository. The training code is, in [`finder-training/`](finder-training/README.md).
 
 ```mermaid
 flowchart TD

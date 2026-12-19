@@ -1,0 +1,22 @@
+# The scripts write what they make beside the code. Only the code and the
+# two settings files the engine uses are kept in git.
+
+# The films, their labels and the hand-built finder's answers
+/real-films
+/preview
+
+# The main network's runs, checkpoints, caches, pictures and logs
+runs/
+*.pt
+*.npz
+*.jpg
+*.png
+*.log
+*.tmp
+__pycache__/
+/train/v2/common/cache/
+
+# The split, scores, predictions and records the scripts write; many name films
+/train/v2/**/*.json
+!/train/v2/chain/model.json
+!/train/v2/fulllength/parameters.json

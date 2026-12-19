@@ -9,9 +9,11 @@ Their output is committed in `engine/trained-finder/`.
 
 - Python 3 with torch, numpy and Pillow.
 - The training folder: the run that trained the finder, holding its
-  frozen checkpoints and pipeline. It is not in this repository, and
-  nor are the films it was trained on. Both scripts take its path as
-  their first argument and only read from it.
+  frozen checkpoints and pipeline. Its code is `finder-training/train`;
+  its two checkpoints are not in this repository, and nor are the films
+  it was trained on. `finder-training/README.md` says where the
+  checkpoints go. Both scripts take the folder's path as their first
+  argument and only read from it.
 
 What the weights are and what they were trained on:
 `engine/trained-finder/weights/README.md`.
@@ -19,7 +21,7 @@ What the weights are and what they were trained on:
 ## pack_weights.py
 
 ```sh
-python finder-prep/pack_weights.py <training-folder> engine/trained-finder/weights
+python finder-prep/pack_weights.py finder-training/train engine/trained-finder/weights
 ```
 
 Reads the two frozen checkpoints, the main network's and the corner
@@ -43,7 +45,7 @@ of tensors and bytes written.
 
 ```sh
 spine make-up straight --seed 7 --tier t2 --out <folder>
-python finder-prep/make_known_answers.py <training-folder> \
+python finder-prep/make_known_answers.py finder-training/train \
     <folder>/straight-7-t2/front.png engine/trained-finder/tests/known-answers
 ```
 

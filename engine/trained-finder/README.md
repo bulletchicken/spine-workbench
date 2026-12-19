@@ -187,5 +187,6 @@ comes from the chain, not from the film.
 
 `finder-prep/` holds the two scripts that write `weights/` and
 `tests/known-answers/`, and says when to run them. They need the
-training folder, which is not in this repository. What the weights are
+training folder: its code is `finder-training/train`, but its
+checkpoints are not in this repository. What the weights are
 and what they were trained on: `weights/README.md`.

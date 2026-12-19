@@ -60,7 +60,7 @@ L5 marked by its four corners. No pretrained weights were used.
   children, were kept to judge them. The main network had trained on 97
   of those 108, so they judge the later parts, not the network.
 
-Training code is not part of this repository.
+The training code is in `finder-training/`, at the repository root.
 
 ## How they were tested
 

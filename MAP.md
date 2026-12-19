@@ -60,6 +60,22 @@ built.
 | how the trained networks are packed into the one weight file | `finder-prep/pack_weights.py` |
 | how the known answers are recorded from the training code's own pipeline | `finder-prep/make_known_answers.py`, `engine/trained-finder/tests/known-answers/README.md` |
 
+## The trained finder's training (`finder-training/`)
+
+The code that trained the front finder, kept as it ran. Eleven of its
+files are frozen: the README lists them with their SHA-256.
+
+| I want to change… | Open |
+|---|---|
+| what the folder holds, what was edited to publish it, and the steps in order | `finder-training/README.md` |
+| how the main network was trained | `finder-training/train/trial.py` |
+| the split into learn and judge, the one scorer, and the main network's caches | `finder-training/train/v2/common/` |
+| how the chain's priors were fitted | `finder-training/train/v2/chain/experiment.py` |
+| how the corner network was trained and chosen | `finder-training/train/v2/corners/train.py`, `finder-training/train/v2/corners/choose_model.py` |
+| how the framing settings were chosen | `finder-training/train/v2/fulllength/experiment.py` |
+| the frozen pipeline, the judging, the freeze and the single test | `finder-training/train/v2/final/predict.py`, `finder-training/train/v2/final/evaluate.py` |
+| what git keeps out of the folder | `finder-training/.gitignore` |
+
 ## The engine (`engine/`)
 
 The crate map, the dependency rules and the patient frame in one picture:

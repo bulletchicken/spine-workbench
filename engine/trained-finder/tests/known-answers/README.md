@@ -33,8 +33,9 @@ out of git.
 
 ## Making them
 
-From the repository root, with the training folder at hand (it is not
-in this repository; see `finder-prep/README.md`). `spine` is the
+From the repository root, with the training folder at hand (its code is
+`finder-training/train`, but its checkpoints are not in this
+repository; see `finder-prep/README.md`). `spine` is the
 engine's command line, which `cargo spine` runs:
 
 ```sh
