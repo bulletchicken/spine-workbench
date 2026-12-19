@@ -1,8 +1,10 @@
 # The trained finder's weights
 
-The numbers the trained finder runs on. They were learned once, from
-labelled X-ray films, and are compiled into the engine; nothing here is
-learned or downloaded at run time.
+These public front weights were learned from labelled X-rays. The
+browser downloads them as part of the WebAssembly engine. Inference
+runs locally without training on the films you open. The original
+training checkpoints and optional side model are excluded from
+the public build. See the [local setup](../../../finder-prep/README.md#side-checkpoint-and-artificial-answers).
 
 ## The files
 

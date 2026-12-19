@@ -13,6 +13,7 @@ built.
 |---|---|
 | what the project is and how to run it | `README.md` |
 | how we branch, commit and review | `CONTRIBUTING.md` |
+| private reports, case privacy and safe hosting | `SECURITY.md` |
 | the licence and third-party credits | `LICENSE`, `NOTICE` |
 | the licence text of each bundled typeface and bone model | `third-party-licences/` |
 | the Rust workspace, its pinned dependencies, the build profiles | `Cargo.toml`, `Cargo.lock` |

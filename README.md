@@ -1,12 +1,29 @@
-# Spine Workbench
+# ModeL4
 
-**Turn a few spine X-rays into a 3D spine you can spin around, measure, and try screws and rods on. It runs in your browser, and nothing ever leaves your computer.**
+A browser-based spine workbench I built to learn how to train an image model and run it locally. It finds vertebral outlines on a front X-ray, fits a 3D spine to them and lets you explore how a simulated load changes across rods and anchors.
 
-[![Watch the Spine Workbench demo](https://img.youtube.com/vi/yQ46uTyfzfo/maxresdefault.jpg)](https://youtu.be/yQ46uTyfzfo)
+> **Research and education only.** ModeL4 has no clinical validation. Do not use its measurements, implant layouts or load estimates to make decisions about care.
 
-<p align="center"><a href="https://youtu.be/yQ46uTyfzfo">▶ Watch the demo on YouTube</a></p>
+[Run locally](#run-locally) · [Model results](#each-attempt-on-the-same-test) · [Limitations](#limitations) · [Training code](finder-training/) · [Earlier demo on YouTube](https://youtu.be/yQ46uTyfzfo)
 
-> **Please read this bit first.** Spine Workbench shows previews with error bands. It does not predict any patient's outcome. It is not a medical device and is not validated for clinical use. A surgeon decides.
+![ModeL4 outlining 17 vertebrae on the front view, flagging three for review and showing the side view for reference](docs/images/model4-sample.png)
+
+*Public sample from [Le Navéaux et al. (2018), Figure 1, case 4](https://doi.org/10.1186/s13013-018-0169-8), © The Author(s), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The two views were cropped and ModeL4 added the outlines.*
+
+## Run locally
+
+Install [rustup](https://rustup.rs/), Node.js 22.13 or later and pnpm 9.12.3. The repository pins the Rust toolchain and WebAssembly target. See [setup and tests](CONTRIBUTING.md#setting-up) for details.
+
+```sh
+cargo install wasm-bindgen-cli --version 0.2.130 --locked
+pnpm install --frozen-lockfile
+pnpm build
+pnpm --filter ./app preview
+```
+
+Open the local address that Vite prints. Choose **Load sample X-rays**, then **Find the spine** and **Build the 3D spine**. The sample runs through the same front model as an imported film. The side X-ray is a reference in this build. The fit estimates depth and the side curve from published averages.
+
+The browser loads the app and model from the host. Image processing runs on the device. **Saved `.spinecase` files contain the images**, including any identifying text in the pixels. Use the published sample or synthetic data for demonstrations and bug reports. See [privacy and safe hosting](SECURITY.md).
 
 ## The problem
 
@@ -28,7 +45,7 @@ A browser app with four steps. You can stop after any of them.
 
 ```mermaid
 flowchart LR
-    A["<b>1 · Films</b><br/>drop in up to four X-rays"] --> B["<b>2 · Find</b><br/>every vertebra outlined and named"]
+    A["<b>1 · Films</b><br/>drop in up to four X-rays"] --> B["<b>2 · Find</b><br/>proposed outlines and level names"]
     B --> C["<b>3 · 3D</b><br/>one fitted spine, with measurements"]
     C --> D["<b>4 · Place</b><br/>screws and rods, then tried under load"]
     %% Two empty boxes. They keep the last step clear of GitHub's zoom buttons.
@@ -39,18 +56,16 @@ flowchart LR
 
 | Step | What happens |
 |---|---|
-| **1. Films** | Drop in up to four X-rays of one child: front, side, bending left and bending right. PNG, JPEG or hospital DICOM. The front film alone is enough to carry on. |
-| **2. Find** | Press one button. The app outlines every vertebra and names it, from T1 down to L5. Anything it is unsure about gets an amber "needs a look". |
+| **1. Films** | Load the sample or open up to four correctly oriented views of one case. The front view is enough to begin. PNG, JPEG and supported DICOM files are accepted. |
+| **2. Find** | The finder proposes up to 17 outlines from T1 to L5. Amber outlines need review. Level names can be wrong even when an outline looks right. |
 | **3. 3D** | The outlines are fitted into one 3D spine made of real bone shapes. Turn it and read the measurements, each with its band, like `40° ± 4°`. |
 | **4. Place** | A first placement of screws, hooks and two rods, which you can change by hand. Then put it under load: Before, Rods in, Standing, Bending forward, A year of walking. |
 
-Three things I would not bend on:
+### What happens when you press Find
 
-- **Your films stay with you.** No server, no upload, no account. A browser rule blocks it, a code rule bans it, and a test fails if a single request leaves the machine.
-- **It says how sure it is.** Measurements carry a band, shaky outlines are flagged, and when the films cannot answer a question the app says so.
-- **Every number has a home.** Screw sizes, rods and loads come from published tables, and the app shows the source beside the part.
+The worker runs the front network on the open film. The first pixel pattern samples the image. The blue highlights then show the network’s response around possible vertebral centres. After inference, the viewer reveals the outlines in groups and adds the names. The timing of that reveal is part of the animation. Colour intensity is uncalibrated.
 
-Nobody knows a spine exactly from an X-ray, so Place does not pretend to. It makes 32 slightly different versions of the same spine, each a fair reading of the films. A dozen published rules vote on where the rods start and stop, and the load step runs across the same 32. What comes out is a range and a count, never a single promise.
+In Place, the model evaluates 32 variations of a fit. The load display compares each part’s median load with the peak for parts of the same type. Two equally bright parts of different types can carry different loads. The calculation is a simplified simulation.
 
 ## The models
 
@@ -58,16 +73,11 @@ Everything hangs on step 2. If the vertebrae are found in the wrong places, the 
 
 ### First I asked for data
 
-To train anything I needed labelled films, and I could not find an open set of real front and side pairs from children with scoliosis. One research group had used 380 such pairs in a published study. On 9 November 2026 I wrote to ask whether I could use them, and in a second message, for their trained weights.
-
-- **The films:** no answer has come.
-- **The weights:** a kind reply came nine days later. The server was gone, and they offered to rebuild the weights in a few weeks. By then I had trained and tested my own.
-
-What I could get was front films only: the 609 labelled films of [SpineWeb Dataset 16](#the-x-rays-the-finder-learned-from). That is why the trained finder reads front films, and side and bending films still go to the hand-built search.
+I wanted paired front and side films from children with scoliosis. I contacted a group that had used 380 pairs in a study. They offered to rebuild their trained weights, but by then I had trained the first model here. The data I used for the front model came from the 609 labelled front films of [SpineWeb Dataset 16](#the-x-rays-the-finder-learned-from).
 
 ### Each attempt, on the same test
 
-The test is 112 films from children with no film in training: 1,904 labelled vertebrae.
+The test covers 112 of the 128 test films. Each comes from a child absent from the training set. A detection counts when its intersection over union with a labelled vertebra is at least 0.5. Each label matches at most one detection.
 
 ```mermaid
 %%{init: {"xyChart": {"width": 580, "height": 380}, "themeVariables": {"xyChart": {"plotColorPalette": "#3b82f6"}}}}%%
@@ -78,15 +88,17 @@ xychart-beta
     bar [1067, 1738, 1768]
 ```
 
-| Attempt | What it is | Found | Drawn on nothing | All 17 in order | Kept? |
+| Attempt | What it is | Found | Unmatched outlines | All 17 in order | Kept? |
 |---|---|---:|---:|---:|---|
-| **1. Hand-built search** | no training: edges and rules | 1,067 (56.0%) | 950 | 0 of 112 | for made-up, side and bending films |
+| **1. Hand-built search** | no training: edges and rules | 1,067 (56.0%) | 950 | 0 of 112 | for synthetic cases and bending films |
 | **2. Main network** | one small network, taught on 433 films | 1,738 (91.3%) | 140 | 19 of 112 | as the first stage of 4 |
 | **3. Weight edits, round 1** | attempt 2 with 48 of its numbers changed directly, and no new training | 1,755 (92.2%) | 168 | not measured | no |
 | **4. Full pipeline** | attempt 2, then framing, a chain and a corner network | **1,768 (92.9%)** | **136** | **44 of 112** | **yes, this ships** |
 | **5. Weight edits, round 2** | 16 more edits, tried on top of attempt 4 | none beat it | | 43 at most | no |
 
-No trained attempt had a setting chosen from the test films, and attempts 3, 4 and 5 were each frozen, with their fingerprints written down, before they were scored. All five were scored on the same 112 films, though, so a fresh set would be a harder test.
+The final pipeline found **1,768 of 1,904 labelled vertebrae (92.9% recall)** and produced **136 unmatched outlines**. It recovered all 17 in order on **44 of 112 films**. The chain returned 17 outlines on every test film, even when some missed a vertebra. The count alone cannot confirm the level names.
+
+The trained attempts used settings chosen before scoring on these films. Attempts 3, 4 and 5 each had their fingerprints recorded before evaluation. Comparing all five on the same test set limits what the results tell us about performance on a new collection. [Evaluation details and failure cases](engine/trained-finder/README.md#how-well-it-does).
 
 Two other parts were tried and dropped along the way: a corner network of 621,368 weights, which a smaller one of 93,812 beat, and a small extra network for spotting the top and bottom vertebra.
 
@@ -94,7 +106,7 @@ Two other parts were tried and dropped along the way: a corner network of 621,36
 
 ```mermaid
 flowchart LR
-    A["<b>Main network</b><br/>2,625,987 weights<br/>finds each vertebra"] --> B["<b>Framing</b><br/>crops to the spine<br/>and reads again"]
+    A["<b>Main network</b><br/>2,625,987 weights<br/>proposes vertebral centres"] --> B["<b>Framing</b><br/>crops to the spine<br/>and reads again"]
     B --> C["<b>Chain</b><br/>keeps up to 17 and<br/>names them T1 to L5"]
     C --> D["<b>Corner network</b><br/>93,812 weights<br/>nudges each corner"]
     %% Two empty boxes. They keep the last one clear of GitHub's zoom buttons.
@@ -103,7 +115,7 @@ flowchart LR
     class gap1,gap2 unseen
 ```
 
-About 2.7 million weights in all, 10.9 MB, written out by hand in Rust and compiled into the engine. No ready-made model was used as a starting point, there is no machine-learning library, and nothing is downloaded.
+I trained the networks from scratch in [PyTorch](finder-training/README.md) and implemented inference in Rust. The [front weights](engine/trained-finder/weights/) are intentionally public. The browser downloads about 2.7 million parameters (10.9 MB) as part of the WebAssembly engine. The training images and original checkpoints stay outside the repository.
 
 Framing is there because of full-length films. On 62 uncropped films, with 1,054 labelled vertebrae, the main network alone did worse than the hand-built search. These 62 are the ones whose labels could be placed with confidence, so likely the easier ones.
 
@@ -114,11 +126,13 @@ Framing is there because of full-length films. On 62 uncropped films, with 1,054
 | Main network with framing | 935 |
 | Full pipeline | 953 |
 
-A second network reads the lower back, L1 to L5, on side films. Its weights stay on my machine and are not in this repository, so the public build has no trained side finder.
+A separate experiment uses the [Burapha Spine Dataset](https://services.informatics.buu.ac.th/spine/) to locate L1 to L5 on side views. Its weights are excluded from the repository and release engine. See [local side experiments](finder-prep/README.md#side-checkpoint-and-artificial-answers).
 
 ### How the main network learned
 
-It made 120 passes over 433 films, in about an hour and a half on a laptop. Every five passes it was checked on 48 films it was not learning from. Pass 90 scored highest, so that is the one kept.
+The main network made 120 passes over 433 films on a laptop. I checked it every five passes on 48 held-back films and kept pass 90. That development split was by film, so the same child could appear on both sides.
+
+The chain and corner stages used a different split by child. The main network had already seen 97 of their 108 validation films. Those results measure the later stages only. The 112-film test above excludes patients seen in training. [Split details](engine/trained-finder/weights/README.md).
 
 ```mermaid
 %%{init: {"xyChart": {"width": 580, "height": 380}, "themeVariables": {"xyChart": {"plotColorPalette": "#3b82f6"}}}}%%
@@ -161,13 +175,13 @@ flowchart TB
     native -. "same code, same answers" .- engine
 ```
 
-- **Rust does the computing.** It is compiled to WebAssembly and runs in background workers, so the page never freezes while it thinks.
+- **Rust does the computing.** It is compiled to WebAssembly and runs in background workers, so the main thread can keep drawing.
 - **The same Rust runs from the command line.** Every calculation is first tested on made-up spines whose true shape is already known.
 - **TypeScript and React do everything you see and click.** [three.js](https://threejs.org/) draws the 3D spine.
 
 ## Limitations
 
-- **It is not a medical device** and is not validated for clinical use. It shows previews with error bands, not predictions.
+- **No clinical validation.** The estimates and error bands cannot predict outcomes for an individual.
 - **Level names are estimates.** On about 40 of the 112 test films the whole stack is named one level too high. The app says so and asks you to check where T1 is.
 - **Hard films.** Braces, metalwork, soft or narrow films, and necks or hips in view cause missed vertebrae and outlines on nothing.
 - **One hospital.** The finder was trained and tested on films from one hospital's collection. How it does elsewhere is not known.
@@ -410,7 +424,7 @@ The repository keeps much more about each of these: who was studied, how many, w
 
 - [three.js](https://github.com/mrdoob/three.js) draws the spine in 3D. MIT licence.
 - [Geist and Geist Mono](https://github.com/vercel/geist-font) are the typefaces. SIL Open Font License 1.1.
-- Every credit and licence is in [`NOTICE`](NOTICE) and [`third-party-licences/`](third-party-licences/).
+- See [`NOTICE`](NOTICE) and [`third-party-licences/`](third-party-licences/) for credits. Built copies add the JavaScript and Rust dependency notices.
 
 ## Find your way around
 
@@ -427,4 +441,4 @@ The repository keeps much more about each of these: who was studied, how many, w
 
 ## Licence
 
-Spine Workbench is released under the [Apache License 2.0](LICENSE).
+ModeL4 source code is released under the [Apache License 2.0](LICENSE). Third-party materials retain their own terms. See [sample credits](app/public/sample-credits.txt) and the [available dataset terms](engine/trained-finder/weights/README.md#what-the-films-pages-say-about-use) before reusing the model or images.

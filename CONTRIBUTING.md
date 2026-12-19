@@ -23,7 +23,7 @@ You need:
 Then:
 
 ```sh
-pnpm install     # also points git at chores/git-hooks, for the commit-msg hook
+pnpm install --frozen-lockfile  # enables the file and commit message checks
 pnpm verify      # everything CI runs, in order
 ```
 
@@ -145,14 +145,17 @@ update.
 
 ## What never goes in
 
-- **Anything that identifies a patient.** Real films, datasets and
-  hand-marked cases live in `local-only/`, which git ignores. Tests write
-  their own fixtures or use made-up spines. The trained finder's weights
-  are numbers learned from real films and are in the repository; the
-  films themselves are not.
-- **Network calls.** The app makes none. The content policy, the lint
-  rule and the browser tests enforce it; none of the three is ever
-  loosened to make something pass.
+- **Identifying data and private model files.** Keep private films,
+  exported cases and datasets in the ignored `local-only/` folder.
+  Use generated test cases or the [credited sample](app/public/sample-credits.txt).
+  Only the documented front weights ship. Keep checkpoints and optional
+  side weights out of Git. The pre-commit check rejects tracked files
+  matching a repository ignore rule, including files added by force.
+  Check `git diff --cached --stat` too. See [SECURITY.md](SECURITY.md)
+  for reporting instructions and release checks.
+- **Uploads and external requests.** Production loads static assets from
+  its own origin. Preserve the content policy, lint rules and browser
+  checks that keep films and computation on the device.
 - **Claims about outcomes.** The app shows previews with error bands. It
   never claims to predict a patient's outcome, and it is not a medical
   device. `app/src/words/never-claim.test.ts` checks the wording.

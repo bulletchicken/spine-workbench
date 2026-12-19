@@ -2,10 +2,10 @@
 
 **Decided:** a real front film is read by a small trained network, run
 as hand-written Rust inside the engine (`engine/trained-finder`) with
-its weights compiled in. Made-up films, and every side and bending
-film, keep the hand-built search. The app says which finder reads the
-front film, from where the films came from; it is never guessed from
-the pixels.
+its weights compiled in. The app selects the front finder from the
+film's origin. Made-up cases and bending views use the hand-built
+search. Real side views are for reference in a public build. A local
+build can also run the [separate side finder](../../finder-prep/README.md#side-checkpoint-and-artificial-answers).
 
 ## Why
 
@@ -27,8 +27,8 @@ the pixels.
   finds about three in four. The network never saw a made-up film. So
   the choice follows where the film came from, not which finder is
   "better".
-- **The network was trained on front films only**, so side and bending
-  films stay with the hand-built search.
+- **The network was trained on front films only.** The app never runs
+  it on a side or bending view.
 - **Hand-written Rust, not a runtime library.**
   - No new dependency: nothing new is downloaded, audited or pinned.
   - The network is small (3×3 convolutions, batch norm, ReLU and
