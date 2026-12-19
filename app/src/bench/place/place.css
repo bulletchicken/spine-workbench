@@ -17,12 +17,13 @@
 .three-stage[data-place]:focus-visible { outline: var(--ring-width) solid var(--accent); outline-offset: calc(-1 * var(--space-4)); }
 @media (width < 900px) {
   [data-step="place"] .tiles, [data-step="place"] .tiles .tile, [data-step="place"] .tiles .tile * { visibility: hidden; pointer-events: none; }
-  .place-labels text { visibility: hidden; }
+  .place-labels [data-end] text { visibility: hidden; }
 }
 
 .place-sheet-list .button-content { display: block; white-space: normal; }
 .place-sheet-list .button-content > .place-review-label { display: block; margin-bottom: var(--space-4); }
 .dock:has(.scene.on .place-review) { height: auto; min-height: var(--dock-h); padding-block: var(--space-16); }
+.dock [data-scene="place"] .say > p { white-space: normal; max-height: calc(2 * var(--line-small)); overflow: hidden; }
 .place-review details { margin-top: var(--space-12); font: var(--type-small); color: var(--ink-2); }
 .place-review details ul { padding-left: var(--space-16); }
 @media (width < 900px) {
@@ -48,11 +49,10 @@
 .load-estimate-list small { font: var(--type-small); }
 .place-chip .past-strength, .load-estimates > .past-strength { color: var(--ink); }
 .past-strength .dot { display: inline-block; width: var(--dot); height: var(--dot); margin-right: var(--space-8); border-radius: 50%; background: var(--look); }
-/* The placed dock widens for its controls, and is never narrower than the bar and the notice. */
-.dock:has(.scene.on .load-stops) { width: max(var(--col), min(calc(100% - 2 * var(--space-16)), calc(var(--col-max) + var(--panel-w) + 2 * var(--space-40)))); height: auto; min-height: var(--dock-h); padding-block: var(--space-12); }
+.dock:has(.scene.on .load-stops) { width: min(calc(100% - 2 * var(--space-16)), calc(var(--col-max) + var(--panel-w) + 2 * var(--space-40))); height: auto; min-height: var(--dock-h); padding-block: var(--space-12); }
 .dock:has(.scene.on .load-stops) .say { min-width: 0; }
 .dock:has(.scene.on .load-stops) .say h2 { white-space: normal; }
-.dock:has(.scene.on .load-stops) .say > p { -webkit-line-clamp: none; line-clamp: none; }
+.dock:has(.scene.on .load-stops) .say > p { max-height: none; }
 .dock:has(.scene.on .load-stops) .dock-small { font: var(--type-small); }
 @media (width < 1100px) {
   .dock:has(.scene.on .load-stops) .scene.on { flex-wrap: wrap; }
@@ -63,7 +63,7 @@
   .load-stops { max-width: 100%; }
   .load-stops button { padding-inline: var(--space-8); white-space: normal; }
 }
-.dock:has([data-scene="place"].on .primary):not(:has(.place-review)) { width: max(var(--col), min(calc(100% - 2 * var(--space-16)), calc(var(--col-max) + var(--panel-w) + 2 * var(--space-40)))); }
+.dock:has([data-scene="place"].on .primary):not(:has(.place-review)) { width: min(calc(100% - 2 * var(--space-16)), calc(var(--col-max) + var(--panel-w) + 2 * var(--space-40))); }
 .load-stops { width: max-content; flex: 0 0 auto; }
 .load-stops button { min-width: var(--space-60); padding-inline: var(--space-12); }
 .seg.load-stops { --w: calc(var(--view-w) + 2 * var(--space-24)); --h: var(--space-40); }
@@ -83,12 +83,6 @@
   .dock [data-scene="place"] > .load-stops { --w: calc((100% - 2 * var(--space-2)) / var(--options)); grid-template-columns: repeat(var(--options), minmax(0, 1fr)); }
   .dock [data-scene="place"] > .button { grid-row: var(--actions-row); justify-self: start; }
   .dock [data-scene="place"] > .primary { grid-area: var(--actions-row) / 4; justify-self: end; }
-}
-/* Those rows make the dock this much taller in 3D and Place, and the spine is fit above it. The glow moves
-   up with them, so it still fades out before the dock's upper edge, and glides there with the spine. */
-@media (width <= 900px) {
-  .glow:not([data-forming])::after { transition: opacity var(--dur-slow) var(--ease-fade), top var(--dur-slow) var(--ease-settle), height var(--dur-slow) var(--ease-settle); }
-  :is([data-moment="three"], [data-moment="place"]) .glow::after { top: calc(var(--glow-y) - var(--dock-rows) / 2); height: calc(var(--glow-h) - var(--dock-rows)); }
 }
 
 .place-chip { pointer-events: auto; max-height: 100%; overflow-y: auto; }
@@ -138,3 +132,105 @@
 
 /* Columns use the whole frame. The films return with the single placement. */
 [data-placement-comparison] .tiles, [data-placement-comparison] .tiles .tile, [data-placement-comparison] .tiles .tile * { visibility: hidden; pointer-events: none; }
+
+/* Leave the stage to the hardware. The film rail is interactive only in 3D. */
+[data-moment="place"] .stage .tiles { opacity: 0; pointer-events: none; }
+.place-labels .look { stroke-width: var(--hairline); vector-effect: non-scaling-stroke; }
+.place-drawing[data-load-stop] [data-anchor] .look { transform: scale(.74); }
+.place-labels .load-peak circle { stroke: currentColor; stroke-width: var(--ring-width); fill: var(--page); }
+.place-labels .load-peak text {
+  font-size: var(--size-mark); font-weight: var(--weight-semibold); fill: var(--ink);
+}
+.place-labels .load-peak[data-tight] text { display: none; }
+.place-labels .load-peak[data-tight] circle { fill: currentColor; stroke: var(--page); stroke-width: var(--ring-width); }
+.load-key {
+  position: absolute; left: 0; top: 50%; translate: 0 -50%; width: calc(var(--panel-w) - var(--space-60) - var(--space-40));
+  padding: var(--space-20); border-radius: var(--r-large); color: var(--ink-2);
+  font: var(--type-caption); background: var(--glass-regular); pointer-events: auto;
+}
+.load-key strong { display: block; font: var(--type-body-medium); color: var(--ink); }
+.load-scale { display: flex; align-items: center; gap: var(--space-8); margin: var(--space-12) 0 var(--space-8); }
+.load-scale i { flex: 1; height: var(--space-6); border-radius: var(--r-hair); }
+.peak-list { border-top: var(--hairline) solid var(--line); margin-top: var(--space-16); padding-top: var(--space-16); }
+.peak-list p { margin: var(--space-4) 0 var(--space-8); }
+.peak-list button {
+  width: 100%; display: flex; gap: var(--space-8); align-items: center;
+  padding: var(--space-8) var(--space-4); border-radius: var(--r-text); font: var(--type-small);
+}
+.peak-list .num { color: var(--ink); }
+.peak-list .num:last-child { margin-left: auto; }
+.peak-list button:is(:hover,:focus-visible) { background: var(--fill); }
+.peak-list .rank {
+  display: inline-grid; place-items: center;
+  width: var(--space-20); height: var(--space-20); border-radius: 50%;
+  border: var(--ring-width) solid; background: var(--page);
+  font-size: var(--size-mark); font-weight: var(--weight-semibold);
+}
+.load-label {
+  background: var(--glass-regular); border: var(--glass-border);
+  padding: var(--space-6) var(--space-12); border-radius: var(--r-medium); font: var(--type-caption);
+}
+.load-label .num { font-size: var(--size-value); line-height: var(--line-value); }
+.load-label small { font: var(--type-caption); }
+.load-label .load-range { margin-block: var(--space-2); }
+.load-label-group[data-range="main-cobb"] .load-label { text-align: right; }
+.load-label-group[data-range="main-cobb"] .load-range { margin-inline-start: auto; }
+@media (width < 1250px), (height < 640px) {
+  .load-key { top: var(--space-40); translate: none; padding: var(--space-12); }
+  .load-key .peak-list { margin-top: var(--space-8); padding-top: var(--space-6); }
+  .load-key .peak-list button { padding-block: var(--space-6); }
+}
+@media (width < 900px) {
+  .load-key { width: min(38%, calc(var(--panel-w) - 2 * var(--space-60))); }
+  .peak-list strong { display: none; }
+  .load-key p { display: none; }
+  .load-key strong { font: var(--type-small-medium); }
+  .load-scale { margin: var(--space-4) 0 0; }
+}
+
+
+.peak-list button[aria-pressed="true"] { background: var(--accent-wash); color: var(--ink); }
+.load-share { margin-block: var(--space-12); }
+.load-share > div { height: var(--space-6); border-radius: var(--r-hair); position: relative; margin-block: var(--space-8); }
+.load-share i {
+  position: absolute; top: 50%; translate: -50% -50%; width: var(--space-12); height: var(--space-12);
+  border-radius: 50%; background: var(--ink); border: var(--space-2) solid var(--page);
+}
+.part-notes { margin-top: var(--space-12); border-top: var(--hairline) solid var(--line); padding-top: var(--space-12); }
+.part-notes summary { cursor: pointer; font: var(--type-small-medium); }
+.place-chip > div:first-child { font: var(--type-body-medium); }
+.place-chip:has(.load-share) { width: min(var(--panel-w), 100%); }
+.place-column .load-range { margin-inline: auto; }
+.comparison-scale {
+  display: flex; align-items: center; justify-content: center; gap: var(--space-8);
+  margin-bottom: var(--space-6); font: var(--type-caption);
+}
+.comparison-scale strong { color: var(--ink); font: var(--type-small-medium); margin-right: var(--space-4); }
+.comparison-scale i { width: var(--meter-w); height: var(--space-6); border-radius: var(--r-hair); }
+@media (900px <= width < 1250px) {
+  .load-key { width: calc(var(--panel-w) - var(--space-48)); top: var(--space-24); }
+  .load-key > p, .load-key .peak-list > :is(p, strong) { display: none; }
+  .load-key .peak-list { display: flex; gap: var(--space-6); }
+  .load-key .peak-list button { display: grid; grid-template-columns: auto 1fr; gap: var(--space-2); font: var(--type-caption); }
+  .load-key .peak-side { grid-column: 1 / -1; }
+  .load-key .peak-list .num:last-child { grid-column: 1 / -1; margin: 0; }
+  .load-scale { margin-block: var(--space-4); }
+}
+@media (height < 640px) {
+  .load-key .peak-list { display: none; }
+}
+@media (width < 600px) {
+  .load-key { width: min(38%, calc(var(--space-60) * 2 + var(--space-8))); padding: var(--space-8); border-radius: var(--r-small); }
+  .peak-list button { padding-inline: 0; gap: var(--space-4); font: var(--type-caption); }
+  .peak-list .peak-side { font-size: var(--size-mark); }
+  .peak-list .rank { width: var(--space-16); height: var(--space-16); }
+}
+@media (width < 370px) {
+  .load-key .peak-list .peak-side { position: absolute; overflow: hidden; clip-path: inset(50%); }
+}
+@media (width < 640px) {
+  .frame > .dock:has([data-scene="place"].on):not(:has(.place-review)) { width: 100%; }
+}
+@media (width < 400px) {
+  .frame > .dock [data-scene="place"].on:has(.load-stops) :is(.primary, .quiet) { padding-inline: var(--space-6); }
+}

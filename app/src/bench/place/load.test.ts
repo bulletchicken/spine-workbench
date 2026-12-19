@@ -1,4 +1,5 @@
 import { BufferGeometry, CylinderGeometry, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, Vector3 } from 'three';
+import { loadColour, peakAnchors } from './load-colour';
 import { sceneLayer } from '@/spine-3d/scene/scene-layer';
 import { currentStep } from '@/view-state/current-step';
 import { drawPlacement, PLACE_DRAWING } from './draw-placement';
@@ -128,10 +129,23 @@ it('keeps empty places at placement ink, joins caps to their spans, and releases
   const emptyMesh=inside.registrations().find((p)=>p.id===`anchor:${String(empty)}`)?.object.children[0];if(!(emptyMesh instanceof Mesh)||!(emptyMesh.material instanceof MeshBasicMaterial))throw new Error('empty mesh');expect(emptyMesh.material.opacity).toBe(.8);
   const nonempty=layout.anchors.filter((a)=>a.kind!=='none');const one=nonempty[0],two=nonempty[1];if(one===undefined||two===undefined)throw new Error('anchors');
   const own=(a:typeof one,share:number):PartResult=>({part:{kind:'anchor',level:a.level,side:a.side},share:{p10:share,p50:share,p90:share},demand:null,steady:false,versionsPastStrength:0,sources:[]});
+  const peaks = peakAnchors(layout, [own(one,.1),own(two,.2),own(anchor,.95)]);
+  expect(peaks.map(({anchor}) => anchor)).toEqual([two, one]);
+  expect(peaks.map(({share}) => share)).toEqual([.2, .1]);
+  expect(loadColour(-1)).toEqual(loadColour(0));
+  expect(loadColour(2)).toEqual(loadColour(1));
   drawn.loadTo([own(one,.1),own(two,.2),{...own(one,.05),part:{kind:'rod-span',side:rod.side,from:heads[0].level,to:heads[1].level}}])(1);
   const firstMesh=inside.registrations().find((p)=>p.id===`anchor:${String(layout.anchors.indexOf(one))}`)?.object.children[0];
   if(!(firstMesh instanceof Mesh)||!(firstMesh.material instanceof MeshStandardMaterial)||!(segment.material instanceof MeshStandardMaterial))throw new Error('material');
-  expect(firstMesh.material.opacity).toBe(.325);expect(segment.material.opacity).toBe(.2875);
+  expect(firstMesh.material.opacity).toBeCloseTo(.96);
+  expect(segment.material.opacity).toBeCloseTo(.96);
+  expect(firstMesh.material.color.getHex()).not.toBe(segment.material.color.getHex());
+  expect(firstMesh.material.emissive.getHex()).not.toBe(0);
+  drawn.loadTo(null)(1);
+  expect(firstMesh.material.color.getHexString()).toBe('5d5d5d');
+  expect(segment.material.color.getHexString()).toBe('5d5d5d');
+  expect(firstMesh.material.emissive.getHex()).toBe(0);
+  expect(firstMesh.material.opacity).toBeCloseTo(.8);
   // The same spans riding moved bones keep their geometry and are written in place.
   const shape=segment.geometry as BufferGeometry,was=Array.from(shape.getAttribute('position').array),removeListener=vi.spyOn(shape,'removeEventListener');unregister.mockClear();drawn.poses(shift,true,null);
   expect(unregister).not.toHaveBeenCalled();expect(inside.registrations().find((p)=>p.id===id)?.object.children[0]).toBe(segment);expect(Array.from(shape.getAttribute('position').array)).not.toEqual(was);

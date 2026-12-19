@@ -1,4 +1,5 @@
-import { BufferAttribute, BufferGeometry, CatmullRomCurve3, CylinderGeometry, Group, Line, Matrix4, Mesh, Quaternion, SphereGeometry, TorusGeometry, Vector3 } from 'three';
+import { loadColour } from './load-colour';
+import { Color, BufferAttribute, BufferGeometry, CatmullRomCurve3, CylinderGeometry, Group, Line, Matrix4, Mesh, Quaternion, SphereGeometry, TorusGeometry, Vector3 } from 'three';
 import type { AnchorProposal, ImplantLayout, SpineFit, PartResult, RodLine, RodProposal, VertebraPose } from '@/shapes';
 import type { DrawnSpine } from '@/spine-3d/scene/drawn-spine';
 import type { SceneLayer } from '@/spine-3d/scene/scene-layer';
@@ -190,10 +191,23 @@ export function drawPlacement(spine: Pick<DrawnSpine, 'levels' | 'addLayer'>, fi
       const transitions=[...inks].map(([id,material])=>{
         const anchor=id.startsWith('anchor:')?layout.anchors[Number(id.slice(7))]:undefined;
         const part=anchor?.kind==='none'?undefined:anchor===undefined?loads?.find((p)=>p.part.kind==='rod-span'?id===`span:${p.part.side}:${p.part.from}:${p.part.to}`:p.part.kind==='rod'&&id===`rod:${p.part.side}`):anchorLoad(loads??[],anchor);
-        const share=part?.share.p50??0;
-        return {material,from:material.opacity,to:part===undefined?PLACE_DRAWING.ink:.25+.75*Math.max(0,Math.min(1,share))};
+        if (!('emissive' in material)) return null;
+        const colour = part === undefined ? new Color(PLACE_DRAWING.metal.colour) : loadColour(part.share.p50);
+        return {
+          material, colour, from: material.color.clone(), opacity: material.opacity,
+          glow: material.emissive.clone(), targetGlow: colour.clone().multiplyScalar(part === undefined ? 0 : .36),
+          to: part === undefined ? PLACE_DRAWING.ink : .96,
+        };
       });
-      return (p)=>{for(const t of transitions)t.material.opacity=t.from+(t.to-t.from)*p;layer.changed();};
+      return (p) => {
+        for (const t of transitions) {
+          if (t === null) continue;
+          t.material.opacity = t.opacity + (t.to - t.opacity) * p;
+          t.material.color.lerpColors(t.from, t.colour, p);
+          t.material.emissive.lerpColors(t.glow, t.targetGlow, p);
+        }
+        layer.changed();
+      };
     },
     reveal(count, strength) { parts.forEach((part, i) => { part.visible = i < count; });for(const material of inks.values())material.opacity=PLACE_DRAWING.ink*strength; layer.changed(); },
     compareInk(changed) { for(const [id,material] of inks)material.opacity=changed.includes(id)||id.startsWith('span:')&&changed.includes(`rod:${id.split(':')[1]??''}`)?1:.4;layer.changed(); },

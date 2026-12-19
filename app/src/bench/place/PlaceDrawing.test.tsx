@@ -76,13 +76,21 @@ it('places a chip that grows into its controls at once, with no frame of the spi
 it('ends the whole chip a gap above the dock, and lets one taller than that room scroll within it',()=>{
   vi.stubGlobal('innerWidth',1440);
   const {page,point,listeners,resized}=mount(undefined,true),chip=page.host.querySelector<HTMLElement>('.place-chip'),dock=page.host.querySelector('.dock');if(chip===null||dock===null)throw new Error('chip');
-  vi.spyOn(dock,'getBoundingClientRect').mockReturnValue(new DOMRect(200,600,600,100));
+  const drawing = page.host.querySelector('.place-drawing');
+  if (drawing === null) throw new Error('drawing');
+  // Match the drawing to the mocked canvas, including its horizontal bounds.
+  vi.spyOn(drawing,'getBoundingClientRect').mockReturnValue(new DOMRect(0,0,1000,700));
+  const controls = vi.spyOn(dock,'getBoundingClientRect').mockReturnValue(new DOMRect(200,600,600,100));
   let height=300;Object.defineProperty(chip,'offsetHeight',{configurable:true,get:()=>height});
   point.y=650;act(()=>{resized();listeners.forEach((fn)=>{fn();});});
   // The dock's top is 600 down the drawing and the gap is 8: the chip ends at 592.
   expect([chip.style.top,chip.style.maxHeight]).toEqual(['292px','592px']);
   height=900;act(()=>{resized();});
   expect([chip.style.top,chip.style.maxHeight]).toEqual(['0px','592px']);
+  // With the controls in a separate column the full drawing is available.
+  controls.mockReturnValue(new DOMRect(1016,0,300,400));
+  height=300;act(()=>{resized();});
+  expect([chip.style.top,chip.style.maxHeight]).toEqual(['400px','700px']);
   page.takeDown();
 });
 it('keeps the age as it is while a load is running',()=>{

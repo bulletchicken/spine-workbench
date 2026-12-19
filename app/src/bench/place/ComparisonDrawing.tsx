@@ -19,7 +19,7 @@ import { drawPlacement,PLACE_DRAWING as D,type DrawnPlacement } from './draw-pla
 import { drawingPoses,rodsInDrawing,rangeWords,tooFewSettled } from './load-view';
 import { PlacementCaption } from './PlacementCaption';
 import { RangeBar } from './LoadEstimates';
-export const COMPARISON_DRAWING={moveMs:640,gapPx:24,footerPx:164,readingPx:156} as const;
+export const COMPARISON_DRAWING={moveMs:640,gapPx:24,footerPx:184,readingPx:176} as const;
 interface ColumnDrawing {id:string;spine:DrawnSpine;hardware:DrawnPlacement}
 export function ComparisonDrawing({accepted,handle}:{accepted:AcceptedSpine;handle:RefObject<Spine3DHandle|null>}) {
   const state=useStore(comparisonState),root=useRef<HTMLDivElement>(null),drawings=useRef<ColumnDrawing[]>([]),[perPage,setPerPage]=useState(comparisonPageSize(window.innerWidth)),pageSize=useRef(perPage),entered=useRef(false),progress=useRef(0);
@@ -73,7 +73,10 @@ export function ComparisonDrawing({accepted,handle}:{accepted:AcceptedSpine;hand
     const stage=handle.current?.stage();if(stage==null)return;
     const base=drawingPoses(accepted.fit,null);
     drawings.current.forEach((drawing,i)=>{const layout=shown[i];if(layout===undefined)return;const result=state.result===null?null:{...state.result,firstId:layout.id},poses=result===null?null:rodsInDrawing(result,state.batches,accepted.fit);
-      drawing.spine.betweenPoses(base,poses?.poses??base,1);drawing.hardware.poses(poses?.poses??base,poses!==null&&poses.source!=='fit',poses?.rods??null);drawing.hardware.compareInk(i===0?[]:comparisonDifferences(shown[0]??layout,layout));
+      drawing.spine.betweenPoses(base,poses?.poses??base,1);drawing.hardware.poses(poses?.poses??base,poses!==null&&poses.source!=='fit',poses?.rods??null);const parts = result === null || tooFewSettled(result, layout.id) ? undefined
+        : result.layouts.find((l) => l.layoutId === layout.id)?.stops.find((s) => s.stop === 'rods-in')?.parts;
+      drawing.hardware.loadTo(parts ?? null)(1);
+      if (parts === undefined) drawing.hardware.compareInk(i===0?[]:comparisonDifferences(shown[0]??layout,layout));
     });
   },[accepted,handle,shown,state.result,state.batches]);
   useLayoutEffect(()=>{
@@ -84,13 +87,15 @@ export function ComparisonDrawing({accepted,handle}:{accepted:AcceptedSpine;hand
       drawings.current.forEach((d,i)=>{const cell=stage.columnOf(d.spine),column=part.children[i];if(cell===null||!(column instanceof HTMLElement))return;column.style.left=`${String(cell.left)}px`;column.style.width=`${String(cell.right-cell.left)}px`;column.style.top=`${String(cell.bottom+12)}px`;});
     };project();return stage.onDrawn(project);
   },[handle,shown]);
+  const heat = shown.some((layout) => !tooFewSettled(state.result, layout.id) &&
+    state.result?.layouts.find((row) => row.layoutId === layout.id)?.stops.some((stop) => stop.stop === 'rods-in' && stop.parts.length > 0));
   return <><div className="place-comparison" ref={root}>{shown.map((layout,i)=>{
     const done=state.finished.some((l)=>l.id===layout.id),result=state.result?.layouts.find((l)=>l.layoutId===layout.id),count=result?.counts.find((c)=>c.measure===measure&&c.stop==='rods-in'),words=pairedWords(count),estimate=result?.stops.find((s)=>s.stop==='rods-in')?.estimates.find((e)=>e.measure===measure),limited=tooFewSettled(state.result,layout.id);
     return <section className="place-column" key={layout.id} data-layout={layout.id} data-finished={done} aria-label={first===undefined?'':comparisonName(layout,first)}>
       <h3><LevelWords>{first===undefined?'':comparisonName(layout,first)}</LevelWords></h3>
       {limited?<p>{L.tooFewColumn}</p>:i===0?state.phase!=='running'&&estimate!==undefined&&<><p className="num">{rangeWords(measure,estimate.band)}</p><RangeBar band={estimate.band} scale={state.result?.scales.find((s)=>s.measure===measure)}/><small>{ESTIMATE_TAGS[estimate.tag]}</small></>:done?<><div className="comparison-dots" aria-hidden="true">{words.dots.map((outcome,j)=><i key={count?.order[j]??j} data-outcome={outcome}/>)}</div><p>{words.verdict}</p>{words.clear!==''&&<small>{words.clear}</small>}</>:<p>{W.working}</p>}
     </section>;
-  })}</div><PlacementCaption/></>;
+  })}</div><PlacementCaption heat={heat}/></>;
 }
 
 function footer(height:number,part:HTMLElement):number {

@@ -106,6 +106,15 @@ export const SHARED_LOOK_WORDS = {
 } satisfies Partial<Record<LookCode, string>>;
 
 export const PLACE_LOAD_WORDS = {
+  relative: 'Relative load',
+  details: 'Sizing, assumptions and sources',
+  peak: 'Peak',
+  low: 'Low',
+  scale: 'Median load relative to the peak for each type of part.',
+  highest: 'Most loaded anchors',
+  film: 'Side on front film',
+  percent: (value: number) => Math.round(100 * value).toString() + '%',
+  share: (value: number) => Math.round(100 * value).toString() + '% of peak load for this type of part',
   load: 'Put it under load', stop: 'Stop', stops: 'Load stop', allEstimates: 'All estimates',
   loading: (versions: number) => `Loading it on ${String(versions)} versions of this spine…`,
   stopped: 'Stopped. Nothing was kept.', failed: 'It did not finish. Nothing was changed.',

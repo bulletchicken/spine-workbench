@@ -11,7 +11,10 @@ function shortCitation(citation:string):string {
   const words=/^([^ ,]+).*?\b((?:19|20)\d{2})\b/.exec(citation);return words===null?citation:`${words[1]??''} ${words[2]??''}`;
 }
 export function SourceLinks({uses}:{uses:readonly SourceUse[]}) {
-  const records=sourceRecords(uses);if(records.length===0)return null;
+  return <RecordLinks records={sourceRecords(uses)} />;
+}
+export function RecordLinks({ records }: { records: readonly SourceRecord[] }) {
+  if (records.length === 0) return null;
   const citations=[...new Set(records.flatMap((record)=>record.entries.flatMap((entry)=>entry.sources.filter((s)=>s.key===record.key).map((s)=>s.citation))))];
   const kinds=[...new Set(records.flatMap((record)=>record.entries.length===0&&record.kind!==null?[record.kind]:[]))];
   return <span className="place-source-links">{citations.map((citation)=><button className="link" type="button" key={citation} onClick={openSources}>{shortCitation(citation)}</button>)}{kinds.map((kind)=><span key={kind}>{W.kinds[kind]}</span>)}</span>;
