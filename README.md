@@ -6,29 +6,19 @@
 
 <p align="center"><a href="https://youtu.be/yQ46uTyfzfo">▶ Watch the demo on YouTube</a></p>
 
-> **Please read this bit first.** Spine Workbench shows previews with error bands. It does not predict any patient's outcome. It is not a medical device and is not validated for clinical use. It is a project for learning and research, and a surgeon decides.
+> **Please read this bit first.** Spine Workbench shows previews with error bands. It does not predict any patient's outcome. It is not a medical device and is not validated for clinical use. A surgeon decides.
 
-## The problem, in plain words
+## The problem
 
-Scoliosis is a spine that curves sideways and twists at the same time. When a child's curve gets big enough, surgeons straighten it by putting screws into the vertebrae (the bones of the spine) and joining them with two metal rods.
+Scoliosis is a spine that curves sideways and twists at the same time. When a child's curve gets big enough, surgeons straighten it with screws in the vertebrae and two metal rods. Someone has to decide where the rods start and stop, where each screw goes and how the rods bend. Most of that is worked out on flat X-rays, and that is hard.
 
-Before that operation, somebody has to work out three things:
-
-- which vertebrae the rods should start and stop at,
-- where each screw goes and how big it should be,
-- how the rods should bend.
-
-Most of that thinking is done on flat X-rays. Here is why that is hard.
-
-**A flat picture hides a 3D shape.** In a study of 120 teenagers, the rounding of the upper back measured 18° on the ordinary side X-ray. Measured in true 3D, it was 6°. The twist in the spine fools the flat picture ([Newton and others, 2015](https://pubmed.ncbi.nlm.nih.gov/26491134/)).
-
-**Measuring by hand wobbles.** When five people measured the same X-rays twice, a curve had to change by about 10° before anyone could be 95% sure the change was real and not just the measuring ([Carman and others, 1990](https://pubmed.ncbi.nlm.nih.gov/2312528/)).
-
-**Surgeons looking at the same X-rays choose differently.** Thirty-two experienced surgeons from 15 countries were each asked to plan the same 12 cases. Where the rods should start differed by up to 10 vertebrae on one kind of curve, and where they should stop differed by up to 5 ([Wilke and others, 2024](https://europepmc.org/article/PMC/PMC11022599)). An older study with six surgeons and five patients found the same kind of spread ([Aubin and others, 2007](https://pubmed.ncbi.nlm.nih.gov/16477449/)).
-
-**Even careful computer models miss by a few degrees.** A research simulator, checked against 10 real operations, came out 3.5° to 4.7° away from the real result on average ([Aubin and others, 2008](https://pubmed.ncbi.nlm.nih.gov/18794755/)). So a tool that prints one confident number is saying more than anyone knows.
-
-And surgeons have said they want help. In a 2025 survey of AO Spine members, with 399 replies, "prediction algorithms" were a top research priority for 69%, and fitting new tools into the working day was one of the main things in the way ([Morawska and others, 2026](https://pubmed.ncbi.nlm.nih.gov/42664305/)).
+| The number | What it means | From |
+|---|---|---|
+| **18° or 6°?** | The rounding of the upper back in 120 teenagers read 18° on the side X-ray and 6° in true 3D. The twist fools the flat picture. | [Newton 2015](https://pubmed.ncbi.nlm.nih.gov/26491134/) |
+| **10°** | How far a curve must change before anyone is 95% sure it is real and not just the measuring. | [Carman 1990](https://pubmed.ncbi.nlm.nih.gov/2312528/) |
+| **10 vertebrae** | How far apart 32 surgeons from 15 countries chose to start the rods on one kind of curve. Where to stop differed by up to 5. | [Wilke 2024](https://europepmc.org/article/PMC/PMC11022599), and earlier [Aubin 2007](https://pubmed.ncbi.nlm.nih.gov/16477449/) |
+| **3.5° to 4.7°** | How far a careful research simulator landed from 10 real operations, on average. | [Aubin 2008](https://pubmed.ncbi.nlm.nih.gov/18794755/) |
+| **69%** | Of 399 AO Spine members, the share who put "prediction algorithms" among their top research priorities. | [Morawska 2026](https://pubmed.ncbi.nlm.nih.gov/42664305/) |
 
 So I asked a simple question. Could a free tool, in a browser tab, turn ordinary X-rays into a 3D spine, say plainly how sure it is, and show where every number came from?
 
@@ -49,70 +39,102 @@ flowchart LR
 
 | Step | What happens |
 |---|---|
-| **1. Films** | Drop in up to four X-rays of one child: standing from the front, standing from the side, bending left and bending right. It reads PNG, JPEG and hospital DICOM files. The front film on its own is enough to carry on. |
-| **2. Find** | Press one button and watch. The app sweeps down each film, draws an outline round every vertebra and names it, from T1 at the top to L5 at the bottom. Anything it is unsure about gets an amber "needs a look". |
-| **3. 3D** | All the outlines are fitted at once into a single 3D spine made of real bone shapes. Turn it, look at it from three sides, and read the measurements: the angle of each curve, the rounding of the upper back, the arch of the lower back and the twist at the peak of the curve. Each one comes with its band, like `40° ± 4°`. |
-| **4. Place** | The app draws a first placement on that spine: where the rods start and stop, the screws and hooks, a size for each screw, and two rods. Change anything by hand, with undo. Then put it under load and step through five stops: Before, Rods in, Standing, Bending forward and A year of walking. |
-
-You can save a case as one file and open it again later.
+| **1. Films** | Drop in up to four X-rays of one child: front, side, bending left and bending right. PNG, JPEG or hospital DICOM. The front film alone is enough to carry on. |
+| **2. Find** | Press one button. The app outlines every vertebra and names it, from T1 down to L5. Anything it is unsure about gets an amber "needs a look". |
+| **3. 3D** | The outlines are fitted into one 3D spine made of real bone shapes. Turn it and read the measurements, each with its band, like `40° ± 4°`. |
+| **4. Place** | A first placement of screws, hooks and two rods, which you can change by hand. Then put it under load: Before, Rods in, Standing, Bending forward, A year of walking. |
 
 Three things I would not bend on:
 
-- **Your films stay with you.** There is no server behind it, no upload and no account. Once the page has loaded, the app never reaches outside itself. A browser rule blocks it, a code rule bans it, and a test fails if a single request leaves the machine.
-- **It says how sure it is.** Measurements carry a band. Shaky outlines are flagged for a person to check. When the films cannot answer a question, the app says it cannot tell. With only a front film, it says the depth and side curve are typical values, not measured ones.
-- **Every number has a home.** Screw sizes, rod choices and loads come from published tables, and the app shows the source beside the part. The full reading list is [further down](#where-everything-comes-from).
+- **Your films stay with you.** No server, no upload, no account. A browser rule blocks it, a code rule bans it, and a test fails if a single request leaves the machine.
+- **It says how sure it is.** Measurements carry a band, shaky outlines are flagged, and when the films cannot answer a question the app says so.
+- **Every number has a home.** Screw sizes, rods and loads come from published tables, and the app shows the source beside the part.
 
-### How Place makes up its mind
+Nobody knows a spine exactly from an X-ray, so Place does not pretend to. It makes 32 slightly different versions of the same spine, each a fair reading of the films. A dozen published rules vote on where the rods start and stop, and the load step runs across the same 32. What comes out is a range and a count, never a single promise.
 
-Nobody knows a spine exactly from an X-ray. So the app does not pretend to. It makes 32 slightly different versions of the same spine, each one a fair reading of the films, and asks the same questions of all of them.
+## The models
 
-For where the rods should start and stop, it runs a dozen published rules on every version and counts how often each rule gives each answer. When the rules disagree, the disagreement stays on screen. When a rule cannot be read from these films, the app says so and that rule gets no vote.
+Everything hangs on step 2. If the vertebrae are found in the wrong places, the 3D spine is wrong too. My first finder was built by hand, with no training, and on real films it found a bit over half of them.
 
-The load step works the same way. It seats the rods, locks the screws, lets go, and then adds everyday loads, across those same versions. What comes out is a range and a count, never a single promise, and never a forecast of how long anything will last.
+### First I asked for data
 
-## How well does the finder do?
+To train anything I needed labelled films, and I could not find an open set of real front and side pairs from children with scoliosis. One research group had used 380 such pairs in a published study. On 9 November 2026 I wrote to ask whether I could use them, and in a second message, for their trained weights.
 
-Everything hangs on step 2. If the vertebrae are found in the wrong places, the 3D spine is wrong too.
+- **The films:** no answer has come.
+- **The weights:** a kind reply came nine days later. The server was gone, and they offered to rebuild the weights in a few weeks. By then I had trained and tested my own.
 
-My first finder was built by hand, with no training at all. On real films it found a bit over half the vertebrae. So I trained a small network, then wrote it out by hand in Rust so it runs inside the engine with nothing extra to download.
+What I could get was front films only: the 609 labelled films of [SpineWeb Dataset 16](#the-x-rays-the-finder-learned-from). That is why the trained finder reads front films, and side and bending films still go to the hand-built search.
 
-Here are both, on 112 test films from children whose films the network never saw in training. That is 1,904 labelled vertebrae.
+### Each attempt, on the same test
+
+The test is 112 films from children with no film in training: 1,904 labelled vertebrae.
 
 ```mermaid
+%%{init: {"xyChart": {"width": 580, "height": 380}, "themeVariables": {"xyChart": {"plotColorPalette": "#3b82f6"}}}}%%
 xychart-beta
-    title "Vertebrae found, out of 1,904"
-    x-axis ["Hand-built search", "Trained finder"]
+    title "Vertebrae found on the 112 test films, out of 1,904"
+    x-axis ["Hand-built search", "Main network", "Full pipeline"]
     y-axis "Vertebrae found" 0 --> 1904
-    bar [1067, 1768]
+    bar [1067, 1738, 1768]
 ```
 
-| On the 112 films | Trained finder | Hand-built search |
-|---|---:|---:|
-| vertebrae found | 1,768 of 1,904 (92.9%) | 1,067 of 1,904 (56.0%) |
-| outlines drawn on nothing | 136 | 950 |
-| films with all 17 found and in order | 44 of 112 | 0 of 112 |
-| how far a corner lands from its label, middle value, as a share of the vertebra's height | 0.12 | 0.26 |
+| Attempt | What it is | Found | Drawn on nothing | All 17 in order | Kept? |
+|---|---|---:|---:|---:|---|
+| **1. Hand-built search** | no training: edges and rules | 1,067 (56.0%) | 950 | 0 of 112 | for made-up, side and bending films |
+| **2. Main network** | one small network, taught on 433 films | 1,738 (91.3%) | 140 | 19 of 112 | as the first stage of 4 |
+| **3. Weight edits, round 1** | attempt 2 with 48 of its numbers changed directly, and no new training | 1,755 (92.2%) | 168 | not measured | no |
+| **4. Full pipeline** | attempt 2, then framing, a chain and a corner network | **1,768 (92.9%)** | **136** | **44 of 112** | **yes, this ships** |
+| **5. Weight edits, round 2** | 16 more edits, tried on top of attempt 4 | none beat it | | 43 at most | no |
 
-The test was run once. The code, settings and weights were frozen, and their fingerprints written down, before the test films were opened.
+No trained attempt had a setting chosen from the test films, and attempts 3, 4 and 5 were each frozen, with their fingerprints written down, before they were scored. All five were scored on the same 112 films, though, so a fresh set would be a harder test.
 
-Where it still trips up:
+Two other parts were tried and dropped along the way: a corner network of 621,368 weights, which a smaller one of 93,812 beat, and a small extra network for spotting the top and bottom vertebra.
 
-- **Names are estimates.** On about 40 of the 112 films the whole stack is named one level too high. The app says so on screen and asks you to check where T1 is.
-- **Hard films.** Braces, metalwork, soft or narrow films, and necks or hips in view all cause missed vertebrae and outlines on nothing.
-- **One hospital.** It was trained and tested on films from one hospital's collection. How it does elsewhere is not known.
+### What ships
 
-The whole story, with every figure and every limit, is in [`engine/trained-finder/README.md`](engine/trained-finder/README.md).
+```mermaid
+flowchart LR
+    A["<b>Main network</b><br/>2,625,987 weights<br/>finds each vertebra"] --> B["<b>Framing</b><br/>crops to the spine<br/>and reads again"]
+    B --> C["<b>Chain</b><br/>keeps up to 17 and<br/>names them T1 to L5"]
+    C --> D["<b>Corner network</b><br/>93,812 weights<br/>nudges each corner"]
+    %% Two empty boxes. They keep the last one clear of GitHub's zoom buttons.
+    D ~~~ gap1["&nbsp;"] ~~~ gap2["&nbsp;"]
+    classDef unseen fill:none,stroke:none
+    class gap1,gap2 unseen
+```
 
-### What it learned from
+About 2.7 million weights in all, 10.9 MB, written out by hand in Rust and compiled into the engine. No ready-made model was used as a starting point, there is no machine-learning library, and nothing is downloaded.
 
-The network learned from the labelled front films of SpineWeb Dataset 16, as released for the [AASCE 2019 challenge](https://aasce19.grand-challenge.org/). No ready-made model was used as a starting point. The films are not in this repository. The training code is, in [`finder-training/`](finder-training/README.md).
+Framing is there because of full-length films. On 62 uncropped films, with 1,054 labelled vertebrae, the main network alone did worse than the hand-built search. These 62 are the ones whose labels could be placed with confidence, so likely the easier ones.
+
+| On 62 full-length films | Found, of 1,054 |
+|---|---:|
+| Hand-built search | 766 |
+| Main network alone | 726 |
+| Main network with framing | 935 |
+| Full pipeline | 953 |
+
+A second network reads the lower back, L1 to L5, on side films. Its weights stay on my machine and are not in this repository, so the public build has no trained side finder.
+
+### How the main network learned
+
+It made 120 passes over 433 films, in about an hour and a half on a laptop. Every five passes it was checked on 48 films it was not learning from. Pass 90 scored highest, so that is the one kept.
+
+```mermaid
+%%{init: {"xyChart": {"width": 580, "height": 380}, "themeVariables": {"xyChart": {"plotColorPalette": "#3b82f6"}}}}%%
+xychart-beta
+    title "Vertebrae found on the 48 held-back films, out of 816"
+    x-axis "Passes over the training films" 5 --> 120
+    y-axis "Vertebrae found" 600 --> 816
+    line [616, 626, 733, 752, 759, 759, 758, 759, 772, 759, 790, 783, 783, 792, 773, 775, 778, 787, 779, 781, 784, 786, 784, 785]
+```
 
 ```mermaid
 flowchart TD
     D["SpineWeb Dataset 16<br/>609 labelled front films"] --> T["481 training films"]
-    D --> X["128 test films<br/>kept shut until everything was frozen"]
+    D --> X["128 test films"]
     T --> M["433 teach the main network"]
-    T --> H["48 held back to choose the<br/>checkpoint and the score threshold"]
+    T --> H["48 held back to choose the<br/>pass and the score threshold"]
     X --> S["112 scored<br/>children with no film in training"]
     X --> O["16 left out of the figures<br/>the child also has a film in training"]
     %% Two empty boxes. They keep the last one clear of GitHub's zoom buttons.
@@ -121,6 +143,8 @@ flowchart TD
     classDef unseen fill:none,stroke:none
     class gap1,gap2 unseen
 ```
+
+The code that did the training is in [`finder-training/`](finder-training/README.md). The films are not in this repository. Every figure, and every limit, is in [`engine/trained-finder/README.md`](engine/trained-finder/README.md).
 
 ## How it is built
 
@@ -138,54 +162,25 @@ flowchart TB
 ```
 
 - **Rust does the computing.** It is compiled to WebAssembly and runs in background workers, so the page never freezes while it thinks.
+- **The same Rust runs from the command line.** Every calculation is first tested on made-up spines whose true shape is already known.
 - **TypeScript and React do everything you see and click.** [three.js](https://threejs.org/) draws the 3D spine.
-- **The same Rust also runs from the command line.** That lets every calculation be tested on made-up spines first. The engine can paint a fake X-ray of a spine whose true shape it already knows, then check that it gets that shape back.
-- **The trained finder is plain Rust too.** Its weights, about 2.7 million numbers, are compiled into the engine. There is no machine-learning library and nothing is fetched.
-- **The bones are real shapes.** They come from [BodyParts3D](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/desc.html), an open anatomy set. Each bone is shaped to its fitted vertebra. They are one adult's bones, never the patient's own.
 
-## Run it
-
-You need [rustup](https://rustup.rs), Node 22.13 or later and pnpm 9.12 or later. Then, from the repository root:
-
-```sh
-cargo install wasm-bindgen-cli --version 0.2.130 --locked
-pnpm install
-pnpm dev
-```
-
-The first command installs the tool that turns the Rust engine into a module the browser can load. Its version must match the `wasm-bindgen` crate, and a bare version installs exactly that one. The pinned Rust toolchain installs itself the first time cargo runs. `pnpm dev` builds the engine and serves the app at http://localhost:5173.
-
-One thing to know: in development the app starts with a stand-in engine and a made-up sample case, so the screens can be looked at quickly. To read your own films, open http://localhost:5173/?engine=real. A production build always uses the real engine.
-
-The browser tests need Playwright's Chromium, installed once:
-
-```sh
-pnpm --filter ./proving-ground exec playwright install chromium
-```
-
-Other commands:
-
-| Command | Does |
-|---|---|
-| `pnpm build` | the production app in `app/dist/` |
-| `pnpm verify` | the checks CI runs: types and lints, unit tests, then browser tests on the production build, in Chromium only (CI adds WebKit) |
-| `cargo spine <command>` | the same engine on the command line |
-
-The production build is a static site. Serve it with the `Content-Security-Policy` header set to `CONTENT_POLICY_HEADER` from `app/build-plugins/content-policy.ts` on every file, as `pnpm --filter ./app preview` does: the app's workers take their policy from that header.
-
-## What it cannot do
+## Limitations
 
 - **It is not a medical device** and is not validated for clinical use. It shows previews with error bands, not predictions.
+- **Level names are estimates.** On about 40 of the 112 test films the whole stack is named one level too high. The app says so and asks you to check where T1 is.
+- **Hard films.** Braces, metalwork, soft or narrow films, and necks or hips in view cause missed vertebrae and outlines on nothing.
+- **One hospital.** The finder was trained and tested on films from one hospital's collection. How it does elsewhere is not known.
 - **One front film only goes so far.** Depth, the side curve and twist are then typical values from published groups of people, not measurements of this child.
-- **Sizes come from tables.** A screw size in Place describes a population of children in a published study. It is not read from this child's bones.
-- **Loads are estimates in a simple model.** The load step models no muscles, and its absolute forces rest on assumptions. Read the ranges and counts, not single figures.
+- **Sizes come from tables.** A screw size in Place describes children in a published study. It is not read from this child's bones.
+- **Loads are estimates in a simple model.** The load step models no muscles. Read the ranges and counts, not single figures.
 - **The bones are borrowed.** The 3D spine is drawn with one adult's bone shapes, fitted to the outlines. It is not a scan of the patient.
 - **You cannot yet fix an outline by hand.** The maths for the correcting tools is in the engine. The screen for them is not built.
 - **A placement is not saved with the case.** Films, outlines and names are.
 
 ## Where everything comes from
 
-I read a lot for this, and I wanted all of it to be checkable. Each source below is linked. Inside the repository, every number also records which paper it came from, where in the paper, and how much of the paper was read (the full text, or only the summary).
+I read a lot for this, and I wanted all of it to be checkable. Each source below is linked. Inside the repository, every number also records which paper it came from, where in the paper, and how much of the paper was read.
 
 ### The X-rays the finder learned from
 
@@ -200,7 +195,10 @@ I read a lot for this, and I wanted all of it to be checkable. Each source below
 
 ### The typical spine
 
-A front X-ray cannot show how far each vertebra leans forward, how deep it is, or how much it is twisted. For those the app falls back on typical values, and says so. They come from these, described in [`bone-prep/typical-spine.md`](bone-prep/typical-spine.md):
+A front X-ray cannot show how far each vertebra leans forward, how deep it is, or how much it is twisted. For those the app falls back on typical values, and says so. They are described in [`bone-prep/typical-spine.md`](bone-prep/typical-spine.md).
+
+<details>
+<summary><b>The seven papers they come from</b></summary>
 
 | Source | What it gave |
 |---|---|
@@ -211,6 +209,8 @@ A front X-ray cannot show how far each vertebra leans forward, how deep it is, o
 | József and others (2022). [Maximal axial vertebral rotation in adolescent idiopathic scoliosis: is the apical vertebra the most rotated?](https://doi.org/10.1177/2192568220948830) *Global Spine J*. | the typical twist at the peak of a curve, by curve size |
 | Pan and others (2021). [Morphologic analysis of Chinese lumbar endplate by three-dimensional computed tomography reconstructions for helping design lumbar disc prosthesis](https://doi.org/10.1097/MD.0000000000024583). *Medicine (Baltimore)*. | how deep a vertebra is compared with how wide it is |
 | Busscher and others (2010). [Comparative anatomical dimensions of the complete human and porcine spine](https://doi.org/10.1007/s00586-010-1326-9). *Eur Spine J*. | how much the height of a vertebra varies from person to person |
+
+</details>
 
 ### Measuring a curve
 
@@ -417,11 +417,12 @@ The repository keeps much more about each of these: who was studied, how many, w
 | If you want | Open |
 |---|---|
 | where any piece of code lives | [`MAP.md`](MAP.md) |
-| how to work on it | [`CONTRIBUTING.md`](CONTRIBUTING.md) |
+| how to set it up, run it and work on it | [`CONTRIBUTING.md`](CONTRIBUTING.md) |
 | how it looks, moves and speaks | [`DESIGN.md`](DESIGN.md) |
 | the rules, and why they were chosen | [`docs/`](docs/README.md) |
 | the engine, piece by piece | [`engine/README.md`](engine/README.md) |
 | the screens | [`app/README.md`](app/README.md) |
+| the code that trained the finder | [`finder-training/README.md`](finder-training/README.md) |
 | how methods are scored against each other | [`proving-ground/README.md`](proving-ground/README.md) |
 
 ## Licence
