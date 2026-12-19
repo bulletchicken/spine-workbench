@@ -12,6 +12,7 @@ built.
 | I want to change… | Open |
 |---|---|
 | what the project is and how to run it | `README.md` |
+| the README's pictures and the script that draws them | `docs/readme-pictures/` |
 | how we branch, commit and review | `CONTRIBUTING.md` |
 | the licence and third-party credits | `LICENSE`, `NOTICE` |
 | the licence text of each bundled typeface and bone model | `third-party-licences/` |

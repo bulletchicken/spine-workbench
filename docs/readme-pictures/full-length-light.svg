@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 186" role="img" aria-labelledby="full-length-light-title full-length-light-desc">
+<title id="full-length-light-title">On 62 full-length films: vertebrae found, of 1,054</title>
+<desc id="full-length-light-desc">On 62 full-length films: vertebrae found, of 1,054. Hand-built search: 766. Main network alone: 726. Main network with framing: 935. Full pipeline: 953.</desc>
+<style>.s{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.m{font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace}</style>
+<text class="s" x="0" y="18" font-size="16" font-weight="600" fill="#1f2328">On 62 full-length films: vertebrae found, of 1,054</text>
+<rect class="card" x="0.5" y="34.5" width="839" height="149" rx="14" fill="#f7f8fa" stroke="#e1e5ea"/>
+<text class="s" x="20" y="69" font-size="14" fill="#1f2328">Hand-built search</text>
+<path d="M232 56H750A4 4 0 0 1 754 60V68A4 4 0 0 1 750 72H232Z" fill="#e9ecf0"/>
+<path d="M232 56H607.37A4 4 0 0 1 611.37 60V68A4 4 0 0 1 607.37 72H232Z" fill="#6e7781"/>
+<text class="m" x="820" y="69" font-size="14" text-anchor="end" fill="#1f2328">766</text>
+<text class="s" x="20" y="99" font-size="14" fill="#1f2328">Main network alone</text>
+<path d="M232 86H750A4 4 0 0 1 754 90V98A4 4 0 0 1 750 102H232Z" fill="#e9ecf0"/>
+<path d="M232 86H587.56A4 4 0 0 1 591.56 90V98A4 4 0 0 1 587.56 102H232Z" fill="#0a7cff"/>
+<text class="m" x="820" y="99" font-size="14" text-anchor="end" fill="#1f2328">726</text>
+<text class="s" x="20" y="129" font-size="14" fill="#1f2328">Main network with framing</text>
+<path d="M232 116H750A4 4 0 0 1 754 120V128A4 4 0 0 1 750 132H232Z" fill="#e9ecf0"/>
+<path d="M232 116H691.06A4 4 0 0 1 695.06 120V128A4 4 0 0 1 691.06 132H232Z" fill="#eb6834"/>
+<text class="m" x="820" y="129" font-size="14" text-anchor="end" fill="#1f2328">935</text>
+<text class="s" x="20" y="159" font-size="14" fill="#1f2328">Full pipeline</text>
+<path d="M232 146H750A4 4 0 0 1 754 150V158A4 4 0 0 1 750 162H232Z" fill="#e9ecf0"/>
+<path d="M232 146H699.98A4 4 0 0 1 703.98 150V158A4 4 0 0 1 699.98 162H232Z" fill="#ff3d8f"/>
+<text class="m" x="820" y="159" font-size="14" font-weight="600" text-anchor="end" fill="#1f2328">953</text>
+</svg>

@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 190" role="img" aria-labelledby="problem-light-title problem-light-desc">
+<title id="problem-light-title">The problem, in five numbers</title>
+<desc id="problem-light-desc">18° → 6°: the same upper back, on the side X-ray and in true 3D. 10°: how far a curve must change to be 95% sure it is real. 10 vertebrae: how far apart 32 surgeons chose to start the rods. 3.5°–4.7°: how far a research simulator landed from 10 real operations. 69%: of 399 AO Spine members want &quot;prediction algorithms&quot; studied.</desc>
+<style>.s{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.m{font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace}</style>
+<rect class="card" x="0.5" y="1.5" width="159" height="187" rx="14" fill="#f7f8fa" stroke="#e1e5ea"/>
+<line x1="30" y1="44" x2="130" y2="44" stroke="#59636e" stroke-width="1.5" stroke-linecap="round"/>
+<line x1="30" y1="44" x2="125.11" y2="13.1" stroke="#59636e" stroke-width="1.5" stroke-linecap="round" opacity="0.42"/>
+<path d="M88 44A58 58 0 0 0 85.16 26.08" fill="none" stroke="#59636e" stroke-width="1.5" opacity="0.42"/>
+<line x1="30" y1="44" x2="129.45" y2="33.55" stroke="#0a7cff" stroke-width="1.5" stroke-linecap="round"/>
+<path d="M112 44A82 82 0 0 0 111.55 35.43" fill="none" stroke="#0a7cff" stroke-width="1.5"/>
+<text class="m" x="80" y="92" font-size="26" font-weight="600" text-anchor="middle" fill="#1f2328">18° → 6°</text>
+<text class="s" x="80" y="118" font-size="13" text-anchor="middle" fill="#59636e">the same upper back,</text>
+<text class="s" x="80" y="135" font-size="13" text-anchor="middle" fill="#59636e">on the side X-ray</text>
+<text class="s" x="80" y="152" font-size="13" text-anchor="middle" fill="#59636e">and in true 3D</text>
+<rect class="card" x="170.5" y="1.5" width="159" height="187" rx="14" fill="#f7f8fa" stroke="#e1e5ea"/>
+<line x1="200" y1="44" x2="300" y2="44" stroke="#59636e" stroke-width="1.5" stroke-linecap="round"/>
+<path d="M200 44L300 44L298.48 26.64Z" fill="#0a7cff" fill-opacity="0.14"/>
+<line x1="200" y1="44" x2="298.48" y2="26.64" stroke="#0a7cff" stroke-width="1.5" stroke-linecap="round"/>
+<path d="M270 44A70 70 0 0 0 268.94 31.84" fill="none" stroke="#0a7cff" stroke-width="1.5"/>
+<text class="m" x="250" y="92" font-size="26" font-weight="600" text-anchor="middle" fill="#1f2328">10°</text>
+<text class="s" x="250" y="118" font-size="13" text-anchor="middle" fill="#59636e">how far a curve</text>
+<text class="s" x="250" y="135" font-size="13" text-anchor="middle" fill="#59636e">must change to be</text>
+<text class="s" x="250" y="152" font-size="13" text-anchor="middle" fill="#59636e">95% sure it is real</text>
+<rect class="card" x="340.5" y="1.5" width="159" height="187" rx="14" fill="#f7f8fa" stroke="#e1e5ea"/>
+<rect x="361.5" y="30" width="5" height="11" rx="1.5" fill="#59636e" fill-opacity="0.28"/>
+<rect x="368.5" y="30" width="5" height="11" rx="1.5" fill="#59636e" fill-opacity="0.28"/>
+<rect x="375.5" y="30" width="5" height="11" rx="1.5" fill="#59636e" fill-opacity="0.28"/>
+<rect x="382.5" y="30" width="5" height="11" rx="1.5" fill="#0a7cff" fill-opacity="0.85"/>
+<rect x="389.5" y="30" width="5" height="11" rx="1.5" fill="#0a7cff" fill-opacity="0.85"/>
+<rect x="396.5" y="30" width="5" height="11" rx="1.5" fill="#0a7cff" fill-opacity="0.85"/>
+<rect x="403.5" y="30" width="5" height="11" rx="1.5" fill="#0a7cff" fill-opacity="0.85"/>
+<rect x="410.5" y="30" width="5" height="11" rx="1.5" fill="#0a7cff" fill-opacity="0.85"/>
+<rect x="417.5" y="30" width="5" height="11" rx="1.5" fill="#0a7cff" fill-opacity="0.85"/>
+<rect x="424.5" y="30" width="5" height="11" rx="1.5" fill="#0a7cff" fill-opacity="0.85"/>
+<rect x="431.5" y="30" width="5" height="11" rx="1.5" fill="#0a7cff" fill-opacity="0.85"/>
+<rect x="438.5" y="30" width="5" height="11" rx="1.5" fill="#0a7cff" fill-opacity="0.85"/>
+<rect x="445.5" y="30" width="5" height="11" rx="1.5" fill="#0a7cff" fill-opacity="0.85"/>
+<rect x="452.5" y="30" width="5" height="11" rx="1.5" fill="#59636e" fill-opacity="0.28"/>
+<rect x="459.5" y="30" width="5" height="11" rx="1.5" fill="#59636e" fill-opacity="0.28"/>
+<rect x="466.5" y="30" width="5" height="11" rx="1.5" fill="#59636e" fill-opacity="0.28"/>
+<rect x="473.5" y="30" width="5" height="11" rx="1.5" fill="#59636e" fill-opacity="0.28"/>
+<path d="M382.5 26V21H450.5V26" fill="none" stroke="#0a7cff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text class="m" x="363.6" y="92" font-size="26" font-weight="600" fill="#1f2328">10</text>
+<text class="s" x="400.8" y="92" font-size="15" font-weight="600" fill="#1f2328">vertebrae</text>
+<text class="s" x="420" y="118" font-size="13" text-anchor="middle" fill="#59636e">how far apart</text>
+<text class="s" x="420" y="135" font-size="13" text-anchor="middle" fill="#59636e">32 surgeons chose</text>
+<text class="s" x="420" y="152" font-size="13" text-anchor="middle" fill="#59636e">to start the rods</text>
+<rect class="card" x="510.5" y="1.5" width="159" height="187" rx="14" fill="#f7f8fa" stroke="#e1e5ea"/>
+<line x1="540" y1="44" x2="640" y2="44" stroke="#59636e" stroke-width="1.5" stroke-linecap="round"/>
+<path d="M540 44L639.81 37.9L639.66 35.81Z" fill="#0a7cff" fill-opacity="0.3"/>
+<line x1="540" y1="44" x2="639.81" y2="37.9" stroke="#0a7cff" stroke-width="1" stroke-linecap="round"/>
+<line x1="540" y1="44" x2="639.66" y2="35.81" stroke="#0a7cff" stroke-width="1" stroke-linecap="round"/>
+<text class="m" x="590" y="92" font-size="26" font-weight="600" text-anchor="middle" fill="#1f2328">3.5°–4.7°</text>
+<text class="s" x="590" y="118" font-size="13" text-anchor="middle" fill="#59636e">how far a research</text>
+<text class="s" x="590" y="135" font-size="13" text-anchor="middle" fill="#59636e">simulator landed from</text>
+<text class="s" x="590" y="152" font-size="13" text-anchor="middle" fill="#59636e">10 real operations</text>
+<rect class="card" x="680.5" y="1.5" width="159" height="187" rx="14" fill="#f7f8fa" stroke="#e1e5ea"/>
+<rect x="708" y="32" width="104" height="8" rx="4" fill="#0a7cff" fill-opacity="0.16"/>
+<rect x="708" y="32" width="71.76" height="8" rx="4" fill="#0a7cff"/>
+<text class="m" x="760" y="92" font-size="26" font-weight="600" text-anchor="middle" fill="#1f2328">69%</text>
+<text class="s" x="760" y="118" font-size="13" text-anchor="middle" fill="#59636e">of 399 AO Spine</text>
+<text class="s" x="760" y="135" font-size="13" text-anchor="middle" fill="#59636e">members want</text>
+<text class="s" x="760" y="152" font-size="13" text-anchor="middle" fill="#59636e">&quot;prediction</text>
+<text class="s" x="760" y="169" font-size="13" text-anchor="middle" fill="#59636e">algorithms&quot; studied</text>
+</svg>

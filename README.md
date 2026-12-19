@@ -12,6 +12,16 @@
 
 Scoliosis is a spine that curves sideways and twists at the same time. When a child's curve gets big enough, surgeons straighten it with screws in the vertebrae and two metal rods. Someone has to decide where the rods start and stop, where each screw goes and how the rods bend. Most of that is worked out on flat X-rays, and that is hard.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme-pictures/problem-dark.svg">
+  <img src="docs/readme-pictures/problem-light.svg" width="100%" alt="Five numbers. 18° on the side X-ray against 6° in true 3D, for the same upper back. 10° before a change in a curve is 95% sure to be real. 10 vertebrae between where 32 surgeons chose to start the rods. 3.5° to 4.7° between a research simulator and 10 real operations. 69% of 399 AO Spine members want prediction algorithms studied.">
+</picture>
+
+Where each comes from: [Newton 2015](https://pubmed.ncbi.nlm.nih.gov/26491134/), [Carman 1990](https://pubmed.ncbi.nlm.nih.gov/2312528/), [Wilke 2024](https://europepmc.org/article/PMC/PMC11022599) and before it [Aubin 2007](https://pubmed.ncbi.nlm.nih.gov/16477449/), [Aubin 2008](https://pubmed.ncbi.nlm.nih.gov/18794755/), [Morawska 2026](https://pubmed.ncbi.nlm.nih.gov/42664305/).
+
+<details>
+<summary><b>The five numbers in words</b></summary>
+
 | The number | What it means | From |
 |---|---|---|
 | **18° or 6°?** | The rounding of the upper back in 120 teenagers read 18° on the side X-ray and 6° in true 3D. The twist fools the flat picture. | [Newton 2015](https://pubmed.ncbi.nlm.nih.gov/26491134/) |
@@ -20,22 +30,18 @@ Scoliosis is a spine that curves sideways and twists at the same time. When a ch
 | **3.5° to 4.7°** | How far a careful research simulator landed from 10 real operations, on average. | [Aubin 2008](https://pubmed.ncbi.nlm.nih.gov/18794755/) |
 | **69%** | Of 399 AO Spine members, the share who put "prediction algorithms" among their top research priorities. | [Morawska 2026](https://pubmed.ncbi.nlm.nih.gov/42664305/) |
 
+</details>
+
 So I asked a simple question. Could a free tool, in a browser tab, turn ordinary X-rays into a 3D spine, say plainly how sure it is, and show where every number came from?
 
 ## What I built
 
 A browser app with four steps. You can stop after any of them.
 
-```mermaid
-flowchart LR
-    A["<b>1 · Films</b><br/>drop in up to four X-rays"] --> B["<b>2 · Find</b><br/>every vertebra outlined and named"]
-    B --> C["<b>3 · 3D</b><br/>one fitted spine, with measurements"]
-    C --> D["<b>4 · Place</b><br/>screws and rods, then tried under load"]
-    %% Two empty boxes. They keep the last step clear of GitHub's zoom buttons.
-    D ~~~ gap1["&nbsp;"] ~~~ gap2["&nbsp;"]
-    classDef unseen fill:none,stroke:none
-    class gap1,gap2 unseen
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme-pictures/steps-dark.svg">
+  <img src="docs/readme-pictures/steps-light.svg" width="100%" alt="The four steps. 1, Films: drop in up to four X-rays. 2, Find: every vertebra outlined and named. 3, 3D: one fitted spine, with measurements. 4, Place: screws and rods, then tried under load.">
+</picture>
 
 | Step | What happens |
 |---|---|
@@ -69,14 +75,10 @@ What I could get was front films only: the 609 labelled films of [SpineWeb Datas
 
 The test is 112 films from children with no film in training: 1,904 labelled vertebrae.
 
-```mermaid
-%%{init: {"xyChart": {"width": 580, "height": 380}, "themeVariables": {"xyChart": {"plotColorPalette": "#3b82f6"}}}}%%
-xychart-beta
-    title "Vertebrae found on the 112 test films, out of 1,904"
-    x-axis ["Hand-built search", "Main network", "Full pipeline"]
-    y-axis "Vertebrae found" 0 --> 1904
-    bar [1067, 1738, 1768]
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme-pictures/attempts-dark.svg">
+  <img src="docs/readme-pictures/attempts-light.svg" width="100%" alt="On the 112 test films, the hand-built search found 1,067 of 1,904 vertebrae, the main network 1,738 and the full pipeline 1,768. Outlines drawn on nothing: 950, 140 and 136. Films with all 17 in order: 0, 19 and 44 of 112.">
+</picture>
 
 | Attempt | What it is | Found | Drawn on nothing | All 17 in order | Kept? |
 |---|---|---:|---:|---:|---|
@@ -92,27 +94,19 @@ Two other parts were tried and dropped along the way: a corner network of 621,36
 
 ### What ships
 
-```mermaid
-flowchart LR
-    A["<b>Main network</b><br/>2,625,987 weights<br/>finds each vertebra"] --> B["<b>Framing</b><br/>crops to the spine<br/>and reads again"]
-    B --> C["<b>Chain</b><br/>keeps up to 17 and<br/>names them T1 to L5"]
-    C --> D["<b>Corner network</b><br/>93,812 weights<br/>nudges each corner"]
-    %% Two empty boxes. They keep the last one clear of GitHub's zoom buttons.
-    D ~~~ gap1["&nbsp;"] ~~~ gap2["&nbsp;"]
-    classDef unseen fill:none,stroke:none
-    class gap1,gap2 unseen
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme-pictures/pipeline-dark.svg">
+  <img src="docs/readme-pictures/pipeline-light.svg" width="100%" alt="What ships. The main network, 2,625,987 weights, finds each vertebra. Framing crops to the spine and reads again. The chain keeps up to 17 and names them T1 to L5. The corner network, 93,812 weights, nudges each corner.">
+</picture>
 
 About 2.7 million weights in all, 10.9 MB, written out by hand in Rust and compiled into the engine. No ready-made model was used as a starting point, there is no machine-learning library, and nothing is downloaded.
 
 Framing is there because of full-length films. On 62 uncropped films, with 1,054 labelled vertebrae, the main network alone did worse than the hand-built search. These 62 are the ones whose labels could be placed with confidence, so likely the easier ones.
 
-| On 62 full-length films | Found, of 1,054 |
-|---|---:|
-| Hand-built search | 766 |
-| Main network alone | 726 |
-| Main network with framing | 935 |
-| Full pipeline | 953 |
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme-pictures/full-length-dark.svg">
+  <img src="docs/readme-pictures/full-length-light.svg" width="100%" alt="On 62 full-length films, vertebrae found of 1,054: hand-built search 766, main network alone 726, main network with framing 935, full pipeline 953.">
+</picture>
 
 A second network reads the lower back, L1 to L5, on side films. Its weights stay on my machine and are not in this repository, so the public build has no trained side finder.
 
@@ -120,46 +114,24 @@ A second network reads the lower back, L1 to L5, on side films. Its weights stay
 
 It made 120 passes over 433 films, in about an hour and a half on a laptop. Every five passes it was checked on 48 films it was not learning from. Pass 90 scored highest, so that is the one kept.
 
-```mermaid
-%%{init: {"xyChart": {"width": 580, "height": 380}, "themeVariables": {"xyChart": {"plotColorPalette": "#3b82f6"}}}}%%
-xychart-beta
-    title "Vertebrae found on the 48 held-back films, out of 816"
-    x-axis "Passes over the training films" 5 --> 120
-    y-axis "Vertebrae found" 600 --> 816
-    line [616, 626, 733, 752, 759, 759, 758, 759, 772, 759, 790, 783, 783, 792, 773, 775, 778, 787, 779, 781, 784, 786, 784, 785]
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme-pictures/learning-dark.svg">
+  <img src="docs/readme-pictures/learning-light.svg" width="100%" alt="Vertebrae found on the 48 held-back films, of 816, checked every five passes: 616 at pass 5, 733 by pass 15, and about 780 from pass 55 on. Pass 90, with 787, is the one kept.">
+</picture>
 
-```mermaid
-flowchart TD
-    D["SpineWeb Dataset 16<br/>609 labelled front films"] --> T["481 training films"]
-    D --> X["128 test films"]
-    T --> M["433 teach the main network"]
-    T --> H["48 held back to choose the<br/>pass and the score threshold"]
-    X --> S["112 scored<br/>children with no film in training"]
-    X --> O["16 left out of the figures<br/>the child also has a film in training"]
-    %% Two empty boxes. They keep the last one clear of GitHub's zoom buttons.
-    X ~~~ gap1["&nbsp;"]
-    X ~~~ gap2["&nbsp;"]
-    classDef unseen fill:none,stroke:none
-    class gap1,gap2 unseen
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme-pictures/films-split-dark.svg">
+  <img src="docs/readme-pictures/films-split-light.svg" width="100%" alt="The 609 labelled front films. 481 are training films: 433 teach the main network and 48 are held back to choose the pass and the threshold. 128 are test films: 112 are scored, and 16 are left out because the child also has a film in training.">
+</picture>
 
 The code that did the training is in [`finder-training/`](finder-training/README.md). The films are not in this repository. Every figure, and every limit, is in [`engine/trained-finder/README.md`](engine/trained-finder/README.md).
 
 ## How it is built
 
-```mermaid
-flowchart TB
-    subgraph tab["Inside your browser tab"]
-        direction LR
-        ui["What you see and click<br/>TypeScript, React, three.js"]
-        workers["Background workers"]
-        engine["The engine<br/>Rust, compiled to WebAssembly"]
-        ui <--> workers <--> engine
-    end
-    cli["The command line<br/>cargo spine"] --> native["The same Rust, run directly"]
-    native -. "same code, same answers" .- engine
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme-pictures/architecture-dark.svg">
+  <img src="docs/readme-pictures/architecture-light.svg" width="100%" alt="Inside your browser tab: what you see and click (TypeScript, React, three.js), background workers, and the engine (Rust, compiled to WebAssembly). The command line runs the same Rust directly: same code, same answers.">
+</picture>
 
 - **Rust does the computing.** It is compiled to WebAssembly and runs in background workers, so the page never freezes while it thinks.
 - **The same Rust runs from the command line.** Every calculation is first tested on made-up spines whose true shape is already known.
@@ -221,20 +193,10 @@ A front X-ray cannot show how far each vertebra leans forward, how deep it is, o
 
 This is the big pile: 106 published sources behind Place and the load step. Each is filed under the first job it does, and most do more than one.
 
-```mermaid
-pie showData
-    title What the reading was about
-    "Loads in everyday life" : 21
-    "Pedicle and screw sizes" : 18
-    "Curve names, rod start and stop" : 14
-    "How much a screw or hook holds" : 14
-    "How stiff a spine is" : 11
-    "Checks on a placement" : 9
-    "Rod metal, thickness and bend" : 8
-    "What rods are made of" : 5
-    "How many screws, and hooks" : 3
-    "Wear over many cycles" : 3
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme-pictures/sources-dark.svg">
+  <img src="docs/readme-pictures/sources-light.svg" width="100%" alt="What the 106 published sources were about: loads in everyday life 21, pedicle and screw sizes 18, curve names and rod start and stop 14, how much a screw or hook holds 14, how stiff a spine is 11, checks on a placement 9, rod metal, thickness and bend 8, what rods are made of 5, how many screws and hooks 3, wear over many cycles 3.">
+</picture>
 
 Open a heading to see its papers.
 

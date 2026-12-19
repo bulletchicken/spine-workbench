@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 318" role="img" aria-labelledby="learning-dark-title learning-dark-desc">
+<title id="learning-dark-title">The main network learning: vertebrae found on 48 held-back films, of 816</title>
+<desc id="learning-dark-desc">The main network learning: vertebrae found on 48 held-back films, of 816. A line over passes 5 to 120 in fives: 616, 626, 733, 752, 759, 759, 758, 759, 772, 759, 790, 783, 783, 792, 773, 775, 778, 787, 779, 781, 784, 786, 784, 785. Pass 90 is marked, 787: pass 90, the one kept.</desc>
+<style>.s{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.m{font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace}</style>
+<text class="s" x="0" y="18" font-size="16" font-weight="600" fill="#f0f6fc">The main network learning: vertebrae found on 48 held-back films, of 816</text>
+<rect class="card" x="0.5" y="34.5" width="839" height="283" rx="14" fill="#151b23" stroke="#2a313c"/>
+<line x1="62" y1="216.94" x2="812" y2="216.94" stroke="#242b35"/>
+<line x1="62" y1="173.89" x2="812" y2="173.89" stroke="#242b35"/>
+<line x1="62" y1="130.83" x2="812" y2="130.83" stroke="#242b35"/>
+<line x1="62" y1="87.78" x2="812" y2="87.78" stroke="#242b35"/>
+<text class="m" x="52" y="264" font-size="12" text-anchor="end" fill="#9198a1">600</text>
+<text class="m" x="52" y="220.94" font-size="12" text-anchor="end" fill="#9198a1">650</text>
+<text class="m" x="52" y="177.89" font-size="12" text-anchor="end" fill="#9198a1">700</text>
+<text class="m" x="52" y="134.83" font-size="12" text-anchor="end" fill="#9198a1">750</text>
+<text class="m" x="52" y="91.78" font-size="12" text-anchor="end" fill="#9198a1">800</text>
+<line x1="62" y1="260" x2="812" y2="260" stroke="#3d444d"/>
+<line x1="62" y1="260" x2="62" y2="264" stroke="#3d444d"/>
+<text class="m" x="62" y="280" font-size="12" text-anchor="middle" fill="#9198a1">0</text>
+<line x1="187" y1="260" x2="187" y2="264" stroke="#3d444d"/>
+<text class="m" x="187" y="280" font-size="12" text-anchor="middle" fill="#9198a1">20</text>
+<line x1="312" y1="260" x2="312" y2="264" stroke="#3d444d"/>
+<text class="m" x="312" y="280" font-size="12" text-anchor="middle" fill="#9198a1">40</text>
+<line x1="437" y1="260" x2="437" y2="264" stroke="#3d444d"/>
+<text class="m" x="437" y="280" font-size="12" text-anchor="middle" fill="#9198a1">60</text>
+<line x1="562" y1="260" x2="562" y2="264" stroke="#3d444d"/>
+<text class="m" x="562" y="280" font-size="12" text-anchor="middle" fill="#9198a1">80</text>
+<line x1="687" y1="260" x2="687" y2="264" stroke="#3d444d"/>
+<text class="m" x="687" y="280" font-size="12" text-anchor="middle" fill="#9198a1">100</text>
+<line x1="812" y1="260" x2="812" y2="264" stroke="#3d444d"/>
+<text class="m" x="812" y="280" font-size="12" text-anchor="middle" fill="#9198a1">120</text>
+<text class="s" x="437" y="304" font-size="13" text-anchor="middle" fill="#9198a1">Passes over the training films</text>
+<line x1="62" y1="74" x2="812" y2="74" stroke="#3d444d"/>
+<text class="s" x="812" y="66" font-size="13" text-anchor="end" fill="#9198a1">all 816</text>
+<path d="M93.25 246.22L124.5 237.61L155.75 145.47L187 129.11L218.25 123.08L249.5 123.08L280.75 123.94L312 123.08L343.25 111.89L374.5 123.08L405.75 96.39L437 102.42L468.25 102.42L499.5 94.67L530.75 111.03L562 109.31L593.25 106.72L624.5 98.97L655.75 105.86L687 104.14L718.25 101.56L749.5 99.83L780.75 101.56L812 100.69" fill="none" stroke="#0a7cff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="624.5" y1="106.97" x2="624.5" y2="138.97" stroke="#9198a1" stroke-width="1" opacity="0.7"/>
+<circle cx="624.5" cy="98.97" r="5.5" fill="#0a7cff" stroke="#151b23" stroke-width="2"/>
+<text class="s" x="624.5" y="156.97" font-size="13" font-weight="600" text-anchor="middle" fill="#f0f6fc">pass 90, the one kept</text>
+<text class="m" x="624.5" y="174.97" font-size="13" text-anchor="middle" fill="#9198a1">787</text>
+</svg>

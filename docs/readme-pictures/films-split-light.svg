@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 186" role="img" aria-labelledby="films-split-light-title films-split-light-desc">
+<title id="films-split-light-title">609 labelled front films</title>
+<desc id="films-split-light-desc">609 labelled front films. 433: teach the main network. 48: held back to choose the pass and the threshold. 112: scored: children with no film in training. 16: left out: the child also has a film in training. 481 training films. 128 test films.</desc>
+<style>.s{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.m{font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace}</style>
+<text class="s" x="0" y="18" font-size="16" font-weight="600" fill="#1f2328">609 labelled front films</text>
+<rect class="card" x="0.5" y="34.5" width="839" height="149" rx="14" fill="#f7f8fa" stroke="#e1e5ea"/>
+<rect x="20" y="80" width="564.54" height="28" rx="4" fill="#0a7cff"/>
+<rect x="586.54" y="80" width="62.58" height="28" rx="4" fill="#1baf7a"/>
+<rect x="651.12" y="80" width="146.02" height="28" rx="4" fill="#6250d6"/>
+<rect x="799.14" y="80" width="20.86" height="28" rx="4" fill="#b1bac4"/>
+<path d="M20.5 76V72H648.62V76" fill="none" stroke="#c4ccd5" stroke-width="1"/>
+<text class="s" x="334.56" y="65" font-size="13" font-weight="600" text-anchor="middle" fill="#1f2328">481 training films</text>
+<path d="M651.62 76V72H819.5V76" fill="none" stroke="#c4ccd5" stroke-width="1"/>
+<text class="s" x="735.56" y="65" font-size="13" font-weight="600" text-anchor="middle" fill="#1f2328">128 test films</text>
+<rect x="20" y="127" width="10" height="10" rx="3" fill="#0a7cff"/>
+<text class="m" x="36" y="136" font-size="14" font-weight="600" fill="#1f2328">433</text>
+<text class="s" x="36" y="154" font-size="13" fill="#59636e">teach the main network</text>
+<rect x="220" y="127" width="10" height="10" rx="3" fill="#1baf7a"/>
+<text class="m" x="236" y="136" font-size="14" font-weight="600" fill="#1f2328">48</text>
+<text class="s" x="236" y="154" font-size="13" fill="#59636e">held back to choose the</text>
+<text class="s" x="236" y="170" font-size="13" fill="#59636e">pass and the threshold</text>
+<rect x="420" y="127" width="10" height="10" rx="3" fill="#6250d6"/>
+<text class="m" x="436" y="136" font-size="14" font-weight="600" fill="#1f2328">112</text>
+<text class="s" x="436" y="154" font-size="13" fill="#59636e">scored: children with no</text>
+<text class="s" x="436" y="170" font-size="13" fill="#59636e">film in training</text>
+<rect x="620" y="127" width="10" height="10" rx="3" fill="#b1bac4"/>
+<text class="m" x="636" y="136" font-size="14" font-weight="600" fill="#1f2328">16</text>
+<text class="s" x="636" y="154" font-size="13" fill="#59636e">left out: the child also</text>
+<text class="s" x="636" y="170" font-size="13" fill="#59636e">has a film in training</text>
+</svg>

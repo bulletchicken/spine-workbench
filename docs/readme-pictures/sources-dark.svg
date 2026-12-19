@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 340" role="img" aria-labelledby="sources-dark-title sources-dark-desc">
+<title id="sources-dark-title">What the reading was about</title>
+<desc id="sources-dark-desc">What the reading was about: 106 published sources. Loads in everyday life: 21. Pedicle and screw sizes: 18. Curve names, rod start and stop: 14. How much a screw or hook holds: 14. How stiff a spine is: 11. Checks on a placement: 9. Rod metal, thickness and bend: 8. What rods are made of: 5. How many screws, and hooks: 3. Wear over many cycles: 3.</desc>
+<style>.s{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.m{font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace}</style>
+<text class="s" x="0" y="18" font-size="16" font-weight="600" fill="#f0f6fc">What the reading was about</text>
+<rect class="card" x="0.5" y="34.5" width="839" height="304" rx="14" fill="#151b23" stroke="#2a313c"/>
+<path d="M415 74.5A112 112 0 0 1 519.78 149.68L481.88 162.5A72 72 0 0 0 415 114.51Z" fill="#b7d3f6"/>
+<path d="M520.42 151.58A112 112 0 0 1 497.31 261.36L467.79 234.36A72 72 0 0 0 482.52 164.39Z" fill="#86b6ef"/>
+<path d="M495.96 262.83A112 112 0 0 1 415 298.5L415 258.49A72 72 0 0 0 466.44 235.83Z" fill="#5598e7"/>
+<path d="M413 298.5A112 112 0 0 1 332.04 262.83L361.56 235.83A72 72 0 0 0 413 258.49Z" fill="#5598e7"/>
+<path d="M330.69 261.36A112 112 0 0 1 302.54 197.44L342.38 193.89A72 72 0 0 0 360.21 234.36Z" fill="#5598e7"/>
+<path d="M302.36 195.45A112 112 0 0 1 312.46 139.24L348.57 156.44A72 72 0 0 0 342.2 191.9Z" fill="#2a78d6"/>
+<path d="M313.32 137.43A112 112 0 0 1 345.25 98.09L369.52 129.88A72 72 0 0 0 349.43 154.64Z" fill="#2a78d6"/>
+<path d="M346.84 96.87A112 112 0 0 1 374.07 81.86L387.99 119.36A72 72 0 0 0 371.11 128.67Z" fill="#1c5cab"/>
+<path d="M375.94 81.16A112 112 0 0 1 393.2 76.45L400.28 115.82A72 72 0 0 0 389.87 118.66Z" fill="#1c5cab"/>
+<path d="M395.17 76.09A112 112 0 0 1 413 74.5L413 114.51A72 72 0 0 0 402.25 115.47Z" fill="#1c5cab"/>
+<text class="m" x="414" y="182.5" font-size="30" font-weight="600" text-anchor="middle" fill="#f0f6fc">106</text>
+<text class="s" x="414" y="204.5" font-size="13" text-anchor="middle" fill="#9198a1">published</text>
+<text class="s" x="414" y="220.5" font-size="13" text-anchor="middle" fill="#9198a1">sources</text>
+<path d="M481.63 92.25L544 76.88H554" fill="none" stroke="#3d444d" stroke-width="1"/>
+<text class="m" x="560" y="80.88" font-size="14" font-weight="600" fill="#f0f6fc">21</text>
+<text class="s" x="585.36" y="80.88" font-size="14" fill="#f0f6fc">Loads in everyday life</text>
+<path d="M527.51 210.39L544 209.28H554" fill="none" stroke="#3d444d" stroke-width="1"/>
+<text class="m" x="560" y="213.28" font-size="14" font-weight="600" fill="#f0f6fc">18</text>
+<text class="s" x="585.36" y="213.28" font-size="14" fill="#f0f6fc">Pedicle and screw sizes</text>
+<path d="M460.76 292.66L544 301.47H554" fill="none" stroke="#3d444d" stroke-width="1"/>
+<text class="m" x="560" y="305.47" font-size="14" font-weight="600" fill="#f0f6fc">14</text>
+<text class="s" x="585.36" y="305.47" font-size="14" fill="#f0f6fc">Curve names, rod start and stop</text>
+<path d="M367.24 292.66L284 301.47H274" fill="none" stroke="#3d444d" stroke-width="1"/>
+<text class="m" x="268" y="305.47" font-size="14" font-weight="600" text-anchor="end" fill="#f0f6fc">14</text>
+<text class="s" x="242.64" y="305.47" font-size="14" text-anchor="end" fill="#f0f6fc">How much a screw or hook holds</text>
+<path d="M307.84 233.26L284 234.91H274" fill="none" stroke="#3d444d" stroke-width="1"/>
+<text class="m" x="268" y="238.91" font-size="14" font-weight="600" text-anchor="end" fill="#f0f6fc">11</text>
+<text class="s" x="242.64" y="238.91" font-size="14" text-anchor="end" fill="#f0f6fc">How stiff a spine is</text>
+<path d="M299.83 165.98L284 159.5H274" fill="none" stroke="#3d444d" stroke-width="1"/>
+<text class="m" x="268" y="163.5" font-size="14" font-weight="600" text-anchor="end" fill="#f0f6fc">9</text>
+<text class="s" x="242.64" y="163.5" font-size="14" text-anchor="end" fill="#f0f6fc">Checks on a placement</text>
+<path d="M323.92 113.41L284 129H274" fill="none" stroke="#3d444d" stroke-width="1"/>
+<text class="m" x="268" y="133" font-size="14" font-weight="600" text-anchor="end" fill="#f0f6fc">8</text>
+<text class="s" x="242.64" y="133" font-size="14" text-anchor="end" fill="#f0f6fc">Rod metal, thickness and bend</text>
+<path d="M358 84.91L284 104H274" fill="none" stroke="#3d444d" stroke-width="1"/>
+<text class="m" x="268" y="108" font-size="14" font-weight="600" text-anchor="end" fill="#f0f6fc">5</text>
+<text class="s" x="242.64" y="108" font-size="14" text-anchor="end" fill="#f0f6fc">What rods are made of</text>
+<path d="M383.42 74.6L284 79H274" fill="none" stroke="#3d444d" stroke-width="1"/>
+<text class="m" x="268" y="83" font-size="14" font-weight="600" text-anchor="end" fill="#f0f6fc">3</text>
+<text class="s" x="242.64" y="83" font-size="14" text-anchor="end" fill="#f0f6fc">How many screws, and hooks</text>
+<path d="M403.7 70.96L284 54H274" fill="none" stroke="#3d444d" stroke-width="1"/>
+<text class="m" x="268" y="58" font-size="14" font-weight="600" text-anchor="end" fill="#f0f6fc">3</text>
+<text class="s" x="242.64" y="58" font-size="14" text-anchor="end" fill="#f0f6fc">Wear over many cycles</text>
+</svg>

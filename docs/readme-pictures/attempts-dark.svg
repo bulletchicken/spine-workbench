@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 218" role="img" aria-labelledby="attempts-dark-title attempts-dark-desc">
+<title id="attempts-dark-title">Each attempt on the same 112 test films</title>
+<desc id="attempts-dark-desc">Each attempt on the same 112 test films. Vertebrae found, of 1,904: Hand-built search 1,067, Main network 1,738, Full pipeline 1,768. Outlines drawn on nothing fewer is better: Hand-built search 950, Main network 140, Full pipeline 136. Films with all 17 in order, of 112: Hand-built search 0, Main network 19, Full pipeline 44. The full pipeline ships.</desc>
+<style>.s{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.m{font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace}</style>
+<rect x="0" y="4" width="10" height="10" rx="3" fill="#8b949e"/>
+<text class="s" x="16" y="13" font-size="13" fill="#f0f6fc">Hand-built search</text>
+<rect x="161.34" y="4" width="10" height="10" rx="3" fill="#0a7cff"/>
+<text class="s" x="177.34" y="13" font-size="13" fill="#f0f6fc">Main network</text>
+<rect x="287.58" y="4" width="10" height="10" rx="3" fill="#fa378b"/>
+<text class="s" x="303.58" y="13" font-size="13" fill="#f0f6fc">Full pipeline</text>
+<rect x="403.34" y="0.5" width="44" height="17" rx="6" fill="none" stroke="#9198a1" stroke-opacity="0.6"/>
+<text class="s" x="425.34" y="13" font-size="12" text-anchor="middle" fill="#9198a1">ships</text>
+<rect class="card" x="0.5" y="30.5" width="271" height="185" rx="14" fill="#151b23" stroke="#2a313c"/>
+<text class="s" x="16" y="58" font-size="14" font-weight="600" fill="#f0f6fc">Vertebrae found,</text>
+<text class="s" x="16" y="76" font-size="13" fill="#9198a1">of 1,904</text>
+<path d="M16 102H194A4 4 0 0 1 198 106V114A4 4 0 0 1 194 118H16Z" fill="#262d37"/>
+<path d="M16 102H113.99A4 4 0 0 1 117.99 106V114A4 4 0 0 1 113.99 118H16Z" fill="#8b949e"/>
+<text class="m" x="256" y="115" font-size="14" text-anchor="end" fill="#f0f6fc">1,067</text>
+<path d="M16 138H194A4 4 0 0 1 198 142V150A4 4 0 0 1 194 154H16Z" fill="#262d37"/>
+<path d="M16 138H178.13A4 4 0 0 1 182.13 142V150A4 4 0 0 1 178.13 154H16Z" fill="#0a7cff"/>
+<text class="m" x="256" y="151" font-size="14" text-anchor="end" fill="#f0f6fc">1,738</text>
+<path d="M16 174H194A4 4 0 0 1 198 178V186A4 4 0 0 1 194 190H16Z" fill="#262d37"/>
+<path d="M16 174H181A4 4 0 0 1 185 178V186A4 4 0 0 1 181 190H16Z" fill="#fa378b"/>
+<text class="m" x="256" y="187" font-size="14" font-weight="600" text-anchor="end" fill="#f0f6fc">1,768</text>
+<rect class="card" x="284.5" y="30.5" width="271" height="185" rx="14" fill="#151b23" stroke="#2a313c"/>
+<text class="s" x="300" y="58" font-size="14" font-weight="600" fill="#f0f6fc">Outlines drawn on nothing</text>
+<text class="s" x="300" y="76" font-size="13" fill="#9198a1">fewer is better</text>
+<path d="M300 102H478A4 4 0 0 1 482 106V114A4 4 0 0 1 478 118H300Z" fill="#8b949e"/>
+<text class="m" x="540" y="115" font-size="14" text-anchor="end" fill="#f0f6fc">950</text>
+<path d="M300 138H322.82A4 4 0 0 1 326.82 142V150A4 4 0 0 1 322.82 154H300Z" fill="#0a7cff"/>
+<text class="m" x="540" y="151" font-size="14" text-anchor="end" fill="#f0f6fc">140</text>
+<path d="M300 174H322.05A4 4 0 0 1 326.05 178V186A4 4 0 0 1 322.05 190H300Z" fill="#fa378b"/>
+<text class="m" x="540" y="187" font-size="14" font-weight="600" text-anchor="end" fill="#f0f6fc">136</text>
+<rect class="card" x="568.5" y="30.5" width="271" height="185" rx="14" fill="#151b23" stroke="#2a313c"/>
+<text class="s" x="584" y="58" font-size="14" font-weight="600" fill="#f0f6fc">Films with all 17 in order,</text>
+<text class="s" x="584" y="76" font-size="13" fill="#9198a1">of 112</text>
+<path d="M584 102H762A4 4 0 0 1 766 106V114A4 4 0 0 1 762 118H584Z" fill="#262d37"/>
+<text class="m" x="824" y="115" font-size="14" text-anchor="end" fill="#f0f6fc">0</text>
+<path d="M584 138H762A4 4 0 0 1 766 142V150A4 4 0 0 1 762 154H584Z" fill="#262d37"/>
+<path d="M584 138H610.88A4 4 0 0 1 614.88 142V150A4 4 0 0 1 610.88 154H584Z" fill="#0a7cff"/>
+<text class="m" x="824" y="151" font-size="14" text-anchor="end" fill="#f0f6fc">19</text>
+<path d="M584 174H762A4 4 0 0 1 766 178V186A4 4 0 0 1 762 190H584Z" fill="#262d37"/>
+<path d="M584 174H651.5A4 4 0 0 1 655.5 178V186A4 4 0 0 1 651.5 190H584Z" fill="#fa378b"/>
+<text class="m" x="824" y="187" font-size="14" font-weight="600" text-anchor="end" fill="#f0f6fc">44</text>
+</svg>
