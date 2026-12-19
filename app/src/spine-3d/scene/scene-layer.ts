@@ -27,7 +27,7 @@ export function sceneLayer(root: Group, holders: ReadonlyMap<Level, Group>, chan
   const contains = (object: Object3D) => {
     let own = false;
     for (let at: Object3D | null = object; at !== null; at = at.parent) {
-      if (at === onSpine || [...bones.values()].includes(at as Group)) own = true;
+      if (at === onSpine || [...bones.values()].some((bone) => bone === at)) own = true;
       if (at === root) return own;
     }
     return false;

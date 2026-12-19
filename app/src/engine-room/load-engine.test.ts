@@ -3,7 +3,7 @@
 // API in app code, it exempts exactly one file, and the exemption lets
 // that file call `fetch` and nothing else.
 
-import { ESLint, type Linter } from 'eslint';
+import { ESLint } from 'eslint';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -27,7 +27,8 @@ function sourceFiles(folder: string): string[] {
 }
 
 async function networkRules(path: string): Promise<string> {
-  const config = (await eslint.calculateConfigForFile(path)) as Linter.Config;
+  const config = await eslint.calculateConfigForFile(path);
+  if (config === undefined) throw new Error(`No lint configuration for ${path}`);
   return JSON.stringify(NETWORK_RULES.map((rule) => config.rules?.[rule]));
 }
 

@@ -73,9 +73,19 @@ it('keeps one fixed point batch and two line batches, with identical packed seed
     }
     dot += bone.formation.points.length;
   }
-  const objects = [...group.children], geometries = objects.map((object) => (object as Mesh).geometry);
+  const objects = [...group.children];
+  const geometries = objects.map((object) => {
+    if (!('geometry' in object)) throw new Error('missing-geometry');
+    return object.geometry;
+  });
   for (const t of [0, 900, 300, 4020]) drawing.time(t, t < 4020);
-  expect(group.visible).toBe(false); expect(group.children).toEqual(objects); expect(geometries.every((geometry, i) => (objects[i] as Mesh).geometry === geometry)).toBe(true); expect(group.children).toHaveLength(3);
+  expect(group.visible).toBe(false);
+  expect(group.children).toEqual(objects);
+  expect(group.children).toHaveLength(3);
+  group.children.forEach((object, i) => {
+    if (!('geometry' in object)) throw new Error('missing-geometry');
+    expect(object.geometry).toBe(geometries[i]);
+  });
   drawing.dispose(); model.dispose();
 });
 

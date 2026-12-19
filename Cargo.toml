@@ -17,7 +17,7 @@ publish = false
 [workspace.dependencies]
 # Shapes and their crossings
 serde = { version = "=1.0.229", features = ["derive"] }
-serde_json = { version = "=1.0.154", features = ["float_roundtrip"] }
+serde_json = { version = "=1.0.157", features = ["float_roundtrip"] }
 serde_bytes = "=0.11.19"
 serde_path_to_error = "=0.1.20"
 schemars = "=1.2.3"
