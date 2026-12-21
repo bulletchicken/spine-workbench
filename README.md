@@ -4,7 +4,7 @@ A browser-based spine workbench I built to learn how to train an image model and
 
 > **Research and education only.** ModeL4 has no clinical validation. Do not use its measurements, implant layouts or load estimates to make decisions about care.
 
-[Walkthrough](#walkthrough) · [Run locally](#run-locally) · [Model results](#each-attempt-on-the-same-test) · [Limitations](#limitations) · [Training code](finder-training/) · [Earlier demo on YouTube](https://youtu.be/yQ46uTyfzfo)
+[Watch the 35-second demo](https://youtu.be/3M4HkQrIoiw) · [Walkthrough](#walkthrough) · [Run locally](#run-locally) · [Model results](#each-attempt-on-the-same-test) · [Limitations](#limitations) · [Training code](finder-training/) · [Earlier demo on YouTube](https://youtu.be/yQ46uTyfzfo)
 
 ![ModeL4 showing colour-coded rods and screws, the three most loaded anchors and the selected T10 screw](docs/images/model4-load.jpg)
 
