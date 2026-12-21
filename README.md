@@ -1,10 +1,14 @@
+[![ModeL4 video preview: a 3D spine with blue surgical rods. Play the demo on YouTube.](docs/images/model4-video-preview.jpg)](https://youtu.be/3M4HkQrIoiw)
+
+[**▶ Watch the 35-second demo on YouTube**](https://youtu.be/3M4HkQrIoiw)
+
 # ModeL4
 
 A browser-based spine workbench I built to learn how to train an image model and run it locally. It finds vertebral outlines on a front X-ray, fits a 3D spine to them and lets you explore how a simulated load changes across rods and anchors.
 
 > **Research and education only.** ModeL4 has no clinical validation. Do not use its measurements, implant layouts or load estimates to make decisions about care.
 
-[Watch the 35-second demo](https://youtu.be/3M4HkQrIoiw) · [Walkthrough](#walkthrough) · [Run locally](#run-locally) · [Model results](#each-attempt-on-the-same-test) · [Limitations](#limitations) · [Training code](finder-training/) · [Earlier demo on YouTube](https://youtu.be/yQ46uTyfzfo)
+[Walkthrough](#walkthrough) · [Run locally](#run-locally) · [Model results](#each-attempt-on-the-same-test) · [Limitations](#limitations) · [Training code](finder-training/) · [Earlier demo on YouTube](https://youtu.be/yQ46uTyfzfo)
 
 ![ModeL4 showing colour-coded rods and screws, the three most loaded anchors and the selected T10 screw](docs/images/model4-load.jpg)
 
